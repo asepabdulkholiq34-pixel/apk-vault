@@ -1,75 +1,70 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Solitaire Mirip Asli</title>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1">
+<title>Solitaire Beneran 3-in-1</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:Arial;background:radial-gradient(circle,#127a3f,#063d1e);color:#fff;text-align:center;margin:0;padding:12px}
-h1{margin:5px;text-shadow:0 2px 4px #000}
-button{padding:11px 16px;margin:4px;border:none;border-radius:12px;background:#facc15;font-weight:bold;box-shadow:0 3px 0 #a16207}
+*{box-sizing:border-box}body{font-family:Arial;background:radial-gradient(circle,#127a3f,#063d1e);color:#fff;margin:0;padding:8px;text-align:center}
+button{padding:10px 14px;margin:3px;border:0;border-radius:10px;background:#facc15;font-weight:bold}
 button.on{background:#fff}
-.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px}
-/* KARTU ASLI */
-.card{
-width:72px;height:104px;background:linear-gradient(145deg,#ffffff,#f1f1f1);
-border-radius:10px;position:relative;box-shadow:0 4px 10px rgba(0,0,0,.5), inset 0 0 0 1px #ccc;
-color:#111;cursor:pointer;flex-shrink:0
-}
-.card.red{color:#c80000}
-.card .tl{position:absolute;top:5px;left:6px;text-align:center;line-height:1;font-size:17px;font-weight:900}
-.card .tl small{display:block;font-size:20px}
-.card .br{position:absolute;bottom:5px;right:6px;text-align:center;line-height:1;font-size:17px;font-weight:900;transform:rotate(180deg)}
-.card .br small{display:block;font-size:20px}
-.card .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px}
-.card .mid.face{font-size:30px;background:#fffbe6;border:2px solid #eab308;border-radius:8px;margin:22px 10px;flex-direction:column}
-.card .mid.face b{font-size:18px}
-/* BELAKANG KARTU */
-.card.back{
-background:
-repeating-linear-gradient(45deg,#1d4ed8 0 8px,#1e40af 8px 16px),
-repeating-linear-gradient(-45deg,rgba(255,255,255,.25) 0 4px,transparent 4px 8px);
-border:5px solid #fff;color:#fff
-}
-.card.back span{background:#fff;color:#1d4ed8;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:22px}
-.pile{width:72px;height:104px;border:2px dashed rgba(255,255,255,.7);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px}
-#info{background:rgba(0,0,0,.4);padding:10px;border-radius:10px}
+#info{background:rgba(0,0,0,.45);padding:8px;border-radius:8px;margin:6px;font-size:14px}
+.row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.slot{width:66px;min-height:96px;border:2px dashed rgba(255,255,255,.5);border-radius:8px;padding:3px;background:rgba(0,0,0,.15)}
+.card{width:60px;height:86px;background:#fff;color:#111;border-radius:8px;position:relative;margin:2px auto;box-shadow:0 3px 6px #000;cursor:pointer;border:1px solid #ccc}
+.card.red{color:#c80000}.card.sel{outline:3px solid #facc15;transform:scale(1.05)}
+.card .tl{position:absolute;top:3px;left:5px;font-weight:900;font-size:14px;line-height:1}.card .br{position:absolute;bottom:3px;right:5px;font-weight:900;font-size:14px;transform:rotate(180deg);line-height:1}
+.card .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px}
+.card.back{background:repeating-linear-gradient(45deg,#1d4ed8 0 8px,#1e40af 8px 16px);border:4px solid #fff;color:#fff}
+#table{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.col{width:66px;min-height:100px}
 </style></head><body>
-<h1>🃏 SOLITAIRE - KARTU ASLI</h1>
-<div>
-<button id="b1" class="on" onclick="ganti('klondike')">Klondike</button>
-<button id="b2" onclick="ganti('spider')">Spider</button>
-<button id="b3" onclick="ganti('freecell')">FreeCell</button>
-</div>
-<div id="info">Klik Deck untuk ambil kartu, Pak!</div>
-<div class="cards">
-<div><div class="pile" id="deck" onclick="ambil()">DECK<br>Klik</div><small>Deck</small></div>
-<div><div class="pile" id="found">-</div><small>Foundation</small></div>
-</div>
-<h3>Meja</h3>
-<div class="cards" id="table"></div>
-<h3>Tangan Bapak</h3>
-<div class="cards" id="hand"></div>
-<button onclick="location.reload()">MAIN LAGI 🔄</button>
+<h2 style="margin:4px">🃏 SOLITAIRE BENERAN</h2>
+<div><button id="b1" class="on" onclick="start('klondike')">1. Klondike</button><button id="b2" onclick="start('spider')">2. Spider</button><button id="b3" onclick="start('freecell')">3. FreeCell</button></div>
+<div id="info">Pilih kartu, lalu pilih tujuan. Aturan asli berlaku, Pak!</div>
+<div class="row"><div><div class="slot" id="stock" onclick="draw()">STOCK<br>Klik</div><small>Stock</small></div><div><div class="slot" id="waste">-</div><small>Waste</small></div><div id="founds" class="row"></div><div id="frees" class="row"></div></div>
+<div id="table"></div>
+<div><button onclick="start(mode)">🔄 MAIN LAGI</button></div>
+<p style="background:#fff;color:#000;padding:8px;border-radius:8px;text-align:left;font-size:13px" id="cara"></p>
 <script>
-let mode='klondike',deck=[],table=[],hand=[],found=[];
-const suits=['♠','♥','♦','♣'], vals=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-function buatDeck(n=1){deck=[];for(let k=0;k<n;k++)suits.forEach(s=>vals.forEach(v=>deck.push({v,s,red:(s=='♥'||s=='♦')})));deck.sort(()=>Math.random()-.5);}
-function kartuHTML(c,back=false){
- if(back) return `<div class="card back"><span>♠</span></div>`;
- let face = (c.v=='J'||c.v=='Q'||c.v=='K') ? `<div class="mid face"><span>${c.s}</span><b>${c.v=='J'?'JACK':c.v=='Q'?'QUEEN':'KING'}</b><span>${c.s}</span></div>` : `<div class="mid">${c.s}</div>`;
- return `<div class="card ${c.red?'red':''}"><div class="tl">${c.v}<small>${c.s}</small></div>${face}<div class="br">${c.v}<small>${c.s}</small></div></div>`;
-}
-function ganti(m){mode=m;document.querySelectorAll('button').forEach(b=>b.classList.remove('on'));document.getElementById(m=='klondike'?'b1':m=='spider'?'b2':'b3').classList.add('on');
- if(m=='klondike'){buatDeck(1);table=deck.splice(0,7);found=[];document.getElementById('info').innerText='Klondike: Kumpulin A sampai K, Pak!';}
- if(m=='spider'){buatDeck(2);table=deck.splice(0,10);found=[];document.getElementById('info').innerText='Spider: Susun K sampai A, Pak!';}
- if(m=='freecell'){buatDeck(1);table=deck.splice(0,8);found=[];document.getElementById('info').innerText='FreeCell: Semua kartu kebuka, Pak!';}
- hand=[];render();}
+let mode='klondike',deck=[],cols=[],founds=[],frees=[],stock=[],waste=[],sel=null;
+const S=['♠','♥','♦','♣'],V=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const val=c=>V.indexOf(c.v), red=c=>c.s=='♥'||c.s=='♦';
+function newDeck(n){let d=[];for(let k=0;k<n;k++)S.forEach(s=>V.forEach(v=>d.push({v,s})));return d.sort(()=>Math.random()-.5);}
+function html(c,face=true){if(!face) return `<div class="card back"></div>`;return `<div class="card ${red(c)?'red':''}"><div class="tl">${c.v}<br>${c.s}</div><div class="mid">${c.s}</div><div class="br">${c.v}<br>${c.s}</div></div>`;}
+function start(m){mode=m;document.querySelectorAll('button').forEach(b=>b.classList.remove('on'));document.getElementById(m=='klondike'?'b1':m=='spider'?'b2':'b3').classList.add('on');sel=null;
+ if(m=='klondike'){deck=newDeck(1);cols=[];for(let i=0;i<7;i++){let p=[];for(let j=0;j<=i;j++){let c=deck.pop();c.up=(j==i);p.push(c);}cols.push(p);}founds=[[],[],[],[]];stock=deck;waste=[];frees=[];
+  document.getElementById('cara').innerHTML="<b>KLONDIKE ASLI:</b> 1. Tableau: Merah-Hitam selang-seling, turun. Cth: Hitam 8 -> Merah 7. 2. Foundation: A-2-3...K satu warna. 3. King ke kolom kosong. 4. Klik Stock untuk buka kartu.";}
+ if(m=='spider'){deck=newDeck(2);cols=[];for(let i=0;i<10;i++){let n=i<4?6:5,p=[];for(let j=0;j<n;j++){let c=deck.pop();c.up=(j==n-1);p.push(c);}cols.push(p);}founds=[];stock=deck;waste=[];frees=[];
+  document.getElementById('cara').innerHTML="<b>SPIDER ASLI:</b> 1. Susun turun K-Q-J...A. 2. Kalau mau pindah tumpukan, harus 1 warna dan urut. 3. Kalau sudah K sampai A 1 warna, hilang otomatis. 4. Klik Stock untuk tambah 1 kartu tiap kolom.";}
+ if(m=='freecell'){deck=newDeck(1);cols=[];for(let i=0;i<8;i++){let p=[];for(let j=0;j<7;j++){if(deck.length){let c=deck.pop();c.up=true;p.push(c);}}cols.push(p);}founds=[[],[],[],[]];frees=[null,null,null,null];stock=[];waste=[];
+  document.getElementById('cara').innerHTML="<b>FREECELL ASLI:</b> 1. Semua kartu terbuka. 2. Tableau: Merah-Hitam selang-seling turun. 3. 4 FreeCell cuma bisa isi 1 kartu. 4. Foundation: A sampai K satu warna.";}
+ render();}
 function render(){
- document.getElementById('deck').innerHTML=deck.length>0?kartuHTML(null,true)+'<br>'+deck.length:'Habis';
- document.getElementById('found').innerHTML=found.length>0?found.map(c=>c.v+c.s).join('<br>'):'-';
- document.getElementById('table').innerHTML=table.map((c,i)=>`<div onclick="pilih(${i})">${kartuHTML(c)}</div>`).join('');
- document.getElementById('hand').innerHTML=hand.length>0?hand.map(c=>kartuHTML(c)).join(''):'Belum ambil';
+ document.getElementById('stock').innerHTML=stock.length?html({},false)+`<br>${stock.length}`:'Habis';
+ document.getElementById('waste').innerHTML=waste.length?html(waste[waste.length-1]):'-';
+ document.getElementById('founds').innerHTML=founds.map((f,i)=>`<div><div class="slot" onclick="toFound(${i})">${f.length?html(f[f.length-1]):'A'}</div><small>Found ${i+1}</small></div>`).join('');
+ document.getElementById('frees').innerHTML=mode=='freecell'?frees.map((f,i)=>`<div><div class="slot" onclick="toFree(${i})">${f?html(f):'FREE'}</div><small>Free ${i+1}</small></div>`).join(''):'';
+ document.getElementById('table').innerHTML=cols.map((col,ci)=>`<div class="col" onclick="clickCol(${ci})">${col.map((c,idx)=>`<div style="margin-top:${idx==0?0:-62}px;position:relative;z-index:${idx}">${html(c,c.up)}</div>`).join('')}</div>`).join('');
 }
-function ambil(){if(deck.length==0) return alert('Habis, Pak!');hand.push(deck.pop());render();}
-function pilih(i){let c=table[i];found.push(c);table.splice(i,1);document.getElementById('info').innerText='Mantap, Pak! '+c.v+c.s+' masuk!';render();}
-ganti('klondike');
+function draw(){if(mode=='klondike'){if(stock.length)waste.push({...stock.pop(),up:true});else{stock=waste.reverse();waste=[];}} if(mode=='spider'){if(stock.length){cols.forEach(c=>{if(stock.length){let x=stock.pop();x.up=true;c.push(x);}})}} render();}
+function clickCol(ci){
+ let col=cols[ci]; if(!col.length){ if(sel){ moveToCol(ci); } return; }
+ let last=col[col.length-1];
+ if(!sel){ if(!last.up) return; sel={type:'col',ci,idx:col.length-1,card:last}; document.getElementById('info').innerText='Kartu dipilih: '+last.v+last.s+' - Sekarang klik kolom / foundation tujuan, Pak!'; render(); return; }
+ if(sel.ci==ci){sel=null;render();return;} moveToCol(ci);
+}
+function moveToCol(ci){
+ let target=cols[ci]; let c=sel.card;
+ let ok=false;
+ if(mode=='klondike'||mode=='freecell'){
+   if(!target.length) ok=(c.v=='K'); else {let t=target[target.length-1]; ok=(red(t)!=red(c) && val(t)==val(c)+1);}
+ } else { // spider
+   if(!target.length) ok=true; else {let t=target[target.length-1]; ok=(val(t)==val(c)+1);}
+ }
+ if(!ok){document.getElementById('info').innerText='Tidak bisa, Pak! Aturannya: '+(mode=='spider'?'Harus turun 1 angka':'Harus Merah-Hitam selang-seling & turun 1'); sel=null;render();return;}
+ cols[sel.ci].pop(); if(cols[sel.ci].length) cols[sel.ci][cols[sel.ci].length-1].up=true; cols[ci].push(c); sel=null; checkSpider(); checkWin(); render();
+}
+function toFound(i){ if(!sel) return; let c=sel.card, f=founds[i]; let ok=false; if(!f.length) ok=(c.v=='A'); else {let t=f[f.length-1]; ok=(t.s==c.s && val(t)==val(c)-1);} if(!ok){document.getElementById('info').innerText='Tidak bisa ke Foundation, Pak! Harus A dulu, terus 2-3... satu warna.';sel=null;render();return;} cols[sel.ci].pop(); if(cols[sel.ci].length) cols[sel.ci][cols[sel.ci].length-1].up=true; f.push(c); sel=null; checkWin(); render();}
+function toFree(i){ if(!sel) return; if(frees[i]){document.getElementById('info').innerText='FreeCell sudah isi, Pak!';return;} cols[sel.ci].pop(); if(cols[sel.ci].length) cols[sel.ci][cols[sel.ci].length-1].up=true; frees[i]=sel.card; sel=null; render();}
+function checkSpider(){ if(mode!='spider') return; cols.forEach((col,ci)=>{ if(col.length>=13){ let seq=col.slice(-13); let good=true; for(let k=0;k<12;k++){ if(seq[k].s!=seq[k+1].s || val(seq[k])!=val(seq[k+1])+1) good=false; } if(good && seq[0].v=='K'){ cols[ci]=col.slice(0,-13); if(cols[ci].length) cols[ci][cols[ci].length-1].up=true; document.getElementById('info').innerText='🎉 Mantap, Pak! 1 set K-A hilang!'; } }}); }
+function checkWin(){ if(mode=='klondike'||mode=='freecell'){ if(founds.every(f=>f.length==13)) document.getElementById('info').innerText='🏆 MENANG, PAK! Hebat banget!'; } if(mode=='spider'){ if(cols.every(c=>c.length==0)) document.getElementById('info').innerText='🏆 MENANG SPIDER, PAK! Luar biasa!'; } }
+start('klondike');
 </script></body></html>
