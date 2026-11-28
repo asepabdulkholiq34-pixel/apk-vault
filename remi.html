@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Remi - Lawan Komputer</title>
+<style>
+body{font-family:Arial;background:#0b6b3a;color:#fff;text-align:center;margin:0;padding:10px}
+h1{margin:5px}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:110px}
+.card{width:62px;height:92px;background:#fff;color:#000;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;cursor:pointer;box-shadow:0 3px 6px rgba(0,0,0,.4)}
+.card.red{color:#d00}
+.card.sel{outline:4px solid yellow;transform:translateY(-8px)}
+.card.back{background:#1e3a8a;color:#fff;font-size:30px}
+button{padding:12px 18px;margin:6px;border:none;border-radius:10px;background:#facc15;font-weight:bold;font-size:16px}
+#info{background:rgba(0,0,0,.3);padding:10px;border-radius:10px;margin:10px}
+</style>
+</head>
+<body>
+<h1>🃏 REMI - Bapak vs Komputer</h1>
+<div id="info">Ambil kartu dulu, Pak!</div>
+<h3>Kartu Komputer: <span id="compCount">7</span></h3>
+<div class="cards" id="compCards"></div>
+<h3>Tumpukan Buangan</h3>
+<div class="cards"><div class="card" id="discard">?</div><div class="card back" id="deck">🂠</div></div>
+<p>Klik Tumpukan Buangan / Deck untuk ambil, lalu klik kartu Bapak untuk buang</p>
+<h3>Kartu Bapak</h3>
+<div class="cards" id="myCards"></div>
+<button onclick="cekMenang()">CEK MENANG 🏆</button>
+<button onclick="location.reload()">MAIN LAGI 🔄</button>
+<div id="info2"></div>
+<script>
+const suits=['♠','♥','♦','♣']; const vals=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+let deck=[];
+suits.forEach(s=>vals.forEach(v=>deck.push({v,s,red:(s=='♥'||s=='♦')})));
+deck.sort(()=>Math.random()-.5);
+let mine=deck.splice(0,7), comp=deck.splice(0,7), discard=deck.pop(), turn='ambil';
+function render(){
+ document.getElementById('compCount').innerText=comp.length;
+ document.getElementById('compCards').innerHTML=comp.map(()=>'<div class="card back">🂠</div>').join('');
+ document.getElementById('discard').innerText=discard.v+discard.s;
+ document.getElementById('discard').className='card'+(discard.red?' red':'');
+ document.getElementById('myCards').innerHTML=mine.map((c,i)=>`<div class="card ${c.red?'red':''}" onclick="buang(${i})">${c.v}${c.s}</div>`).join('');
+}
+document.getElementById('deck').onclick=()=>{
+ if(turn!='ambil') return alert('Sekarang giliran buang kartu, Pak!');
+ if(deck.length==0) return alert('Deck habis, Pak!');
+ mine.push(deck.pop()); turn='buang';
+ document.getElementById('info').innerText='Bagus, Pak! Sekarang klik 1 kartu Bapak untuk dibuang.'; render();
+};
+document.getElementById('discard').onclick=()=>{
+ if(turn!='ambil') return alert('Sekarang giliran buang, Pak!');
+ mine.push(discard); discard=deck.pop(); turn='buang';
+ document.getElementById('info').innerText='Bapak ambil dari buangan. Sekarang buang 1 kartu.'; render();
+};
+function buang(i){
+ if(turn!='buang') return alert('Ambil kartu dulu, Pak!');
+ discard=mine.splice(i,1)[0];
+ document.getElementById('info').innerText='Giliran Komputer...';
+ render();
+ setTimeout(giliranComp,800);
+}
+function giliranComp(){
+ // komputer main asal
+ comp.push(deck.pop());
+ let idx=Math.floor(Math.random()*comp.length);
+ discard=comp.splice(idx,1)[0];
+ turn='ambil';
+ document.getElementById('info').innerText='Giliran Bapak lagi! Ambil kartu.';
+ render();
+}
+function cekMenang(){
+ // menang kalau ada 3 kartu angka sama / urutan
+ let valsMine=mine.map(c=>c.v);
+ let hitung={}; valsMine.forEach(v=>hitung[v]=(hitung[v]||0)+1);
+ let menang=Object.values(hitung).some(x=>x>=3);
+ if(menang){ document.getElementById('info2').innerHTML='<h2>🎉 MENANG, PAK! Hebat!</h2>'; }
+ else { document.getElementById('info2').innerHTML='<h3>Belum menang, Pak. Kumpulin 3 kartu angka sama dulu, Pak. Contoh: 7♠ 7♥ 7♦</h3>'; }
+}
+render();
+</script>
+</body>
+</html>
