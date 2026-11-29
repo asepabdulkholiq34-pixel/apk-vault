@@ -3,17 +3,19 @@
   "short_name": "MAP JABAR",
   "description": "Peta Jawa Barat - Peta Diam, Pin Kedip",
   "start_url": "./map-jabar.html",
+"scope": "./",
+"id": "./map-jabar.html",
   "display": "standalone",
   "background_color": "#166534",
   "theme_color": "#166534",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "../icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icon-512.png",
+      "src": "../icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
