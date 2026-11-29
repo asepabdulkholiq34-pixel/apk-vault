@@ -2,6 +2,8 @@
   "name": "Kompres Foto - Jadi Kecil, Jadi Icon",
   "short_name": "Kompres Foto",
   "start_url": "./kompres.html",
+  "scope": "./",
+"id": "./kompres.html",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#7c3aed",
