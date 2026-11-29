@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kompres + Icon + Hapus Background</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:12px;text-align:center}
+.card{background:#1e293b;border-radius:16px;padding:14px;margin:10px auto;max-width:520px;text-align:left}
+h2{margin:4px}h3{margin:6px 0;color:#facc15}
+input,select{width:100%;padding:10px;border-radius:10px;border:0;margin:6px 0}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:#facc15;font-weight:900;font-size:16px;margin-top:6px}
+button.green{background:#22c55e;color:#fff}button.blue{background:#3b82f6;color:#fff}button.purple{background:#a855f7;color:#fff}
+img,video,canvas{width:100%;border-radius:10px;margin-top:8px;background:#000}
+.small{font-size:12px;color:#cbd5e1}
+a.dl{display:block;text-align:center;background:#22c55e;color:#fff;padding:12px;border-radius:10px;text-decoration:none;font-weight:900;margin-top:8px}
+.checker{background-image:linear-gradient(45deg,#ccc 25%,transparent 25%),linear-gradient(-45deg,#ccc 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ccc 75%),linear-gradient(-45deg,transparent 75%,#ccc 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;background-color:#fff!important}
+</style></head><body>
+<h2>📸 KOMPRES + ICON + HAPUS BG</h2><p class="small">Semua di HP Bapak, tidak dikirim ke internet, Pak. Aman.</p>
+
+<div class="card">
+<h3>1. PILIH FOTO DULU</h3>
+<input type="file" id="imgIn" accept="image/*">
+<img id="imgPrev" class="checker" style="display:none">
+<div id="imgInfo" class="small"></div>
+</div>
+
+<div class="card">
+<h3>2. KOMPRES FOTO</h3>
+<label>Kualitas: <b id="qVal">70%</b></label><input type="range" id="quality" min="10" max="95" value="70" oninput="document.getElementById('qVal').innerText=this.value+'%'">
+<select id="maxW"><option value="800">800 - Kecil WA</option><option value="1200" selected>1200 - Sedang</option><option value="1920">1920 - HD</option><option value="99999">Asli</option></select>
+<button onclick="compressImg()">✨ KOMPRES FOTO</button><div id="imgDl"></div>
+</div>
+
+<div class="card">
+<h3>3. HAPUS BACKGROUND - JADI TRANSPARAN</h3>
+<p class="small">Paling bagus kalau background-nya 1 warna, Pak. Misal foto KTP background merah / biru / putih, Pak.</p>
+<label>Mode Hapus:</label>
+<select id="bgMode"><option value="white">Putih - Buat foto dokumen</option><option value="pick">Klik Warna di Foto - Paling Akurat</option><option value="green">Hijau / Green Screen</option><option value="blue">Biru</option><option value="red">Merah</option></select>
+<label>Toleransi (kalau masih ada sisa warna, naikin): <b id="tVal">40</b></label>
+<input type="range" id="tol" min="10" max="120" value="40" oninput="document.getElementById('tVal').innerText=this.value">
+<label>Haluskan Pinggir:</label><input type="range" id="feather" min="0" max="3" value="1">
+<p class="small">Kalau mode <b>Klik Warna</b>, klik di gambar bawah, Pak. Klik bagian background-nya, Pak.</p>
+<canvas id="bgCanvas" class="checker" style="display:none"></canvas>
+<button class="purple" onclick="removeBg()">🪄 HAPUS BACKGROUND SEKARANG</button>
+<button onclick="downloadTransparent()">⬇ DOWNLOAD PNG TRANSPARAN</button>
+<div id="bgInfo" class="small"></div>
+</div>
+
+<div class="card">
+<h3>4. JADI ICON PNG</h3>
+<select id="iconSize"><option value="512">512 x 512 - Icon Aplikasi</option><option value="256">256 x 256</option><option value="128">128 x 128</option><option value="64">64 x 64</option><option value="32">32 x 32</option></select>
+<label><input type="checkbox" id="round" style="width:auto"> Bikin Bulat</label>
+<button class="blue" onclick="makeIcon()">🎨 BUAT ICON PNG DARI HASIL TRANSPARAN</button>
+<img id="iconPrev" class="checker" style="display:none"><div id="iconDl"></div>
+</div>
+
+<div class="card">
+<h3>5. KOMPRES VIDEO</h3>
+<input type="file" id="vidIn" accept="video/*"><video id="vidPrev" controls style="display:none"></video>
+<select id="vidQ"><option value="2500000">HD - Bagus</option><option value="1000000" selected>Sedang - Buat WA</option><option value="500000">Kecil Banget</option></select>
+<button class="green" onclick="compressVideo()">🎬 KOMPRES VIDEO</button><p class="small" id="vidInfo"></p><div id="vidDl"></div>
+</div>
+
+<script>
+let origImg=null, origName='foto', pickedColor=null, transparentCanvas=null;
+let imgIn=document.getElementById('imgIn');
+imgIn.addEventListener('change',e=>{let f=e.target.files[0]; if(!f)return; origName=f.name.split('.')[0]; let r=new FileReader(); r.onload=()=>{origImg=new Image(); origImg.onload=()=>{let p=document.getElementById('imgPrev'); p.src=r.result; p.style.display='block'; document.getElementById('imgInfo').innerText='Asli: '+(f.size/1024).toFixed(0)+' KB - '+origImg.width+'x'+origImg.height; drawToBgCanvas(origImg);}; origImg.src=r.result;}; r.readAsDataURL(f);});
+function drawToBgCanvas(im){let c=document.getElementById('bgCanvas'); c.width=im.width; c.height=im.height; c.style.display='block'; c.getContext('2d').drawImage(im,0,0);}
+document.getElementById('bgCanvas').addEventListener('click',e=>{let c=e.target; let rect=c.getBoundingClientRect(); let x=Math.floor((e.clientX-rect.left)/rect.width*c.width); let y=Math.floor((e.clientY-rect.top)/rect.height*c.height); let d=c.getContext('2d').getImageData(x,y,1,1).data; pickedColor=[d[0],d[1],d[2]]; document.getElementById('bgInfo').innerText='Warna dipilih: rgb('+d[0]+','+d[1]+','+d[2]+') - Sekarang klik Hapus Background, Pak!';});
+function compressImg(){ if(!origImg) return alert('Pilih foto dulu, Pak!'); let maxW=+document.getElementById('maxW').value; let s=Math.min(1,maxW/origImg.width); let w=Math.floor(origImg.width*s),h=Math.floor(origImg.height*s); let c=document.createElement('canvas'); c.width=w;c.height=h; c.getContext('2d').drawImage(origImg,0,0,w,h); c.toBlob(b=>{let u=URL.createObjectURL(b); document.getElementById('imgDl').innerHTML=`<a class="dl" href="${u}" download="${origName}-kecil.jpg">⬇ DOWNLOAD FOTO KECIL (${(b.size/1024).toFixed(0)} KB)</a>`;},'image/jpeg',document.getElementById('quality').value/100); }
+function getTarget(){ let m=document.getElementById('bgMode').value; if(m=='white')return[255,255,255]; if(m=='green')return[0,180,0]; if(m=='blue')return[0,80,255]; if(m=='red')return[220,0,0]; if(m=='pick')return pickedColor; }
+function removeBg(){
+ if(!origImg) return alert('Pilih foto dulu, Pak!'); let target=getTarget(); if(!target) return alert('Klik dulu warna background di foto, Pak! Klik bagian belakangnya.');
+ let c=document.getElementById('bgCanvas'); let ctx=c.getContext('2d'); ctx.drawImage(origImg,0,0); let imgData=ctx.getImageData(0,0,c.width,c.height); let d=imgData.data; let tol=+document.getElementById('tol').value; let feather=+document.getElementById('feather').value;
+ for(let i=0;i<d.length;i+=4){ let dr=d[i]-target[0], dg=d[i+1]-target[1], db=d[i+2]-target[2]; let dist=Math.sqrt(dr*dr+dg*dg+db*db); if(dist<tol){ d[i+3]=0; } else if(dist<tol+feather*30){ d[i+3]=Math.floor((dist-tol)/(feather*30||1)*255); } }
+ ctx.putImageData(imgData,0,0); transparentCanvas=c; document.getElementById('bgInfo').innerText='Berhasil, Pak! Background hilang, jadi kotak-kotak transparan. Kalau masih ada sisa, naikin Toleransi, terus klik lagi, Pak.';
+}
+function downloadTransparent(){ if(!transparentCanvas) return alert('Hapus background dulu, Pak!'); let u=transparentCanvas.toDataURL('image/png'); let a=document.createElement('a'); a.href=u; a.download=origName+'-transparan.png'; a.click(); }
+function makeIcon(){ if(!transparentCanvas && !origImg) return alert('Pilih foto dulu, Pak!'); let src=transparentCanvas||origImg; let s=+document.getElementById('iconSize').value; let c=document.createElement('canvas'); c.width=s;c.height=s; let ctx=c.getContext('2d'); if(document.getElementById('round').checked){ctx.beginPath();ctx.arc(s/2,s/2,s/2,0,Math.PI*2);ctx.clip();} ctx.drawImage(src,0,0,src.width,src.height,0,0,s,s); let u=c.toDataURL('image/png'); document.getElementById('iconPrev').src=u; document.getElementById('iconPrev').style.display='block'; document.getElementById('iconDl').innerHTML=`<a class="dl" href="${u}" download="icon-${s}.png">⬇ DOWNLOAD ICON ${s}x${s}</a>`; }
+let vidFile=null; document.getElementById('vidIn').addEventListener('change',e=>{vidFile=e.target.files[0]; let v=document.getElementById('vidPrev'); v.src=URL.createObjectURL(vidFile); v.style.display='block'; document.getElementById('vidInfo').innerText='Asli: '+(vidFile.size/1024/1024).toFixed(1)+' MB';});
+async function compressVideo(){ if(!vidFile) return alert('Pilih video dulu, Pak!'); document.getElementById('vidInfo').innerText='⏳ Lagi kompres, Pak... Tunggu sampai video habis...'; let v=document.getElementById('vidPrev'); v.muted=true; v.currentTime=0; await v.play(); let stream=v.captureStream? v.captureStream():v.mozCaptureStream(); let rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9',videoBitsPerSecond:+document.getElementById('vidQ').value}); let ch=[]; rec.ondataavailable=e=>ch.push(e.data); rec.onstop=()=>{let b=new Blob(ch,{type:'video/webm'}); let u=URL.createObjectURL(b); document.getElementById('vidInfo').innerText='Selesai! Hasil: '+(b.size/1024/1024).toFixed(1)+' MB'; document.getElementById('vidDl').innerHTML=`<a class="dl" href="${u}" download="video-kecil.webm">⬇ DOWNLOAD VIDEO KECIL</a>`;}; rec.start(); v.onended=()=>rec.stop(); }
+</script></body></html>
