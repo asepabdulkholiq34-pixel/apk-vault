@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kompres Foto - Icon & Hapus BG</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest-kompres.json">
 <meta name="theme-color" content="#0f172a">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -106,9 +106,7 @@ async function compressVideo(){ if(!vidFile) return alert('Pilih video dulu, Pak
 </script>
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').then(()=>console.log('SW OK')).catch(()=>{});
-  });
+  navigator.serviceWorker.register('./sw-kompres.js');
 }
 </script>
 </body></html>
