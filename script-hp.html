@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Script HP</title><meta name="theme-color" content="#0f766e">
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#f1f5f9}header{background:#0f766e;color:#fff;padding:16px}header h1{margin:0;font-size:20px}.wrap{padding:12px;max-width:720px;margin:auto}.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0 10px}textarea{height:260px;font-family:monospace;font-size:13px}button{border:0;border-radius:10px;padding:12px;font-weight:700} .primary{background:#0f766e;color:#fff;width:100%} .row{display:flex;gap:8px} .row button{flex:1} .ghost{background:#e2e8f0} .blue{background:#2563eb;color:#fff} .amber{background:#f59e0b} .small{font-size:12px;color:#475569}</style></head>
+<body><header><h1>📱 Script HP</h1><p>Tulis Function • Simpan • Copy • Deploy</p></header>
+<div class="wrap">
+<div class="card"><label>Nama Project</label><input id="nama" placeholder="Aplikasi Bapak"><label>Link Sheet</label><input id="sheet" placeholder="Paste link Sheet"><label>Template</label><select id="tpl"><option value="web">Web App - Halo</option><option value="sheet">Simpan ke Sheet</option><option value="form">Form Input ke Sheet</option><option value="wa">Kirim Email Otomatis</option></select><button class="ghost" onclick="loadTpl()">Pakai Template Ini</button></div>
+<div class="card"><label>Tulis Function Di Sini</label><textarea id="code"></textarea><div class="row"><button class="primary" onclick="simpan()">Simpan di HP</button><button class="blue" onclick="salin()">Copy Kode</button></div></div>
+<div class="card"><h3>Deploy</h3><ol><li>Klik Buka Editor Google</li><li>New Project</li><li>Paste kode tadi</li><li>Save</li><li>Deploy > New deployment > Web app > Me + Anyone</li></ol><button class="amber" style="width:100%" onclick="window.open('https://script.google.com','_blank')">Buka Editor Google</button><br><br><label>Link Web App Hasil Deploy</label><input id="webapp" placeholder="https://script.google.com/macros/s/..."><button class="primary" onclick="simpanLink()">Simpan Link Web App</button><br><br><button class="ghost" style="width:100%" onclick="buka()">Buka Aplikasi Bapak</button></div>
+</div>
+<script>
+const T={web:`function doGet(){ return HtmlService.createHtmlOutput("<h1>Halo Pak, Jalan!</h1>"); }`,sheet:`function tambahData(){ var s=SpreadsheetApp.getActiveSpreadsheet().getActiveSheet(); s.appendRow([new Date(),"Data Tes"]); }`,form:`function doGet(){ return HtmlService.createHtmlOutput('<form onsubmit="event.preventDefault();google.script.run.simpan(this.nama.value)"><input name="nama"><button>Simpan</button></form>'); } function simpan(n){ SpreadsheetApp.getActiveSpreadsheet().getActiveSheet().appendRow([new Date(),n]); }`,wa:`function kirimEmail(){ MailApp.sendEmail("email@bapak.com","Laporan Baru","Ada data baru!"); }`};
+function loadTpl(){document.getElementById('code').value=T[document.getElementById('tpl').value]}
+function simpan(){localStorage.setItem('c',document.getElementById('code').value);alert('Tersimpan, Pak!')}
+function salin(){navigator.clipboard.writeText(document.getElementById('code').value);alert('Ter-copy, Pak!')}
+function simpanLink(){localStorage.setItem('w',document.getElementById('webapp').value);alert('Link tersimpan, Pak!')}
+function buka(){var u=document.getElementById('webapp').value||localStorage.getItem('w');if(u)window.open(u,'_blank');else alert('Belum ada link, Pak.')}
+document.getElementById('code').value=localStorage.getItem('c')||T.web;document.getElementById('webapp').value=localStorage.getItem('w')||'';
+</script></body></html>
