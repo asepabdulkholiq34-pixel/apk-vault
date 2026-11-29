@@ -1,0 +1,13 @@
+{
+  "name": "Kompres Foto - Jadi Kecil, Jadi Icon",
+  "short_name": "Kompres Foto",
+  "start_url": "./kompres.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#7c3aed",
+  "icons": [
+    { "src": "icon-kompres-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-kompres-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-kompres-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
