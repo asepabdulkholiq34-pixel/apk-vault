@@ -1,0 +1,15 @@
+{
+  "name": "Aplikasi Bapak",
+  "short_name": "Aplikasi Bapak",
+  "start_url": "./script-hp.html",
+  "display": "standalone",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "icon-script-hp-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
