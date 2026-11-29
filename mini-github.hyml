@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini GitHub Bapak</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#0d1117;color:#e6edf3}
+header{background:#010409;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0}
+.logo{width:32px;height:32px;background:#fff;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+header b{font-size:18px}
+.wrap{padding:16px;max-width:700px;margin:auto}
+.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:14px;margin-bottom:12px}
+input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#fff;margin:6px 0}
+button{background:#238636;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+button.sec{background:#21262d}
+.repo{cursor:pointer}
+.repo:hover{border-color:#58a6ff}
+small{color:#8b949e}
+pre{background:#010409;padding:12px;border-radius:8px;overflow:auto;white-space:pre-wrap;font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<header><div class="logo">G</div><b>Mini GitHub Bapak</b><span style="margin-left:auto;font-size:12px">👤 Pak Asep</span></header>
+<div class="wrap" id="app"></div>
+<script>
+let data = JSON.parse(localStorage.getItem('mini_github')||'null') || {
+ repos:[
+  {name:'script-hp',desc:'Kumpulan Script HP Bapak',files:[{name:'script-hp.html',code:'// Script HP Bapak\nconsole.log("Halo Pak!")'}]},
+  {name:'ide-jualan',desc:'Ide jualan & catatan',files:[{name:'catatan.txt',code:'Ide hari ini...'}]}
+ ]};
+let current = -1;
+function save(){localStorage.setItem('mini_github',JSON.stringify(data));}
+function render(){
+ let el=document.getElementById('app');
+ if(current===-1){
+  el.innerHTML=`<h2>📚 Repository Bapak</h2>
+  <div class="card"><b>➕ Repo Baru</b><input id="rn" placeholder="Nama repo, contoh: script-baru"><input id="rd" placeholder="Deskripsi repo"><button onclick="addRepo()">Buat Repo</button></div>
+  ${data.repos.map((r,i)=>`<div class="card repo" onclick="openRepo(${i})"><div class="top"><b>📁 ${r.name}</b><span>⭐ ${r.files.length} file</span></div><small>${r.desc}</small><br><small>Terakhir diubah: Hari ini</small></div>`).join('')}`;
+ } else {
+  let r=data.repos[current];
+  el.innerHTML=`<button class="sec" onclick="back()">⬅ Kembali</button><h2>📁 ${r.name}</h2><small>${r.desc}</small>
+  <div class="card"><b>➕ File Baru</b><input id="fn" placeholder="Nama file, contoh: index.html"><textarea id="fc" rows="5" placeholder="Tulis kode di sini..."></textarea><button onclick="addFile()">Simpan File</button></div>
+  ${r.files.map((f,i)=>`<div class="card"><div class="top"><b>📄 ${f.name}</b><button class="sec" onclick="delFile(${i})">Hapus</button></div><pre>${f.code.replace(/</g,'&lt;')}</pre><button onclick="copyCode(${i})">Salin Kode</button></div>`).join('')}`;
+ }
+}
+function addRepo(){let n=document.getElementById('rn').value.trim();let d=document.getElementById('rd').value;if(!n)return alert('Isi nama repo dulu, Pak');data.repos.push({name:n,desc:d||'Repo Bapak',files:[]});save();render();}
+function openRepo(i){current=i;render();}
+function back(){current=-1;render();}
+function addFile(){let n=document.getElementById('fn').value.trim();let c=document.getElementById('fc').value;if(!n)return alert('Isi nama file dulu, Pak');data.repos[current].files.push({name:n,code:c});save();render();}
+function delFile(i){if(confirm('Hapus file ini, Pak?')){data.repos[current].files.splice(i,1);save();render();}}
+function copyCode(i){navigator.clipboard.writeText(data.repos[current].files[i].code);alert('Udah disalin, Pak!');}
+render();
+</script>
+</body>
+</html>
