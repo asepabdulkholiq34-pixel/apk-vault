@@ -15,6 +15,7 @@ input,textarea{width:100%;background:#0d1117;color:#fff;border:1px solid #30363d
 .btn.blue{background:#1f6feb}
 .btn.yellow{background:#facc15;color:#000}
 .btn.sec{background:#21262d}
+.btn.orange{background:#f97316}
 .repo{background:#0d1117;border:1px solid #30363d;border-radius:12px;padding:12px;margin:10px 0}
 small{color:#8b949e}
 .linkbox{background:#010409;border:1px dashed #facc15;border-radius:10px;padding:10px;word-break:break-all;font-size:12px;margin-top:8px}
@@ -39,70 +40,63 @@ iframe{width:100%;height:80vh;border:0;background:#fff;border-radius:12px}
     <h3>🔗 Link Pintasan Aplikasi Ini</h3>
     <div class="linkbox" id="linkPintasanBuka"></div>
     <button class="btn blue" onclick="salinLinkBuka()">📋 Salin Link Pintasan</button>
-    <p><small>1. Salin link > 2. Buka Chrome baru, tempel, Enter > 3. Titik 3 > Tambahkan ke Layar Utama</small></p>
   </div>
 </div>
 <div id="halamanDaftar">
-  <div class="card"><h3 style="margin:0">➕ Aplikasi Baru</h3><input id="namaRepo" placeholder="Nama aplikasi, contoh: kalender-hijriyah"><textarea id="kodeRepo" rows="6" placeholder="Tempel kode HTML Bapak di sini, Pak..."></textarea><button class="btn" onclick="simpanRepo()">💾 Simpan Aplikasi</button></div>
-  <div class="card"><h3 style="margin:0">📂 Semua Aplikasi Bapak</h3><p><small id="jmlRepo">-</small></p><div id="listRepo"></div><button class="btn sec" onclick="pulihkan()">🔍 Cari Aplikasi Lama Yang Hilang</button><p><small>Kalau 0 lagi, pencet tombol ini, Pak. Ini buat nyari kalender lama, Pak.</small></p></div>
+  <div class="card" id="formCard">
+    <h3 style="margin:0" id="judulForm">➕ Aplikasi Baru</h3>
+    <input id="namaRepo" placeholder="Nama aplikasi, contoh: kalender-hijriyah">
+    <textarea id="kodeRepo" rows="6" placeholder="Tempel kode HTML Bapak di sini, Pak..."></textarea>
+    <button class="btn" onclick="simpanRepo()">💾 Simpan Aplikasi</button>
+    <button class="btn sec" id="btnBatalEdit" style="display:none" onclick="batalEdit()">❌ Batal Edit</button>
+  </div>
+  <div class="card"><h3 style="margin:0">📂 Semua Aplikasi Bapak</h3><p><small id="jmlRepo">-</small></p><div id="listRepo"></div></div>
 </div>
 </div>
 <script>
-let repos = [];
-function cobaAmbil(str){
-  try{
-    let d = JSON.parse(str);
-    if(Array.isArray(d) && d.length>0 && (d[0].kode || d[0].code || d[0].html)){ return d.map(x=>({nama: x.nama||x.name||x.title||'aplikasi', kode: x.kode||x.code||x.html||'', tanggal: x.tanggal||x.date||''})); }
-    if(d && typeof d==='object'){
-      // Kalau nyimpennya object, bukan array. Contoh: {kalender: "kode..."}
-      let out=[];
-      for(let k in d){ if(typeof d[k]==='string' && d[k].length>100) out.push({nama:k, kode:d[k], tanggal:''}); else if(d[k] && d[k].kode) out.push({nama:k, kode:d[k].kode, tanggal:''}); }
-      if(out.length) return out;
-    }
-  }catch(e){}
-  return null;
-}
-function loadAwal(){
-  // 1. Coba kunci yang biasa
-  let kunci = ['minigithub_repos','repos','minigithub','github_repos','myRepos','apps','myApps','data','kalender'];
-  for(let k of kunci){
-    let v = localStorage.getItem(k);
-    if(v){ let r = cobaAmbil(v); if(r){ repos=r; break; } }
-  }
-  // 2. Kalau masih kosong, sapu SEMUA kunci di browser
-  if(repos.length==0){
-    for(let i=0;i<localStorage.length;i++){
-      let k = localStorage.key(i);
-      let v = localStorage.getItem(k);
-      let r = cobaAmbil(v);
-      if(r){ repos=r; break; }
-    }
-  }
-}
-loadAwal();
+let repos=[];
+try{ repos=JSON.parse(localStorage.getItem('minigithub_repos')||'[]'); if(!Array.isArray(repos)) repos=[]; }catch(e){ repos=[]; }
 function simpanLocal(){ localStorage.setItem('minigithub_repos', JSON.stringify(repos)); }
-function pulihkan(){
-  loadAwal();
-  if(repos.length==0){ alert('Maaf, Pak. Di HP ini gak ketemu, Pak. Tapi tenang, Pak. Saya masih punya copy kalender Bapak, Pak. Bapak minta aja ke saya, saya kasih lagi, Pak.'); }
-  else { simpanLocal(); renderDaftar(); alert('KETEMU, PAK! '+repos.length+' aplikasi ke-temu, Pak!'); }
-}
-function buatLinkBuka(nama){ let base = location.href.split('?')[0].split('#')[0]; return base + '?buka=' + encodeURIComponent(nama); }
+function buatLinkBuka(nama){ return location.href.split('?')[0].split('#')[0] + '?buka=' + encodeURIComponent(nama); }
 function renderDaftar(){
   document.getElementById('jmlRepo').innerText = repos.length + ' aplikasi, Pak.';
   document.getElementById('listRepo').innerHTML = repos.map((r,i)=>{
     let link = buatLinkBuka(r.nama);
     return `<div class="repo"><b>📦 ${r.nama}</b><br><small>${r.tanggal||''}</small>
     <button class="btn blue" onclick="bukaRepo('${r.nama}')">▶️ Buka / Lihat</button>
+    <button class="btn orange" onclick="editRepo(${i})">✏️ Edit / Ganti Kode</button>
     <button class="btn yellow" onclick="tampilPintasan(${i})">🔗 Buat Pintasan</button>
     <div class="linkbox" id="link-${i}" style="display:none">${link}</div>
     <button class="btn sec" id="btnSalin-${i}" style="display:none" onclick="salinLink(${i})">📋 Salin Link Pintasan</button>
     <button class="btn sec" onclick="downloadRepo(${i})">⬇️ Download</button>
     <button class="btn sec" onclick="hapusRepo(${i})">🗑️ Hapus</button></div>`;
-  }).join('') || '<p><small>Belum ada aplikasi, Pak. Pencet tombol Cari Aplikasi Lama di bawah, Pak.</small></p>';
+  }).join('') || '<p><small>Belum ada, Pak.</small></p>';
 }
-function tampilPintasan(i){ document.getElementById('link-'+i).style.display='block'; document.getElementById('btnSalin-'+i).style.display='block'; alert('Udah muncul link-nya, Pak. Pencet Salin Link, Pak.'); }
+// INI TOMBOL EDIT-NYA, PAK
+function editRepo(i){
+  document.getElementById('namaRepo').value = repos[i].nama;
+  document.getElementById('kodeRepo').value = repos[i].kode;
+  document.getElementById('judulForm').innerText = '✏️ Lagi Edit: ' + repos[i].nama;
+  document.getElementById('btnBatalEdit').style.display = 'block';
+  window.scrollTo(0,0);
+  alert('Udah naik ke atas, Pak! Kode lamanya udah ada di kotak atas, Pak. Bapak hapus, tempel kode baru, terus pencet Simpan, Pak.');
+}
+function batalEdit(){
+  document.getElementById('namaRepo').value=''; document.getElementById('kodeRepo').value='';
+  document.getElementById('judulForm').innerText='➕ Aplikasi Baru';
+  document.getElementById('btnBatalEdit').style.display='none';
+}
+function tampilPintasan(i){ document.getElementById('link-'+i).style.display='block'; document.getElementById('btnSalin-'+i).style.display='block'; }
 function salinLink(i){ navigator.clipboard.writeText(document.getElementById('link-'+i).innerText).then(()=>alert('Udah ke-salin, Pak!')); }
-function simpanRepo(){ let nama=document.getElementById('namaRepo').value.trim().toLowerCase().replace(/\s+/g,'-'); let kode=document.getElementById('kodeRepo').value; if(!nama||!kode){alert('Nama & kode jangan kosong, Pak!');return;} let ada=repos.findIndex(r=>r.nama==nama); let data={nama:nama,kode:kode,tanggal:new Date().toLocaleDateString('id-ID')}; if(ada>=0)repos[ada]=data; else repos.push(data); simpanLocal(); document.getElementById('namaRepo').value=''; document.getElementById('kodeRepo').value=''; renderDaftar(); alert('Udah ke-simpan, Pak! '+nama); }
+function simpanRepo(){
+  let nama=document.getElementById('namaRepo').value.trim().toLowerCase().replace(/\s+/g,'-');
+  let kode=document.getElementById('kodeRepo').value;
+  if(!nama||!kode){ alert('Nama & kode jangan kosong, Pak!'); return; }
+  let ada=repos.findIndex(r=>r.nama==nama);
+  let data={nama:nama,kode:kode,tanggal:new Date().toLocaleDateString('id-ID')};
+  if(ada>=0) repos[ada]=data; else repos.push(data);
+  simpanLocal(); batalEdit(); renderDaftar(); alert('Udah ke-simpan, Pak! '+nama+' udah baru, Pak!');
+}
 function hapusRepo(i){ if(confirm('Hapus '+repos[i].nama+' ?, Pak.')){ repos.splice(i,1); simpanLocal(); renderDaftar(); } }
 function downloadRepo(i){ let blob=new Blob([repos[i].kode],{type:'text/html'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=repos[i].nama+'.html'; a.click(); }
 let namaBukaSekarang='';
