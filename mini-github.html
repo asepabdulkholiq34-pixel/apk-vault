@@ -3,116 +3,162 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mini GitHub Bapak - V3 Paling Gampang</title>
+<title>MiniGitHub - Pak Asep</title>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;background:#0d1117;color:#e6edf3}
-header{background:#010409;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
-.logo{width:32px;height:32px;background:#fff;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
-header b{font-size:18px}
-.wrap{padding:16px;max-width:700px;margin:auto}
-.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:14px;margin-bottom:12px}
-input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#fff;margin:6px 0}
-button{background:#238636;color:#fff;border:0;padding:12px 14px;border-radius:8px;font-weight:700;cursor:pointer}
-button.sec{background:#21262d}
-button.warn{background:#da3633}
-button.blue{background:#1f6feb}
-button.orange{background:#d29922;color:#000}
+body{margin:0;background:#0d1117;color:#e6edf3;padding:16px}
+.wrap{max-width:520px;margin:auto}
+header{text-align:center}
+.card{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:14px;margin-bottom:12px}
+input,textarea{width:100%;background:#0d1117;color:#fff;border:1px solid #30363d;border-radius:10px;padding:11px;margin:6px 0}
+.btn{width:100%;background:#238636;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:700;margin-top:8px}
+.btn.blue{background:#1f6feb}
+.btn.yellow{background:#facc15;color:#000}
+.btn.sec{background:#21262d}
+.repo{background:#0d1117;border:1px solid #30363d;border-radius:12px;padding:12px;margin:10px 0}
+.repo b{font-size:17px}
 small{color:#8b949e}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.flex-btn{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.flex-btn button{flex:1;min-width:110px}
-.view-code{background:#010409;border-radius:8px;padding:12px;overflow:auto;max-height:400px;font-family:monospace;font-size:13px;line-height:19px;white-space:pre-wrap;word-break:break-word}
-.edit-area{width:100%;min-height:350px;background:#010409;color:#fff;border:1px solid #58a6ff;border-radius:8px;padding:10px;font-family:monospace;font-size:13px;line-height:19px}
-.bantuan{background:#010409;border:1px solid #facc15;border-radius:8px;padding:10px;margin-top:10px;font-size:13px}
-.bantuan b{color:#facc15}
+.linkbox{background:#010409;border:1px dashed #facc15;border-radius:10px;padding:10px;word-break:break-all;font-size:12px;margin-top:8px}
+.topbar{display:flex;gap:8px}
+.topbar .btn{margin-top:0}
+iframe{width:100%;height:80vh;border:0;background:#fff;border-radius:12px}
 </style>
 </head>
 <body>
-<header><div class="logo">G</div><b>Mini GitHub Bapak</b><span style="margin-left:auto;font-size:12px">👤 Pak Asep</span></header>
-<div class="wrap" id="app"></div>
+<div class="wrap">
+<header><div style="font-size:36px">🅖</div><h1 id="judulUtama">MiniGitHub - Pak Asep</h1><p id="subUtama">Simpan & Buka Aplikasi Bapak</p></header>
+
+<!-- HALAMAN LIHAT APLIKASI LANGSUNG -->
+<div id="halamanBuka" style="display:none">
+  <div class="card">
+    <div class="topbar">
+      <button class="btn sec" onclick="kembaliKeDaftar()">⬅ Semua Aplikasi</button>
+      <button class="btn yellow" onclick="buatPintasanDariBuka()">🔗 Buat Pintasan</button>
+    </div>
+    <h3 id="namaBuka" style="margin:12px 0 0">-</h3>
+    <p><small id="infoBuka">-</small></p>
+  </div>
+  <div id="previewBuka"></div>
+  <div class="card" id="boxPintasanBuka" style="display:none">
+    <h3>🔗 Link Pintasan Aplikasi Ini</h3>
+    <p><small>Ini link-nya, Pak. Copy link ini, buka di Chrome, lalu Tambahkan ke Layar Utama, Pak.</small></p>
+    <div class="linkbox" id="linkPintasanBuka"></div>
+    <button class="btn blue" onclick="salinLinkBuka()">📋 Salin Link Pintasan</button>
+    <p><small>Cara bikin pintasan:<br>1. Salin link di atas<br>2. Buka Chrome baru, tempel link, Enter<br>3. Titik 3 > Tambahkan ke Layar Utama > Tambahkan<br>4. Beres, Pak. Nanti pencet pintasan langsung kebuka aplikasi ini, Pak.</small></p>
+  </div>
+</div>
+
+<!-- HALAMAN DAFTAR -->
+<div id="halamanDaftar">
+  <div class="card">
+    <h3 style="margin:0">➕ Aplikasi Baru</h3>
+    <input id="namaRepo" placeholder="Nama aplikasi, contoh: kalender-hijriyah">
+    <textarea id="kodeRepo" rows="6" placeholder="Tempel kode HTML Bapak di sini, Pak..."></textarea>
+    <button class="btn" onclick="simpanRepo()">💾 Simpan Aplikasi</button>
+  </div>
+  <div class="card">
+    <h3 style="margin:0">📂 Semua Aplikasi Bapak</h3>
+    <p><small id="jmlRepo">-</small></p>
+    <div id="listRepo"></div>
+  </div>
+</div>
+</div>
 <script>
-let data = JSON.parse(localStorage.getItem('mini_github')||'null') || {repos:[{name:'kalender-hijriyah',desc:'Kalender Hijriyah + Jadwal Sholat Otomatis',files:[]}]};
-let current = -1;
-let editing = -1;
-function save(){ localStorage.setItem('mini_github', JSON.stringify(data)); }
-function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function render(){
- let el=document.getElementById('app');
- if(current===-1){
-  el.innerHTML=`<h2>📚 Repository Bapak</h2>
-  <div class="card"><b>➕ Repo Baru</b><input id="rn" placeholder="Nama repo"><input id="rd" placeholder="Deskripsi"><button onclick="addRepo()">Buat Repo</button></div>
-  ${data.repos.map((r,i)=>`<div class="card" style="cursor:pointer" onclick="openRepo(${i})"><div class="top"><b>📁 ${r.name}</b><span>⭐ ${r.files.length} file</span></div><small>${r.desc}</small></div>`).join('')}`;
- } else {
-  let r=data.repos[current];
-  el.innerHTML=`<button class="sec" onclick="back()">⬅ Kembali</button><h2>📁 ${r.name}</h2><small>${r.desc}</small>
-  <div class="card"><b>➕ File Baru</b><input id="fn" placeholder="Nama file, contoh: kalender-hijriyah.html"><textarea id="fc" rows="4" placeholder="Tempel kode di sini..."></textarea><button onclick="addFile()">Simpan File</button></div>
-  ${r.files.map((f,i)=>{
-    let jml=(f.code||'').split('\n').length;
-    if(editing===i){
-      return `<div class="card"><b>✏️ Lagi Edit: ${f.name}</b><small> - ${jml} baris</small>
-      <div class="bantuan"><b>⭐ CARA GANTI TOTAL, PAK:</b><br>1. Pencet <b>Hapus Semua Isi</b> dulu, Pak. Biar kosong, Pak.<br>2. Baru Tempel kode baru dari WhatsApp, Pak.<br>3. Pencet <b>💾 Commit - Simpan</b>, Pak. Beres, Pak.</div>
-      <textarea class="edit-area" id="editorKode"></textarea>
-      <div class="flex-btn"><button class="warn" onclick="hapusIsi()">🗑️ Hapus Semua Isi</button><button class="blue" onclick="tempelBaru()">📋 Tempel Kode Baru</button></div>
-      <div class="flex-btn"><button onclick="commitPerubahan(${i})">💾 Commit - Simpan</button><button class="sec" onclick="batalEdit()">Batal</button></div></div>`;
-    }
-    return `<div class="card"><div class="top"><b>📄 ${f.name}</b><small>${jml} baris | ${f.updated||''}</small></div>
-    <div class="view-code">${esc(f.code)}</div>
-    <div class="flex-btn"><button class="blue" onclick="bukaFile(${i})">▶️ Buka / Lihat</button><button class="orange" onclick="downloadFile(${i})">⬇️ Download</button></div>
-    <div class="flex-btn"><button onclick="editFile(${i})">✏️ Edit</button><button class="sec" onclick="copyCode(${i})">Salin Kode</button><button class="warn" onclick="delFile(${i})">Hapus File</button></div></div>`;
-  }).join('')}`;
- }
+let repos = [];
+try{
+  let s = localStorage.getItem('minigithub_repos') || localStorage.getItem('repos') || localStorage.getItem('minigithub') || '[]';
+  repos = JSON.parse(s);
+  if(!Array.isArray(repos)) repos = [];
+}catch(e){ repos = []; }
+
+function simpanLocal(){ localStorage.setItem('minigithub_repos', JSON.stringify(repos)); }
+
+function buatLinkBuka(nama){
+  let base = location.href.split('?')[0].split('#')[0];
+  return base + '?buka=' + encodeURIComponent(nama);
 }
-function addRepo(){let n=document.getElementById('rn').value.trim();let d=document.getElementById('rd').value;if(!n)return alert('Isi nama repo dulu, Pak');data.repos.push({name:n,desc:d||'',files:[]});save();render();}
-function openRepo(i){current=i;editing=-1;render();}
-function back(){current=-1;editing=-1;render();}
-function addFile(){let n=document.getElementById('fn').value.trim();let c=document.getElementById('fc').value;if(!n)return alert('Isi nama file dulu, Pak');data.repos[current].files.push({name:n,code:c,updated:new Date().toLocaleString('id-ID')});save();render();}
-function delFile(i){if(confirm('Hapus file ini, Pak?')){data.repos[current].files.splice(i,1);editing=-1;save();render();}}
-function copyCode(i){navigator.clipboard.writeText(data.repos[current].files[i].code);alert('Udah disalin, Pak!');}
-function editFile(i){
-  editing=i; render();
-  // INI KUNCINYA, PAK. Biar gak dobel, Pak. Pakai .value, bukan innerHTML, Pak.
-  setTimeout(()=>{
-    let ed=document.getElementById('editorKode');
-    if(ed){ ed.value = data.repos[current].files[i].code; ed.focus(); }
-  },50);
+
+function renderDaftar(){
+  document.getElementById('jmlRepo').innerText = repos.length + ' aplikasi, Pak.';
+  document.getElementById('listRepo').innerHTML = repos.map((r,i)=>{
+    let link = buatLinkBuka(r.nama);
+    return `<div class="repo">
+      <b>📦 ${r.nama}</b><br><small>Dibuat: ${r.tanggal||'-'}</small>
+      <button class="btn blue" onclick="bukaRepo('${r.nama}')">▶️ Buka / Lihat</button>
+      <button class="btn yellow" onclick="tampilPintasan(${i})">🔗 Buat Pintasan</button>
+      <div class="linkbox" id="link-${i}" style="display:none">${link}</div>
+      <button class="btn sec" id="btnSalin-${i}" style="display:none" onclick="salinLink(${i})">📋 Salin Link Pintasan</button>
+      <button class="btn sec" onclick="downloadRepo(${i})">⬇️ Download</button>
+      <button class="btn sec" onclick="hapusRepo(${i})">🗑️ Hapus</button>
+      <p><small>Cara bikin pintasan: Pencet 🔗 Buat Pintasan > Salin Link > Buka di Chrome > Titik 3 > Tambahkan ke Layar Utama.</small></p>
+    </div>`;
+  }).join('') || '<p><small>Belum ada aplikasi, Pak. Bikin dulu di atas, Pak.</small>';
 }
-function batalEdit(){ editing=-1; render(); }
-function hapusIsi(){
-  if(confirm('Hapus semua isi dulu, Pak? Biar gampang tempel yang baru, Pak.')){
-    let ed=document.getElementById('editorKode'); if(ed){ ed.value=''; ed.focus(); }
-  }
+
+function tampilPintasan(i){
+  document.getElementById('link-'+i).style.display='block';
+  document.getElementById('btnSalin-'+i).style.display='block';
+  alert('Ini link pintasannya, Pak. Pencet Salin Link, lalu buka di Chrome baru, Pak. Terus Titik 3 > Tambahkan ke Layar Utama, Pak.');
 }
-async function tempelBaru(){
-  try{
-    let teks = await navigator.clipboard.readText();
-    if(!teks) return alert('Clipboard Bapak kosong, Pak. Salin dulu dari WhatsApp, Pak.');
-    let ed=document.getElementById('editorKode');
-    if(confirm('Ganti semua isi dengan yang baru, Pak? Yang lama kehapus, Pak. Jumlah baris baru: '+teks.split('\n').length+' baris.')){
-      ed.value = teks;
-      alert('Udah ke-tempel, Pak! Tinggal pencet Commit - Simpan, Pak.');
-    }
-  }catch(e){ alert('HP Bapak belum izinin baca clipboard, Pak. Tempel manual aja, Pak. Pencet lama di kotak, pencet Tempel, Pak.'); }
+function salinLink(i){
+  let t = document.getElementById('link-'+i).innerText;
+  navigator.clipboard.writeText(t).then(()=>alert('Udah ke-salin, Pak! Tinggal tempel di Chrome, Pak.'));
 }
-function commitPerubahan(i){
-  let baru = document.getElementById('editorKode').value;
-  if(!baru.trim()) return alert('Kotaknya masih kosong, Pak. Tempel dulu kodenya, Pak.');
-  data.repos[current].files[i].code = baru;
-  data.repos[current].files[i].updated = new Date().toLocaleString('id-ID');
-  save(); editing=-1;
-  alert('✅ Berhasil, Pak! Udah ke-simpan, Pak. Total '+baru.split('\n').length+' baris. Gak dobel lagi, Pak.');
-  render();
+function simpanRepo(){
+  let nama = document.getElementById('namaRepo').value.trim().toLowerCase().replace(/\s+/g,'-');
+  let kode = document.getElementById('kodeRepo').value;
+  if(!nama || !kode){ alert('Nama & kode jangan kosong, Pak!'); return; }
+  let ada = repos.findIndex(r=>r.nama==nama);
+  let data = {nama: nama, kode: kode, tanggal: new Date().toLocaleDateString('id-ID')};
+  if(ada>=0) repos[ada]=data; else repos.push(data);
+  simpanLocal();
+  document.getElementById('namaRepo').value=''; document.getElementById('kodeRepo').value='';
+  renderDaftar(); alert('Udah ke-simpan, Pak! '+nama);
 }
-function bukaFile(i){
-  let f=data.repos[current].files[i];
-  let blob=new Blob([f.code],{type:'text/html'});
-  window.open(URL.createObjectURL(blob),'_blank');
+function hapusRepo(i){ if(confirm('Hapus '+repos[i].nama+' ?, Pak.')){ repos.splice(i,1); simpanLocal(); renderDaftar(); } }
+function downloadRepo(i){
+  let blob = new Blob([repos[i].kode], {type:'text/html'});
+  let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = repos[i].nama+'.html'; a.click();
 }
-function downloadFile(i){
-  let f=data.repos[current].files[i];
-  let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([f.code],{type:'text/html'})); a.download=f.name; a.click();
+let namaBukaSekarang = '';
+function bukaRepo(nama){
+  let r = repos.find(x=>x.nama==nama);
+  if(!r){ alert('Gak ketemu, Pak.'); return; }
+  namaBukaSekarang = nama;
+  document.getElementById('halamanDaftar').style.display='none';
+  document.getElementById('halamanBuka').style.display='block';
+  document.getElementById('namaBuka').innerText = '📦 ' + r.nama;
+  document.getElementById('infoBuka').innerText = 'Link pintasan: ' + buatLinkBuka(r.nama);
+  document.getElementById('boxPintasanBuka').style.display='none';
+  // Tampilkan kode sebagai iframe biar aman
+  let blob = new Blob([r.kode], {type:'text/html'});
+  let url = URL.createObjectURL(blob);
+  document.getElementById('previewBuka').innerHTML = `<iframe src="${url}"></iframe>`;
+  window.scrollTo(0,0);
 }
-render();
+function kembaliKeDaftar(){
+  document.getElementById('halamanBuka').style.display='none';
+  document.getElementById('halamanDaftar').style.display='block';
+  // Hapus ?buka dari alamat biar balik ke daftar
+  history.replaceState({},'',location.href.split('?')[0]);
+}
+function buatPintasanDariBuka(){
+  document.getElementById('boxPintasanBuka').style.display='block';
+  document.getElementById('linkPintasanBuka').innerText = buatLinkBuka(namaBukaSekarang);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+function salinLinkBuka(){
+  navigator.clipboard.writeText(buatLinkBuka(namaBukaSekarang)).then(()=>alert('Udah ke-salin, Pak! Tinggal tempel di Chrome, Pak.'));
+}
+
+// AUTO BUKA KALAU ADA ?buka=nama
+renderDaftar();
+let params = new URLSearchParams(location.search);
+let mauBuka = params.get('buka') || params.get('app');
+if(mauBuka){
+  // Kasih jeda dikit biar data ke-load
+  setTimeout(()=>{ bukaRepo(mauBuka); }, 100);
+}
 </script>
 </body>
 </html>
