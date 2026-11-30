@@ -1,112 +1,47 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MiniGitHub - Pak Asep</title>
-<style>
-*{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;background:#0d1117;color:#e6edf3;padding:16px}
-.wrap{max-width:520px;margin:auto}
-header{text-align:center}
-.card{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:14px;margin-bottom:12px}
-input,textarea{width:100%;background:#0d1117;color:#fff;border:1px solid #30363d;border-radius:10px;padding:11px;margin:6px 0}
-.btn{width:100%;background:#238636;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:700;margin-top:8px}
-.btn.blue{background:#1f6feb}
-.btn.yellow{background:#facc15;color:#000}
-.btn.sec{background:#21262d}
-.btn.orange{background:#f97316}
-.repo{background:#0d1117;border:1px solid #30363d;border-radius:12px;padding:12px;margin:10px 0}
-small{color:#8b949e}
-.linkbox{background:#010409;border:1px dashed #facc15;border-radius:10px;padding:10px;word-break:break-all;font-size:12px;margin-top:8px}
-.topbar{display:flex;gap:8px}
-.topbar .btn{margin-top:0}
-iframe{width:100%;height:80vh;border:0;background:#fff;border-radius:12px}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header><div style="font-size:36px">🅖</div><h1>MiniGitHub - Pak Asep</h1><p>Simpan & Buka Aplikasi Bapak</p></header>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>MiniGitHub - Pak Asep</title>
+<style>*{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#0d1117;color:#e6edf3;padding:16px}.wrap{max-width:520px;margin:auto}header{text-align:center}.card{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:14px;margin-bottom:12px}input,textarea{width:100%;background:#0d1117;color:#fff;border:1px solid #30363d;border-radius:10px;padding:11px;margin:6px 0}.btn{width:100%;background:#238636;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:700;margin-top:8px}.btn.blue{background:#1f6feb}.btn.yellow{background:#facc15;color:#000}.btn.sec{background:#21262d}.btn.orange{background:#f97316}.repo{background:#0d1117;border:1px solid #30363d;border-radius:12px;padding:12px;margin:10px 0}small{color:#8b949e}.linkbox{background:#010409;border:1px dashed #facc15;border-radius:10px;padding:10px;word-break:break-all;font-size:12px;margin-top:8px}.topbar{display:flex;gap:8px}.topbar .btn{margin-top:0}iframe{width:100%;height:92vh;border:0;background:#fff;border-radius:12px}</style></head>
+<body><div class="wrap">
+<header id="headerUtama"><div style="font-size:36px">🅖</div><h1>MiniGitHub - Pak Asep</h1><p>Simpan & Buka Aplikasi Bapak</p></header>
 <div id="halamanBuka" style="display:none">
-  <div class="card">
-    <div class="topbar">
-      <button class="btn sec" onclick="kembaliKeDaftar()">⬅ Semua Aplikasi</button>
-      <button class="btn yellow" onclick="buatPintasanDariBuka()">🔗 Buat Pintasan</button>
-    </div>
-    <h3 id="namaBuka" style="margin:12px 0 0">-</h3><p><small id="infoBuka">-</small></p>
-  </div>
-  <div id="previewBuka"></div>
-  <div class="card" id="boxPintasanBuka" style="display:none">
-    <h3>🔗 Link Pintasan Aplikasi Ini</h3>
-    <div class="linkbox" id="linkPintasanBuka"></div>
-    <button class="btn blue" onclick="salinLinkBuka()">📋 Salin Link Pintasan</button>
-  </div>
+<div class="card" id="cardAtasBuka"><div class="topbar"><button class="btn sec" onclick="kembaliKeDaftar()">⬅ Semua Aplikasi</button><button class="btn yellow" onclick="buatPintasanDariBuka()">🔗 Buat Pintasan</button></div><h3 id="namaBuka">-</h3><p><small id="infoBuka">-</small></p></div>
+<div id="previewBuka"></div>
+<div class="card" id="boxPintasanBuka" style="display:none"><h3>🔗 Link Pintasan</h3><div class="linkbox" id="linkPintasanBuka"></div><button class="btn blue" onclick="salinLinkBuka()">📋 Salin Link Pintasan</button></div>
 </div>
 <div id="halamanDaftar">
-  <div class="card" id="formCard">
-    <h3 style="margin:0" id="judulForm">➕ Aplikasi Baru</h3>
-    <input id="namaRepo" placeholder="Nama aplikasi, contoh: kalender-hijriyah">
-    <textarea id="kodeRepo" rows="6" placeholder="Tempel kode HTML Bapak di sini, Pak..."></textarea>
-    <button class="btn" onclick="simpanRepo()">💾 Simpan Aplikasi</button>
-    <button class="btn sec" id="btnBatalEdit" style="display:none" onclick="batalEdit()">❌ Batal Edit</button>
-  </div>
-  <div class="card"><h3 style="margin:0">📂 Semua Aplikasi Bapak</h3><p><small id="jmlRepo">-</small></p><div id="listRepo"></div></div>
-</div>
-</div>
+<div class="card"><h3 id="judulForm">➕ Aplikasi Baru</h3><input id="namaRepo" placeholder="Nama aplikasi"><textarea id="kodeRepo" rows="6" placeholder="Tempel kode HTML Bapak di sini, Pak..."></textarea><button class="btn" onclick="simpanRepo()">💾 Simpan Aplikasi</button><button class="btn sec" id="btnBatalEdit" style="display:none" onclick="batalEdit()">❌ Batal Edit</button></div>
+<div class="card"><h3>📂 Semua Aplikasi Bapak</h3><p><small id="jmlRepo">-</small></p><div id="listRepo"></div></div>
+</div></div>
 <script>
-let repos=[];
-try{ repos=JSON.parse(localStorage.getItem('minigithub_repos')||'[]'); if(!Array.isArray(repos)) repos=[]; }catch(e){ repos=[]; }
-function simpanLocal(){ localStorage.setItem('minigithub_repos', JSON.stringify(repos)); }
-function buatLinkBuka(nama){ return location.href.split('?')[0].split('#')[0] + '?buka=' + encodeURIComponent(nama); }
-function renderDaftar(){
-  document.getElementById('jmlRepo').innerText = repos.length + ' aplikasi, Pak.';
-  document.getElementById('listRepo').innerHTML = repos.map((r,i)=>{
-    let link = buatLinkBuka(r.nama);
-    return `<div class="repo"><b>📦 ${r.nama}</b><br><small>${r.tanggal||''}</small>
-    <button class="btn blue" onclick="bukaRepo('${r.nama}')">▶️ Buka / Lihat</button>
-    <button class="btn orange" onclick="editRepo(${i})">✏️ Edit / Ganti Kode</button>
-    <button class="btn yellow" onclick="tampilPintasan(${i})">🔗 Buat Pintasan</button>
-    <div class="linkbox" id="link-${i}" style="display:none">${link}</div>
-    <button class="btn sec" id="btnSalin-${i}" style="display:none" onclick="salinLink(${i})">📋 Salin Link Pintasan</button>
-    <button class="btn sec" onclick="downloadRepo(${i})">⬇️ Download</button>
-    <button class="btn sec" onclick="hapusRepo(${i})">🗑️ Hapus</button></div>`;
-  }).join('') || '<p><small>Belum ada, Pak.</small></p>';
-}
-// INI TOMBOL EDIT-NYA, PAK
-function editRepo(i){
-  document.getElementById('namaRepo').value = repos[i].nama;
-  document.getElementById('kodeRepo').value = repos[i].kode;
-  document.getElementById('judulForm').innerText = '✏️ Lagi Edit: ' + repos[i].nama;
-  document.getElementById('btnBatalEdit').style.display = 'block';
-  window.scrollTo(0,0);
-  alert('Udah naik ke atas, Pak! Kode lamanya udah ada di kotak atas, Pak. Bapak hapus, tempel kode baru, terus pencet Simpan, Pak.');
-}
-function batalEdit(){
-  document.getElementById('namaRepo').value=''; document.getElementById('kodeRepo').value='';
-  document.getElementById('judulForm').innerText='➕ Aplikasi Baru';
-  document.getElementById('btnBatalEdit').style.display='none';
-}
-function tampilPintasan(i){ document.getElementById('link-'+i).style.display='block'; document.getElementById('btnSalin-'+i).style.display='block'; }
-function salinLink(i){ navigator.clipboard.writeText(document.getElementById('link-'+i).innerText).then(()=>alert('Udah ke-salin, Pak!')); }
-function simpanRepo(){
-  let nama=document.getElementById('namaRepo').value.trim().toLowerCase().replace(/\s+/g,'-');
-  let kode=document.getElementById('kodeRepo').value;
-  if(!nama||!kode){ alert('Nama & kode jangan kosong, Pak!'); return; }
-  let ada=repos.findIndex(r=>r.nama==nama);
-  let data={nama:nama,kode:kode,tanggal:new Date().toLocaleDateString('id-ID')};
-  if(ada>=0) repos[ada]=data; else repos.push(data);
-  simpanLocal(); batalEdit(); renderDaftar(); alert('Udah ke-simpan, Pak! '+nama+' udah baru, Pak!');
-}
-function hapusRepo(i){ if(confirm('Hapus '+repos[i].nama+' ?, Pak.')){ repos.splice(i,1); simpanLocal(); renderDaftar(); } }
-function downloadRepo(i){ let blob=new Blob([repos[i].kode],{type:'text/html'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=repos[i].nama+'.html'; a.click(); }
+let repos=[]; try{repos=JSON.parse(localStorage.getItem('minigithub_repos')||'[]');}catch(e){repos=[];}
+function simpanLocal(){localStorage.setItem('minigithub_repos',JSON.stringify(repos));}
+function buatLinkBuka(n){return location.href.split('?')[0].split('#')[0]+'?buka='+encodeURIComponent(n);}
+function renderDaftar(){document.getElementById('jmlRepo').innerText=repos.length+' aplikasi, Pak.';document.getElementById('listRepo').innerHTML=repos.map((r,i)=>{let l=buatLinkBuka(r.nama);return `<div class="repo"><b>📦 ${r.nama}</b><br><small>${r.tanggal||''}</small><button class="btn blue" onclick="bukaRepo('${r.nama}')">▶️ Buka / Lihat</button><button class="btn orange" onclick="editRepo(${i})">✏️ Edit / Ganti Kode</button><button class="btn yellow" onclick="tampilPintasan(${i})">🔗 Buat Pintasan</button><div class="linkbox" id="link-${i}" style="display:none">${l}</div><button class="btn sec" id="btnSalin-${i}" style="display:none" onclick="salinLink(${i})">📋 Salin Link Pintasan</button><button class="btn sec" onclick="downloadRepo(${i})">⬇️ Download</button><button class="btn sec" onclick="hapusRepo(${i})">🗑️ Hapus</button></div>`}).join('');}
+function editRepo(i){document.getElementById('namaRepo').value=repos[i].nama;document.getElementById('kodeRepo').value=repos[i].kode;document.getElementById('judulForm').innerText='✏️ Lagi Edit: '+repos[i].nama;document.getElementById('btnBatalEdit').style.display='block';window.scrollTo(0,0);alert('Udah naik ke atas, Pak!');}
+function batalEdit(){document.getElementById('namaRepo').value='';document.getElementById('kodeRepo').value='';document.getElementById('judulForm').innerText='➕ Aplikasi Baru';document.getElementById('btnBatalEdit').style.display='none';}
+function tampilPintasan(i){document.getElementById('link-'+i).style.display='block';document.getElementById('btnSalin-'+i).style.display='block';}
+function salinLink(i){navigator.clipboard.writeText(document.getElementById('link-'+i).innerText).then(()=>alert('Udah ke-salin, Pak!'));}
+function simpanRepo(){let n=document.getElementById('namaRepo').value.trim().toLowerCase().replace(/\s+/g,'-');let k=document.getElementById('kodeRepo').value;if(!n||!k){alert('Jangan kosong, Pak!');return;}let a=repos.findIndex(r=>r.nama==n);let d={nama:n,kode:k,tanggal:new Date().toLocaleDateString('id-ID')};if(a>=0)repos[a]=d;else repos.push(d);simpanLocal();batalEdit();renderDaftar();alert('Udah ke-simpan, Pak!');}
+function hapusRepo(i){if(confirm('Hapus '+repos[i].nama+' ?')){repos.splice(i,1);simpanLocal();renderDaftar();}}
+function downloadRepo(i){let b=new Blob([repos[i].kode],{type:'text/html'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=repos[i].nama+'.html';a.click();}
 let namaBukaSekarang='';
-function bukaRepo(nama){ let r=repos.find(x=>x.nama==nama); if(!r){alert('Gak ketemu, Pak.');return;} namaBukaSekarang=nama; document.getElementById('halamanDaftar').style.display='none'; document.getElementById('halamanBuka').style.display='block'; document.getElementById('namaBuka').innerText='📦 '+r.nama; document.getElementById('infoBuka').innerText='Link: '+buatLinkBuka(r.nama); document.getElementById('boxPintasanBuka').style.display='none'; let blob=new Blob([r.kode],{type:'text/html'}); document.getElementById('previewBuka').innerHTML=`<iframe src="${URL.createObjectURL(blob)}"></iframe>`; window.scrollTo(0,0); }
-function kembaliKeDaftar(){ document.getElementById('halamanBuka').style.display='none'; document.getElementById('halamanDaftar').style.display='block'; history.replaceState({},'',location.href.split('?')[0]); }
-function buatPintasanDariBuka(){ document.getElementById('boxPintasanBuka').style.display='block'; document.getElementById('linkPintasanBuka').innerText=buatLinkBuka(namaBukaSekarang); window.scrollTo(0,document.body.scrollHeight); }
-function salinLinkBuka(){ navigator.clipboard.writeText(buatLinkBuka(namaBukaSekarang)).then(()=>alert('Udah ke-salin, Pak!')); }
+function bukaRepo(nama,isPintasan){
+let r=repos.find(x=>x.nama==nama);if(!r)return;namaBukaSekarang=nama;
+document.getElementById('halamanDaftar').style.display='none';document.getElementById('halamanBuka').style.display='block';
+if(isPintasan){
+document.getElementById('headerUtama').style.display='none';
+document.getElementById('cardAtasBuka').style.display='none';
+document.body.style.padding='0';document.querySelector('.wrap').style.maxWidth='100%';
+}else{
+document.getElementById('headerUtama').style.display='block';
+document.getElementById('cardAtasBuka').style.display='block';
+}
+document.getElementById('namaBuka').innerText='📦 '+r.nama;document.getElementById('infoBuka').innerText='Link: '+buatLinkBuka(r.nama);
+let b=new Blob([r.kode],{type:'text/html'});document.getElementById('previewBuka').innerHTML=`<iframe src="${URL.createObjectURL(b)}"></iframe>`;window.scrollTo(0,0);
+}
+function kembaliKeDaftar(){document.getElementById('halamanBuka').style.display='none';document.getElementById('halamanDaftar').style.display='block';document.getElementById('headerUtama').style.display='block';document.body.style.padding='16px';history.replaceState({},'',location.href.split('?')[0]);}
+function buatPintasanDariBuka(){document.getElementById('boxPintasanBuka').style.display='block';document.getElementById('linkPintasanBuka').innerText=buatLinkBuka(namaBukaSekarang);}
+function salinLinkBuka(){navigator.clipboard.writeText(buatLinkBuka(namaBukaSekarang)).then(()=>alert('Udah ke-salin, Pak!'));}
 renderDaftar();
-let params=new URLSearchParams(location.search); let mauBuka=params.get('buka')||params.get('app');
-if(mauBuka){ setTimeout(()=>{ bukaRepo(mauBuka); },200); }
-</script>
-</body>
-</html>
+let p=new URLSearchParams(location.search);let mau=p.get('buka')||p.get('app');if(mau){setTimeout(()=>{bukaRepo(mau,true);},200);}
+</script></body></html>
