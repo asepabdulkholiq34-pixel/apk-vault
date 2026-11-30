@@ -3,158 +3,114 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mini GitHub Bapak</title>
+<title>Mini GitHub Bapak - V3 Paling Gampang</title>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
 body{margin:0;background:#0d1117;color:#e6edf3}
-header{background:#010409;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0}
+header{background:#010409;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
 .logo{width:32px;height:32px;background:#fff;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
 header b{font-size:18px}
 .wrap{padding:16px;max-width:700px;margin:auto}
 .card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:14px;margin-bottom:12px}
-input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#fff;margin:6px 0}
-button{background:#238636;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #30363d;background:#0d1117;color:#fff;margin:6px 0}
+button{background:#238636;color:#fff;border:0;padding:12px 14px;border-radius:8px;font-weight:700;cursor:pointer}
 button.sec{background:#21262d}
 button.warn{background:#da3633}
-button.on{background:#1f6feb}
-.repo{cursor:pointer}
-.repo:hover{border-color:#58a6ff}
+button.blue{background:#1f6feb}
+button.orange{background:#d29922;color:#000}
 small{color:#8b949e}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.editor-wrap{display:flex;border:1px solid #30363d;border-radius:8px;overflow:hidden;background:#010409}
-.nomor{background:#161b22;color:#8b949e;padding:10px 8px 10px 10px;text-align:right;font-family:monospace;font-size:13px;line-height:19px;white-space:pre;overflow:hidden;user-select:none;min-width:44px;flex-shrink:0}
-.editor{flex:1;background:#010409;color:#e6edf3;border:0;padding:10px;font-family:monospace;font-size:13px;line-height:19px;overflow:auto;outline:none;resize:vertical;min-height:300px}
-/* ===== INI KUNCINYA, PAK. BUNGKUS = GAK PERLU GESER, PAK ===== */
-.view-code{background:#010409;border-radius:8px;overflow:auto;display:flex;font-family:monospace;font-size:13px;line-height:19px}
-.view-code .nomor{padding:12px 8px 12px 10px}
-.view-code pre{margin:0;padding:12px 10px;flex:1;min-width:0}
-.view-code.bungkus pre{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-.view-code.geser pre{white-space:pre;word-break:normal;overflow-wrap:normal}
-.editor.bungkus{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
-.editor.geser{white-space:pre;word-break:normal}
-.info-commit{font-size:12px;color:#8b949e;margin:6px 0}
-.flex-btn{display:flex;gap:8px;flex-wrap:wrap}
-.flex-btn button{flex:1}
-.tok-tag{color:#7ee787}
-.tok-attr{color:#79c0ff}
-.tok-str{color:#ffa657}
-.tok-com{color:#8b949e;font-style:italic}
-.tok-kw{color:#d2a8ff;font-weight:700}
-.tok-num{color:#79c0ff}
-.tok-fn{color:#d2a8ff}
-.preview-warna{border:1px solid #30363d;border-radius:8px;margin-top:8px;overflow:auto;background:#010409}
-.label-preview{font-size:12px;color:#8b949e;margin:10px 0 4px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.flex-btn{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.flex-btn button{flex:1;min-width:110px}
+.view-code{background:#010409;border-radius:8px;padding:12px;overflow:auto;max-height:400px;font-family:monospace;font-size:13px;line-height:19px;white-space:pre-wrap;word-break:break-word}
+.edit-area{width:100%;min-height:350px;background:#010409;color:#fff;border:1px solid #58a6ff;border-radius:8px;padding:10px;font-family:monospace;font-size:13px;line-height:19px}
+.bantuan{background:#010409;border:1px solid #facc15;border-radius:8px;padding:10px;margin-top:10px;font-size:13px}
+.bantuan b{color:#facc15}
 </style>
 </head>
 <body>
 <header><div class="logo">G</div><b>Mini GitHub Bapak</b><span style="margin-left:auto;font-size:12px">👤 Pak Asep</span></header>
 <div class="wrap" id="app"></div>
 <script>
-let data = JSON.parse(localStorage.getItem('mini_github')||'null') || {
- repos:[
-  {name:'script-hp',desc:'Kumpulan Script HP Bapak',files:[{name:'script-hp.html',code:'// Script HP Bapak\nconsole.log("Halo Pak!")',updated:'Hari ini'}]},
-  {name:'ide-jualan',desc:'Ide jualan & catatan',files:[{name:'catatan.txt',code:'Ide hari ini...',updated:'Hari ini'}]}
- ]};
+let data = JSON.parse(localStorage.getItem('mini_github')||'null') || {repos:[{name:'kalender-hijriyah',desc:'Kalender Hijriyah + Jadwal Sholat Otomatis',files:[]}]};
 let current = -1;
 let editing = -1;
-let bungkus = true; // DEFAULT BUNGKUS ON, PAK. Biar gak perlu geser, Pak.
 function save(){ localStorage.setItem('mini_github', JSON.stringify(data)); }
-function buatNomor(jumlah){ let s=''; for(let i=1;i<=jumlah;i++) s+=i+'\n'; return s; }
-function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-// ===== PEWARNA BARU, PAK. Dibaca huruf per huruf, jadi gak bocor lagi, Pak =====
-function warnaiKode(code){
-  code = code||''; let out=''; let i=0;
-  let kws = ['function','let','const','var','if','else','return','for','while','new','typeof','await','async','try','catch','true','false','null','document','window','localStorage','alert','console'];
-  while(i < code.length){
-    // Komentar // ... dan /* ... */
-    if(code.startsWith('//',i)){ let j=code.indexOf('\n',i); if(j===-1) j=code.length; out+='<span class="tok-com">'+esc(code.slice(i,j))+'</span>'; i=j; continue; }
-    if(code.startsWith('/*',i)){ let j=code.indexOf('*/',i); if(j===-1) j=code.length-2; j+=2; out+='<span class="tok-com">'+esc(code.slice(i,j))+'</span>'; i=j; continue; }
-    if(code.startsWith('<!--',i)){ let j=code.indexOf('-->',i); if(j===-1) j=code.length-3; j+=3; out+='<span class="tok-com">'+esc(code.slice(i,j))+'</span>'; i=j; continue; }
-    // String "..." '...' `...`
-    if(code[i]==='"' || code[i]==="'" || code[i]==='`'){ let q=code[i]; let j=i+1; while(j<code.length && code[j]!==q){ if(code[j]==='\\') j++; j++; } j++; out+='<span class="tok-str">'+esc(code.slice(i,j))+'</span>'; i=j; continue; }
-    // Tag <div , </div , <script
-    if(code[i]==='<'){
-      let m = code.slice(i).match(/^<\/?[a-zA-Z][a-zA-Z0-9-]*/);
-      if(m){ out+='<span class="tok-tag">'+esc(m[0])+'</span>'; i+=m[0].length; continue; }
-      out+=esc(code[i]); i++; continue;
-    }
-    // Kata: function, let, dst + nama fungsi
-    if(/[a-zA-Z_$]/.test(code[i])){
-      let j=i; while(j<code.length && /[a-zA-Z0-9_$]/.test(code[j])) j++;
-      let kata = code.slice(i,j);
-      // Cek atribut: kata=  (misal id=, class=, onclick=)
-      if(code[j]==='='){ out+='<span class="tok-attr">'+esc(kata)+'</span>'; i=j; continue; }
-      if(kws.indexOf(kata)!==-1){ out+='<span class="tok-kw">'+esc(kata)+'</span>'; i=j; continue; }
-      // Nama fungsi: kata(
-      let k=j; while(k<code.length && code[k]===' ') k++;
-      if(code[k]==='('){ out+='<span class="tok-fn">'+esc(kata)+'</span>'; i=j; continue; }
-      out+=esc(kata); i=j; continue;
-    }
-    // Angka
-    if(/[0-9]/.test(code[i])){ let j=i; while(j<code.length && /[0-9.]/.test(code[j])) j++; out+='<span class="tok-num">'+esc(code.slice(i,j))+'</span>'; i=j; continue; }
-    out+=esc(code[i]); i++;
-  }
-  return out;
-}
-function updateNomor(){
-  let ed = document.getElementById('editorKode'); if(!ed) return;
-  let jumlah = ed.value.split('\n').length;
-  let no = document.getElementById('nomorBaris'); if(no) no.innerText = buatNomor(jumlah);
-  let tot = document.getElementById('totalBaris'); if(tot) tot.innerText = jumlah;
-  let pv = document.getElementById('previewIsi'); if(pv) pv.innerHTML = warnaiKode(ed.value);
-  let pvNo = document.getElementById('previewNomor'); if(pvNo) pvNo.innerText = buatNomor(jumlah);
-}
-function syncScroll(){
-  let ed = document.getElementById('editorKode'); let no = document.getElementById('nomorBaris');
-  if(ed && no) no.scrollTop = ed.scrollTop;
-}
-function toggleBungkus(){ bungkus = !bungkus; render(); }
-function kelasBungkus(){ return bungkus ? 'bungkus' : 'geser'; }
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function render(){
  let el=document.getElementById('app');
  if(current===-1){
   el.innerHTML=`<h2>📚 Repository Bapak</h2>
-  <div class="card"><b>➕ Repo Baru</b><input id="rn" placeholder="Nama repo, contoh: script-baru"><input id="rd" placeholder="Deskripsi repo"><button onclick="addRepo()">Buat Repo</button></div>
-  ${data.repos.map((r,i)=>`<div class="card repo" onclick="openRepo(${i})"><div class="top"><b>📁 ${r.name}</b><span>⭐ ${r.files.length} file</span></div><small>${r.desc}</small><br><small>Terakhir diubah: Hari ini</small></div>`).join('')}`;
+  <div class="card"><b>➕ Repo Baru</b><input id="rn" placeholder="Nama repo"><input id="rd" placeholder="Deskripsi"><button onclick="addRepo()">Buat Repo</button></div>
+  ${data.repos.map((r,i)=>`<div class="card" style="cursor:pointer" onclick="openRepo(${i})"><div class="top"><b>📁 ${r.name}</b><span>⭐ ${r.files.length} file</span></div><small>${r.desc}</small></div>`).join('')}`;
  } else {
   let r=data.repos[current];
-  let labelBungkus = bungkus ? '↔️ Bungkus: ON - Semua Kelihatan' : '↔️ Bungkus: OFF - Geser Kanan';
   el.innerHTML=`<button class="sec" onclick="back()">⬅ Kembali</button><h2>📁 ${r.name}</h2><small>${r.desc}</small>
-  <button class="on" style="width:100%;margin:8px 0" onclick="toggleBungkus()">${labelBungkus}<br><small style="color:#fff;opacity:.8">Pencet untuk ganti. ON = gak perlu geser, Pak.</small></button>
-  <div class="card"><b>➕ File Baru</b><input id="fn" placeholder="Nama file, contoh: index.html"><textarea id="fc" rows="5" placeholder="Tulis kode di sini..."></textarea><button onclick="addFile()">Simpan File</button></div>
+  <div class="card"><b>➕ File Baru</b><input id="fn" placeholder="Nama file, contoh: kalender-hijriyah.html"><textarea id="fc" rows="4" placeholder="Tempel kode di sini..."></textarea><button onclick="addFile()">Simpan File</button></div>
   ${r.files.map((f,i)=>{
-    let jumlahBaris = (f.code||'').split('\n').length;
+    let jml=(f.code||'').split('\n').length;
     if(editing===i){
-      return `<div class="card"><div class="top"><b>✏️ Lagi Edit: ${f.name}</b><button class="sec" onclick="batalEdit()">Batal</button></div>
-      <p class="info-commit">📝 Total: <span id="totalBaris">${jumlahBaris}</span> baris | Terakhir commit: ${f.updated||'-'}</p>
-      <div class="editor-wrap"><div class="nomor" id="nomorBaris">${buatNomor(jumlahBaris)}</div><textarea class="editor ${kelasBungkus()}" id="editorKode" oninput="updateNomor()" onscroll="syncScroll()">${esc(f.code)}</textarea></div>
-      <p class="label-preview">🌈 Preview Berwarna - Biar gak puyeng, Pak:</p>
-      <div class="preview-warna"><div class="view-code ${kelasBungkus()}"><div class="nomor" id="previewNomor">${buatNomor(jumlahBaris)}</div><pre id="previewIsi">${warnaiKode(f.code)}</pre></div></div>
-      <div class="flex-btn" style="margin-top:10px"><button onclick="commitPerubahan(${i})">💾 Commit Perubahan - Simpan</button><button class="sec" onclick="batalEdit()">Batal</button></div>
-      </div>`;
+      return `<div class="card"><b>✏️ Lagi Edit: ${f.name}</b><small> - ${jml} baris</small>
+      <div class="bantuan"><b>⭐ CARA GANTI TOTAL, PAK:</b><br>1. Pencet <b>Hapus Semua Isi</b> dulu, Pak. Biar kosong, Pak.<br>2. Baru Tempel kode baru dari WhatsApp, Pak.<br>3. Pencet <b>💾 Commit - Simpan</b>, Pak. Beres, Pak.</div>
+      <textarea class="edit-area" id="editorKode"></textarea>
+      <div class="flex-btn"><button class="warn" onclick="hapusIsi()">🗑️ Hapus Semua Isi</button><button class="blue" onclick="tempelBaru()">📋 Tempel Kode Baru</button></div>
+      <div class="flex-btn"><button onclick="commitPerubahan(${i})">💾 Commit - Simpan</button><button class="sec" onclick="batalEdit()">Batal</button></div></div>`;
     }
-    return `<div class="card"><div class="top"><b>📄 ${f.name}</b><span><small>${jumlahBaris} baris | ${f.updated||'Hari ini'}</small></span></div>
-    <div class="view-code ${kelasBungkus()}"><div class="nomor">${buatNomor(jumlahBaris)}</div><pre>${warnaiKode(f.code)}</pre></div>
-    <div class="flex-btn" style="margin-top:10px"><button onclick="editFile(${i})">✏️ Edit</button><button class="sec" onclick="copyCode(${i})">Salin Kode</button><button class="warn" onclick="delFile(${i})">Hapus</button></div></div>`;
+    return `<div class="card"><div class="top"><b>📄 ${f.name}</b><small>${jml} baris | ${f.updated||''}</small></div>
+    <div class="view-code">${esc(f.code)}</div>
+    <div class="flex-btn"><button class="blue" onclick="bukaFile(${i})">▶️ Buka / Lihat</button><button class="orange" onclick="downloadFile(${i})">⬇️ Download</button></div>
+    <div class="flex-btn"><button onclick="editFile(${i})">✏️ Edit</button><button class="sec" onclick="copyCode(${i})">Salin Kode</button><button class="warn" onclick="delFile(${i})">Hapus File</button></div></div>`;
   }).join('')}`;
  }
 }
-function addRepo(){let n=document.getElementById('rn').value.trim();let d=document.getElementById('rd').value;if(!n)return alert('Isi nama repo dulu, Pak');data.repos.push({name:n,desc:d||'Repo Bapak',files:[]});save();render();}
+function addRepo(){let n=document.getElementById('rn').value.trim();let d=document.getElementById('rd').value;if(!n)return alert('Isi nama repo dulu, Pak');data.repos.push({name:n,desc:d||'',files:[]});save();render();}
 function openRepo(i){current=i;editing=-1;render();}
 function back(){current=-1;editing=-1;render();}
 function addFile(){let n=document.getElementById('fn').value.trim();let c=document.getElementById('fc').value;if(!n)return alert('Isi nama file dulu, Pak');data.repos[current].files.push({name:n,code:c,updated:new Date().toLocaleString('id-ID')});save();render();}
 function delFile(i){if(confirm('Hapus file ini, Pak?')){data.repos[current].files.splice(i,1);editing=-1;save();render();}}
 function copyCode(i){navigator.clipboard.writeText(data.repos[current].files[i].code);alert('Udah disalin, Pak!');}
-function editFile(i){ editing=i; render(); setTimeout(updateNomor,50); }
+function editFile(i){
+  editing=i; render();
+  // INI KUNCINYA, PAK. Biar gak dobel, Pak. Pakai .value, bukan innerHTML, Pak.
+  setTimeout(()=>{
+    let ed=document.getElementById('editorKode');
+    if(ed){ ed.value = data.repos[current].files[i].code; ed.focus(); }
+  },50);
+}
 function batalEdit(){ editing=-1; render(); }
+function hapusIsi(){
+  if(confirm('Hapus semua isi dulu, Pak? Biar gampang tempel yang baru, Pak.')){
+    let ed=document.getElementById('editorKode'); if(ed){ ed.value=''; ed.focus(); }
+  }
+}
+async function tempelBaru(){
+  try{
+    let teks = await navigator.clipboard.readText();
+    if(!teks) return alert('Clipboard Bapak kosong, Pak. Salin dulu dari WhatsApp, Pak.');
+    let ed=document.getElementById('editorKode');
+    if(confirm('Ganti semua isi dengan yang baru, Pak? Yang lama kehapus, Pak. Jumlah baris baru: '+teks.split('\n').length+' baris.')){
+      ed.value = teks;
+      alert('Udah ke-tempel, Pak! Tinggal pencet Commit - Simpan, Pak.');
+    }
+  }catch(e){ alert('HP Bapak belum izinin baca clipboard, Pak. Tempel manual aja, Pak. Pencet lama di kotak, pencet Tempel, Pak.'); }
+}
 function commitPerubahan(i){
   let baru = document.getElementById('editorKode').value;
+  if(!baru.trim()) return alert('Kotaknya masih kosong, Pak. Tempel dulu kodenya, Pak.');
   data.repos[current].files[i].code = baru;
   data.repos[current].files[i].updated = new Date().toLocaleString('id-ID');
-  save(); editing = -1;
-  alert('✅ Berhasil di-Commit, Pak!\nFile ' + data.repos[current].files[i].name + ' sudah berubah.\nTotal ' + baru.split('\n').length + ' baris.');
+  save(); editing=-1;
+  alert('✅ Berhasil, Pak! Udah ke-simpan, Pak. Total '+baru.split('\n').length+' baris. Gak dobel lagi, Pak.');
   render();
+}
+function bukaFile(i){
+  let f=data.repos[current].files[i];
+  let blob=new Blob([f.code],{type:'text/html'});
+  window.open(URL.createObjectURL(blob),'_blank');
+}
+function downloadFile(i){
+  let f=data.repos[current].files[i];
+  let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([f.code],{type:'text/html'})); a.download=f.name; a.click();
 }
 render();
 </script>
