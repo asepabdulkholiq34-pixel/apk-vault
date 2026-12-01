@@ -4,131 +4,116 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MiniGitHub - Pak Asep</title>
-
-<!-- PWA - Biar Kayak Play Store -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
 <link rel="icon" href="icon-minigithub-192.png">
 <link rel="apple-touch-icon" href="icon-minigithub-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MiniGitHub">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0f172a;color:white;font-family:Arial,sans-serif;padding:14px}
-h1{font-size:22px;text-align:center;margin:6px 0 2px}
-p.sub{text-align:center;color:#94a3b8;margin:0 0 14px;font-size:13px}
+*{box-sizing:border-box} body{margin:0;background:#0f172a;color:white;font-family:Arial;padding:14px}
+h1{text-align:center;font-size:22px;margin:6px 0 2px} .sub{text-align:center;color:#94a3b8;font-size:13px;margin:0 0 14px}
 .card{background:#1e293b;border-radius:16px;padding:14px;margin-bottom:14px}
 input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:white;font-size:15px;margin-bottom:10px}
 textarea{min-height:100px}
 button{width:100%;padding:13px;border:none;border-radius:10px;font-weight:bold;font-size:15px;margin-bottom:8px;cursor:pointer}
-.btn-green{background:#22c55e;color:white}
-.btn-blue{background:#3b82f6;color:white}
-.btn-orange{background:#f97316;color:white}
-.btn-yellow{background:#eab308;color:black}
-.btn-gray{background:#334155;color:white}
+.btn-green{background:#22c55e;color:white} .btn-blue{background:#3b82f6;color:white}
+.btn-orange{background:#f97316;color:white} .btn-yellow{background:#eab308;color:black}
+.btn-gray{background:#334155;color:white} .btn-pink{background:#ec4899;color:white}
 .app{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:12px}
-.app b{font-size:16px}
-.app small{color:#94a3b8}
-.badge{display:inline-block;background:#22c55e;color:white;font-size:11px;padding:2px 8px;border-radius:20px;margin-left:6px}
+.badge{background:#22c55e;font-size:11px;padding:2px 8px;border-radius:20px}
 #installBtn{display:none;background:#22c55e}
-.top{display:flex;gap:8px}
-.top button{flex:1}
 </style>
 </head>
 <body>
 
-<div class="top">
 <button id="installBtn" onclick="installPWA()">⬇️ PASANG DI LAYAR UTAMA</button>
-</div>
-
 <h1>MiniGitHub - Pak Asep</h1>
 <p class="sub">Simpan & Buka Aplikasi Bapak</p>
 
 <div class="card">
 <h3>➕ Aplikasi Baru</h3>
 <input id="nama" placeholder="Nama aplikasi... contoh: pembuka-desktop">
-<textarea id="kode" placeholder="Tempel kode HTML Bapak di sini, Pak..."></textarea>
+<textarea id="kode" placeholder="Tempel kode HTML Bapak di sini..."></textarea>
 <button class="btn-green" onclick="simpan()">💾 Simpan Aplikasi</button>
+
+<!-- TOMBOL IMPOR DARI HP -->
+<input type="file" id="fileImpor" accept=".html,.txt" style="display:none" onchange="imporFile(event)">
+<button class="btn-pink" onclick="document.getElementById('fileImpor').click()">📥 IMPOR DARI HP - Pilih File HTML</button>
+<p style="color:#94a3b8;font-size:12px;text-align:center">Pak, kalau Bapak punya file .html di HP, pencet tombol pink ini, Pak. Nanti langsung masuk ke sini, Pak.</p>
 <button class="btn-gray" onclick="document.getElementById('kode').value=''">🧹 Hapus Kode</button>
 </div>
 
 <div class="card">
 <h3>📂 Semua Aplikasi Bapak</h3>
 <p id="jumlah" style="color:#94a3b8;font-size:13px">0 aplikasi, Pak.</p>
+<button class="btn-yellow" onclick="downloadSemua()">⬇️ DOWNLOAD SEMUA - Jadi 1 Cadangan</button>
 <div id="list"></div>
 </div>
 
 <script>
 let apps = JSON.parse(localStorage.getItem('apps_pak_asep') || '[]');
 let deferredPrompt = null;
-
-window.addEventListener('beforeinstallprompt', (e)=>{
-  e.preventDefault();
-  deferredPrompt = e;
-  document.getElementById('installBtn').style.display='block';
-});
-function installPWA(){
-  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{ deferredPrompt=null; document.getElementById('installBtn').style.display='none'; }); }
-  else { alert('Pak, pencet titik 3 di Chrome > Tambahkan ke Layar Utama, ya Pak.'); }
-}
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt=e; document.getElementById('installBtn').style.display='block'; });
+function installPWA(){ if(deferredPrompt){ deferredPrompt.prompt(); } else { alert('Pencet titik 3 > Tambahkan ke Layar Utama, Pak.'); } }
 
 function simpan(){
-  let n = document.getElementById('nama').value.trim();
-  let k = document.getElementById('kode').value.trim();
-  if(!n || !k){ alert('Nama dan kode belum diisi, Pak.'); return; }
-  let ada = apps.findIndex(a=>a.nama===n);
-  let data = {nama:n, kode:k, tanggal:new Date().toLocaleDateString('id-ID')};
-  if(ada>=0){ apps[ada]=data; } else { apps.unshift(data); }
+  let n=document.getElementById('nama').value.trim();
+  let k=document.getElementById('kode').value.trim();
+  if(!n||!k){ alert('Nama dan kode belum diisi, Pak.'); return; }
+  let idx=apps.findIndex(a=>a.nama===n);
+  let data={nama:n,kode:k,tanggal:new Date().toLocaleDateString('id-ID')};
+  if(idx>=0) apps[idx]=data; else apps.unshift(data);
   localStorage.setItem('apps_pak_asep', JSON.stringify(apps));
   document.getElementById('nama').value=''; document.getElementById('kode').value='';
   tampil(); alert('Tersimpan, Pak!');
 }
 
+// --- IMPOR DARI HP ---
+function imporFile(event){
+  let file=event.target.files[0];
+  if(!file) return;
+  let reader=new FileReader();
+  reader.onload=function(e){
+    let nama=file.name.replace('.html','').replace('.txt','');
+    document.getElementById('nama').value=nama;
+    document.getElementById('kode').value=e.target.result;
+    alert('File '+file.name+' udah kebaca, Pak. Tinggal pencet Simpan Aplikasi, Pak.');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+  reader.readAsText(file);
+}
+
+// --- DOWNLOAD KE HP ---
+function downloadSatu(i){
+  let blob=new Blob([apps[i].kode],{type:'text/html'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=apps[i].nama+'.html'; a.click();
+  alert('Tersimpan di HP Bapak, Pak. Cek di folder Download, Pak.');
+}
+function downloadSemua(){
+  if(apps.length===0){ alert('Belum ada aplikasi, Pak.'); return; }
+  let gabung = apps.map(a=>`<!-- ===== ${a.nama} ===== -->\n`+a.kode).join('\n\n');
+  let blob=new Blob([gabung],{type:'text/plain'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cadangan-minigithub-pak-asep.txt'; a.click();
+  alert('Cadangan udah ke-download, Pak. Simpan baik-baik, Pak.');
+}
+
 function tampil(){
-  let list = document.getElementById('list');
-  document.getElementById('jumlah').innerText = apps.length + ' aplikasi, Pak.';
-  if(apps.length===0){ list.innerHTML='<p style="color:#94a3b8">Belum ada, Pak. Silakan tambah di atas.</p>'; return; }
-  list.innerHTML = apps.map((a,i)=>`
+  let list=document.getElementById('list');
+  document.getElementById('jumlah').innerText=apps.length+' aplikasi, Pak.';
+  if(apps.length===0){ list.innerHTML='<p style="color:#94a3b8">Belum ada, Pak.</p>'; return; }
+  list.innerHTML=apps.map((a,i)=>`
   <div class="app">
-    <b>📄 ${a.nama}</b> <span class="badge">HTML</span><br>
-    <small>${a.tanggal}</small><br><br>
+    <b>📄 ${a.nama}</b> <span class="badge">HTML</span><br><small>${a.tanggal}</small><br><br>
     <button class="btn-blue" onclick="buka(${i})">▶️ Buka / Lihat</button>
     <button class="btn-orange" onclick="edit(${i})">✏️ Edit / Ganti Kode</button>
-    <button class="btn-yellow" onclick="pintasan(${i})">🔗 Buat Pintasan</button>
-    <button class="btn-gray" onclick="download(${i})">⬇️ Download</button>
-    <button class="btn-gray" style="background:#7f1d1d" onclick="hapus(${i})">🗑️ Hapus</button>
+    <button class="btn-yellow" onclick="downloadSatu(${i})">⬇️ DOWNLOAD - Simpan ke HP</button>
+    <button class="btn-gray" onclick="hapus(${i})" style="background:#7f1d1d">🗑️ Hapus</button>
   </div>`).join('');
 }
-
-function buka(i){
-  let w = window.open('','_blank');
-  w.document.write(apps[i].kode); w.document.close();
-}
-function edit(i){
-  document.getElementById('nama').value = apps[i].nama;
-  document.getElementById('kode').value = apps[i].kode;
-  window.scrollTo({top:0, behavior:'smooth'});
-  alert('Silakan edit di atas, Pak. Lalu pencet Simpan.');
-}
-function hapus(i){
-  if(confirm('Hapus '+apps[i].nama+' ?, Pak.')){ apps.splice(i,1); localStorage.setItem('apps_pak_asep', JSON.stringify(apps)); tampil(); }
-}
-function download(i){
-  let blob = new Blob([apps[i].kode], {type:'text/html'});
-  let a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=apps[i].nama+'.html'; a.click();
-}
-function pintasan(i){
-  let blob = new Blob([apps[i].kode], {type:'text/html'});
-  let url = URL.createObjectURL(blob);
-  let w = window.open(url,'_blank');
-  alert('Pak, kalau sudah kebuka, pencet titik 3 di Chrome > Tambahkan ke Layar Utama. Nanti jadi icon sendiri, Pak.');
-}
+function buka(i){ let w=window.open('','_blank'); w.document.write(apps[i].kode); w.document.close(); }
+function edit(i){ document.getElementById('nama').value=apps[i].nama; document.getElementById('kode').value=apps[i].kode; window.scrollTo({top:0,behavior:'smooth'}); }
+function hapus(i){ if(confirm('Hapus '+apps[i].nama+' ?, Pak.')){ apps.splice(i,1); localStorage.setItem('apps_pak_asep',JSON.stringify(apps)); tampil(); } }
 tampil();
-
-// PWA Service Worker
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
