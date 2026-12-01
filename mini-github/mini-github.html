@@ -110,7 +110,11 @@ function tampil(){
     <button class="btn-gray" onclick="hapus(${i})" style="background:#7f1d1d">🗑️ Hapus</button>
   </div>`).join('');
 }
-function buka(i){ let w=window.open('','_blank'); w.document.write(apps[i].kode); w.document.close(); }
+function buka(i){
+  let blob = new Blob([apps[i].kode], {type:'text/html'});
+  let url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+}
 function edit(i){ document.getElementById('nama').value=apps[i].nama; document.getElementById('kode').value=apps[i].kode; window.scrollTo({top:0,behavior:'smooth'}); }
 function hapus(i){ if(confirm('Hapus '+apps[i].nama+' ?, Pak.')){ apps.splice(i,1); localStorage.setItem('apps_pak_asep',JSON.stringify(apps)); tampil(); } }
 tampil();
