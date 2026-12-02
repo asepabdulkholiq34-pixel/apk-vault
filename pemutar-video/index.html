@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pemutar Video Kelas - Pak Asep</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#0f172a;color:#fff;padding:14px 12px 30px}
+.wrap{max-width:560px;margin:auto}
+header{text-align:center}
+h1{font-size:22px;margin:4px 0 0}
+.sub{font-size:12px;color:#94a3b8}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:13px;margin-top:13px}
+.card h2{font-size:17px;margin:0 0 10px}
+input{width:100%;padding:11px;border:0;border-radius:9px;font-size:14px;margin-top:8px;background:#fff;color:#000}
+.btn{width:100%;border:0;padding:12px;border-radius:9px;font-size:15px;font-weight:700;color:#fff;margin-top:9px;cursor:pointer}
+.green{background:#22c55e}.blue{background:#2563eb}
+.note{font-size:12px;color:#cbd5e1;margin-top:8px}
+video,iframe{width:100%;aspect-ratio:16/9;background:#000;border:0;border-radius:12px;margin-top:10px}
+.item{display:flex;gap:9px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:9px;margin-top:8px;align-items:center;font-size:13px}
+.item b{flex:1}
+.item button{border:0;border-radius:7px;padding:8px 10px;color:#fff;cursor:pointer}
+.play{background:#2563eb}.del{background:#dc2626}
+</style></head>
+<body><div class="wrap">
+<header><div style="font-size:28px">🎬</div><h1>Pemutar Video Kelas</h1><div class="sub">Untuk Bapak Mengajar - Bisa Offline & YouTube</div></header>
+
+<div class="card"><h2>1. Tambah Video dari HP (Offline)</h2>
+<input type="file" id="fileHP" accept="video/*">
+<button class="btn green" onclick="tambahHP()">+ Tambah Video dari HP</button>
+<div class="note">Video dari HP akan tersimpan di playlist selama aplikasi dibuka. Cocok untuk di kelas tanpa internet, Pak.</div></div>
+
+<div class="card"><h2>2. Tambah Video dari YouTube</h2>
+<input id="judulYT" placeholder="Judul Video, contoh: Kisah Nabi Yusuf">
+<input id="linkYT" placeholder="Tempel Link YouTube di sini, Pak">
+<button class="btn blue" onclick="tambahYT()">+ Tambah Video YouTube</button></div>
+
+<div class="card"><h2>📺 Sedang Diputar</h2>
+<b id="judulMain">Belum ada video dipilih, Pak</b>
+<div id="player"><div style="background:#000;border-radius:12px;padding:55px 10px;text-align:center;color:#94a3b8;margin-top:10px">Pilih video di bawah, Pak<br>untuk mulai memutar</div></div></div>
+
+<div class="card"><h2>📋 Playlist Bapak</h2><div id="list"><div class="note">Belum ada video, Pak.</div></div>
+<button class="btn del" style="background:#475569" onclick="hapusSemua()">🗑 Hapus Semua Playlist</button></div>
+</div>
+
+<script>
+let list=JSON.parse(localStorage.getItem('videoKelas')||'[]');
+let fileList={};
+function simpan(){localStorage.setItem('videoKelas',JSON.stringify(list))}
+function ytID(u){let m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:''}
+function tambahHP(){let f=document.getElementById('fileHP').files[0];if(!f){alert('Pilih dulu videonya, Pak.');return}
+let id='HP'+Date.now();fileList[id]=URL.createObjectURL(f);list.push({id:id,tipe:'hp',judul:f.name});simpan();render();putar(list.length-1);document.getElementById('fileHP').value=''}
+function tambahYT(){let j=document.getElementById('judulYT').value.trim();let l=document.getElementById('linkYT').value.trim();let id=ytID(l);if(!id){alert('Link YouTube-nya belum benar, Pak.');return}
+list.push({id:id,tipe:'yt',judul:j||'Video YouTube'});simpan();render();putar(list.length-1);document.getElementById('judulYT').value='';document.getElementById('linkYT').value=''}
+function putar(i){let v=list[i];if(!v)return;document.getElementById('judulMain').textContent='▶ '+v.judul;
+if(v.tipe==='yt'){document.getElementById('player').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&rel=0" allowfullscreen allow="autoplay;encrypted-media;fullscreen"></iframe>'}
+else{document.getElementById('player').innerHTML='<video src="'+fileList[v.id]+'" controls autoplay playsinline></video>'}}
+function render(){let el=document.getElementById('list');if(!list.length){el.innerHTML='<div class="note">Belum ada video, Pak.</div>';return}
+el.innerHTML=list.map((v,i)=>'<div class="item"><b>'+(v.tipe==='yt'?'▶️ ':'📱 ')+v.judul+'</b><button class="play" onclick="putar('+i+')">Putar</button><button class="del" onclick="hapus('+i+')">X</button></div>').join('')}
+function hapus(i){list.splice(i,1);simpan();render()}
+function hapusSemua(){if(!confirm('Hapus semua playlist, Pak?'))return;list=[];simpan();render();document.getElementById('player').innerHTML='<div style="background:#000;border-radius:12px;padding:55px 10px;text-align:center;color:#94a3b8;margin-top:10px">Pilih video di bawah, Pak<br>untuk mulai memutar</div>';document.getElementById('judulMain').textContent='Belum ada video dipilih, Pak'}
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script></body></html>
