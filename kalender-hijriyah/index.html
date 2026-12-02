@@ -2,6 +2,8 @@
 <html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kalender Hijriyah - Pak Asep</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1117">
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
 html,body{margin:0;padding:0;background:#0d1117;color:#e6edf3;height:100%;overflow:hidden}
@@ -95,4 +97,5 @@ function renderEvents(){let now=new Date();let h=hijri(now);let bln=EVENTS.filte
 async function loadSholat(){let list=[['Subuh','04:01'],['Terbit','05:27'],['Dzuhur','11:43'],['Ashar','15:09'],['Maghrib','17:57'],['Isya','19:13']];try{let r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(kota)+'&country=Indonesia&method=20');let j=await r.json();let t=j.data.timings;list=[['Subuh',t.Fajr.slice(0,5)],['Terbit',t.Sunrise.slice(0,5)],['Dzuhur',t.Dhuhr.slice(0,5)],['Ashar',t.Asr.slice(0,5)],['Maghrib',t.Maghrib.slice(0,5)],['Isya',t.Isha.slice(0,5)]]}catch(e){}let icons=['🌅','☀️','☀️','🌤️','🌇','🌙'];document.getElementById('jadwal').innerHTML=list.map((x,i)=>'<div class="row '+(i===0?'hot':'')+'"><span>'+icons[i]+' '+x[0]+'</span><b>'+x[1]+' WIB</b></div>').join('');let now=new Date();let cur=now.getHours()*60+now.getMinutes();let next=list.find(x=>{let [hh,mm]=x[1].split(':');return (+hh*60+ +mm)>cur})||list[0];document.getElementById('nextName').textContent=next[0]+' - '+next[1]+' WIB';document.getElementById('nextInfo').textContent='Siap-siap ya, Pak.';document.getElementById('lok').textContent=kota+' | Zona WIB'}
 function cariLokasi(){document.getElementById('lok').textContent='Mencari lokasi Bapak...';if(!navigator.geolocation){loadSholat();return}navigator.geolocation.getCurrentPosition(async pos=>{try{let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+pos.coords.latitude+'&lon='+pos.coords.longitude+'&accept-language=id');let j=await r.json();kota=(j.address.suburb||j.address.village||j.address.city||'Cibarusah')+', Jawa Barat'}catch(e){}loadSholat()},()=>loadSholat())}
 renderHariIni();loadSholat();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 </script></body></html>
