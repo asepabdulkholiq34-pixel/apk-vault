@@ -94,8 +94,26 @@ function pilih(d){let h=hijri(d);document.getElementById('pilHijri').textContent
 function geser(n){view.setMonth(view.getMonth()+n);renderKalender()}
 function keHariIni(){view=new Date();view.setDate(1);renderKalender()}
 function renderEvents(){let now=new Date();let h=hijri(now);let bln=EVENTS.filter(e=>e.b===h.bln);document.getElementById('eventBulan').innerHTML=bln.length?bln.map(e=>e.t+' '+namaHijri[e.b-1]+' - '+e.n).join('<br>'):'Tidak ada tanggal penting bulan ini, Pak.';document.getElementById('eventSemua').innerHTML=EVENTS.map(e=>{let d=toGreg(e.b,1448,e.t);return '<div class="event"><span>'+e.t+'</span><div><b>'+e.n+'</b><br><small>'+fmtM(d)+' | '+e.k+'</small></div></div>'}).join('')}
-async function loadSholat(){let list=[['Subuh','04:01'],['Terbit','05:27'],['Dzuhur','11:43'],['Ashar','15:09'],['Maghrib','17:57'],['Isya','19:13']];try{let r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(kota)+'&country=Indonesia&method=20');let j=await r.json();let t=j.data.timings;list=[['Subuh',t.Fajr.slice(0,5)],['Terbit',t.Sunrise.slice(0,5)],['Dzuhur',t.Dhuhr.slice(0,5)],['Ashar',t.Asr.slice(0,5)],['Maghrib',t.Maghrib.slice(0,5)],['Isya',t.Isha.slice(0,5)]]}catch(e){}let icons=['🌅','☀️','☀️','🌤️','🌇','🌙'];document.getElementById('jadwal').innerHTML=list.map((x,i)=>'<div class="row '+(i===0?'hot':'')+'"><span>'+icons[i]+' '+x[0]+'</span><b>'+x[1]+' WIB</b></div>').join('');let now=new Date();let cur=now.getHours()*60+now.getMinutes();let next=list.find(x=>{let [hh,mm]=x[1].split(':');return (+hh*60+ +mm)>cur})||list[0];document.getElementById('nextName').textContent=next[0]+' - '+next[1]+' WIB';document.getElementById('nextInfo').textContent='Siap-siap ya, Pak.';document.getElementById('lok').textContent=kota+' | Zona WIB'}
+async function loadSholat(){
+  let list=[['Subuh','04:01'],['Terbit','05:27'],['Dzuhur','11:43'],['Ashar','15:09'],['Maghrib','17:57'],['Isya','19:13']];
+  try{let r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(kota)+'&country=Indonesia&method=20');let j=await r.json();let t=j.data.timings;list=[['Subuh',t.Fajr.slice(0,5)],['Terbit',t.Sunrise.slice(0,5)],['Dzuhur',t.Dhuhr.slice(0,5)],['Ashar',t.Asr.slice(0,5)],['Maghrib',t.Maghrib.slice(0,5)],['Isya',t.Isha.slice(0,5)]]}catch(e){}
+  let icons=['🌅','☀️','☀️','🌤️','🌇','🌙'];
+  let now=new Date();let cur=now.getHours()*60+now.getMinutes();
+  // Cari sholat berikutnya - Terbit dilewatin, Pak. Terbit bukan sholat.
+  let nextIdx = list.findIndex(x=>{
+    if(x[0]==='Terbit') return false;
+    let [hh,mm]=x[1].split(':'); return (+hh*60 + +mm) > cur;
+  });
+  if(nextIdx===-1) nextIdx=0; // Sudah lewat Isya -> balik ke Subuh besok
+  let next=list[nextIdx];
+  // Hijau sekarang ngikutin nextIdx, Pak. Bukan i===0 lagi, Pak.
+  document.getElementById('jadwal').innerHTML=list.map((x,i)=>'<div class="row '+(i===nextIdx?'hot':'')+'"><span>'+icons[i]+' '+x[0]+'</span><b>'+x[1]+' WIB</b></div>').join('');
+  document.getElementById('nextName').textContent=next[0]+' - '+next[1]+' WIB';
+  document.getElementById('nextInfo').textContent='Siap-siap ya, Pak.';
+  document.getElementById('lok').textContent=kota+' | Zona WIB'
+}
 function cariLokasi(){document.getElementById('lok').textContent='Mencari lokasi Bapak...';if(!navigator.geolocation){loadSholat();return}navigator.geolocation.getCurrentPosition(async pos=>{try{let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+pos.coords.latitude+'&lon='+pos.coords.longitude+'&accept-language=id');let j=await r.json();kota=(j.address.suburb||j.address.village||j.address.city||'Cibarusah')+', Jawa Barat'}catch(e){}loadSholat()},()=>loadSholat())}
 renderHariIni();loadSholat();
+setInterval(loadSholat,60000);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 </script></body></html>
