@@ -163,8 +163,21 @@ input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 let modeTandai=false;
 let lokasiBapak=JSON.parse(localStorage.getItem('lokasi_tandai_bapak')||'[]');
 let map=L.map('map',{scrollWheelZoom:false, doubleClickZoom:false}).setView([-6.9147,107.6098],12);
-let layerPeta=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:17, maxNativeZoom:17, attribution:'© OpenStreetMap © CARTO'}).addTo(map);
-layerPeta.on('tileerror',function(){ try{map.removeLayer(layerPeta);}catch(e){} L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map); });
+// PETA GRATIS - GAK MINTA API KEY, PAK. 3 CADANGAN, PAK.
+let daftarPeta=[
+ 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+ 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+ 'https://tile.openstreetmap.fr/hot/{z}/{x}/{y}.png'
+];
+let idxPeta=0;
+let layerPeta=L.tileLayer(daftarPeta[0],{maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
+layerPeta.on('tileerror',function(){
+  idxPeta++;
+  if(idxPeta<daftarPeta.length){
+    try{map.removeLayer(layerPeta);}catch(e){}
+    layerPeta=L.tileLayer(daftarPeta[idxPeta],{maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
+  }
+});
 setTimeout(()=>{ map.invalidateSize(); map.setView([-6.9147,107.6098],12); },500);
 setTimeout(()=>{ map.invalidateSize(); },1500);
 window.addEventListener('load',()=>{ setTimeout(()=>map.invalidateSize(),800); });
