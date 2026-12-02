@@ -20,6 +20,8 @@
 .pin-fas-sekolah{background:#f97316}.pin-fas-rs{background:#dc2626}.pin-fas-masjid{background:#16a34a}.pin-fas-spbu{background:#9333ea}.pin-fas-pasar{background:#0891b2}.pin-fas-polisi{background:#1e3a8a}.pin-fas-apotek{background:#db2777}.pin-fas-makan{background:#ea580c}.pin-fas-terminal{background:#475569}.pin-fas-taman{background:#65a30d}.pin-fas-lain{background:#64748b}
 .pin-ab{width:34px;height:34px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .pin-a{background:#22c55e}.pin-b{background:#dc2626}
+.pin-tandai{width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.4);background:#eab308}
+.pin-tandai span{transform:rotate(45deg)}
 .kompas{position:absolute;top:10px;right:10px;z-index:1000;width:86px;height:86px;background:rgba(255,255,255,.95);border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid #166534}
 .kompas .huruf{position:absolute;font-weight:800;font-size:12px}
 .kompas .U{top:4px;left:50%;transform:translateX(-50%);color:#dc2626}.kompas .S{bottom:4px;left:50%;transform:translateX(-50%);color:#333}.kompas .B{left:5px;top:50%;transform:translateY(-50%);color:#333}.kompas .T{right:5px;top:50%;transform:translateY(-50%);color:#333}
@@ -91,6 +93,28 @@ input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 <button onclick="sudahMuatFasilitasDiSini=''; muatSemuaFasilitasOtomatis()" style="width:100%;padding:12px;background:#7c3aed;color:white;border:none;border-radius:10px;font-weight:bold;margin-top:8px;">🏥 Muat Fasilitas Umum Di Sekitar Saya</button>
 <button class="btn btn3" onclick="stopRealTime()">⏹️ Stop Real Time</button>
 </div>
+
+<div class="card" style="border:2px solid #eab308">
+<h3 style="margin:0">✏️ TULIS & TANDAI LOKASI</h3>
+<p class="small">Bapak tulis namanya, terus tandai. Ke-simpan, Pak. Buka lagi besok masih ada, Pak.</p>
+<input id="namaTempat" placeholder="Nama tempat... Contoh: Masjid Al Amin">
+<input id="ketTempat" placeholder="Keterangan... Contoh: Tempat sholat Jumat">
+<select id="warnaPin">
+<option value="⭐">⭐ Kuning - Tempat Bapak</option>
+<option value="🕌">🕌 Masjid / Mushola</option>
+<option value="🏫">🏫 Sekolah</option>
+<option value="🏠">🏠 Rumah / Keluarga</option>
+<option value="🍜">🍜 Warung / Makan</option>
+<option value="📌">📌 Lainnya</option>
+</select>
+<button class="btn" style="background:#16a34a" onclick="tandaiLokasiSayaSekarang()">📍 TANDAI LOKASI SAYA SEKARANG - 1 KLIK</button>
+<button class="btn btn3" id="btnTandai" onclick="aktifkanModeTandai()">📍 MODE TANDAI - Terus Pencet Peta</button>
+<p id="statusTandai" style="text-align:center;font-size:13px;font-weight:700;color:#166534">Mode tandai: MATI</p>
+<b>📌 Daftar Lokasi Bapak (<span id="jmlLokasi">0</span>)</b>
+<div id="listLokasiSaya"></div>
+<button class="btn btn4" onclick="hapusSemuaLokasi()">🗑️ Hapus Semua Tanda Bapak</button>
+</div>
+
 <div class="card">
 <h3 style="margin:0">🚗 RUTE PERJALANAN</h3>
 <p class="small"><b>Cara Baru, Pak:</b> Pencet 📍 Lokasi Saya. Terus ketik tujuan di bawah. Terus pencet Buat Rute. Map langsung ngecil, Bapak + tujuan keliatan semua, terus <b>DIAM</b>, Pak.</p>
@@ -146,71 +170,50 @@ input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 <button onclick="pindahKota(-6.9170,106.5500,'Pelabuhan Ratu')">Pelabuhan Ratu</button>
 </div></div>
 <script>
-// ===== 1. SETUP PETA =====
 let map=L.map('map',{scrollWheelZoom:false, doubleClickZoom:false}).setView([-6.9147,107.6098],10);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-map.on('click',()=>{ map.scrollWheelZoom.enable(); });
+map.on('click',(e)=>{ map.scrollWheelZoom.enable(); if(modeTandai){ tandaiDariPeta(e.latlng.lat, e.latlng.lng); } });
 map.on('mouseout',()=>{ map.scrollWheelZoom.disable(); });
 let markerSaya=null, watchId=null, routeLayer=null, fasilitasLayer=L.layerGroup().addTo(map);
 let titikAwal=null, titikTujuan=null, markerA=null, markerB=null;
 let posisiSaya=null, fasilitasAktif=null;
-let petaTerkunci=false;
-let petaSudahDiaturUntukRute=false;
-let sudahMuatFasilitasDiSini='';
-let lagiMuatFasilitas=false;
-
-// ===== 2. ICON & BANTU HITUNG =====
-function iconSaya(){ return L.divIcon({className:'', html:'<div style="position:relative"><div class="label-saya">👤 SAYA • KEDIP = REAL TIME</div><div class="pin-saya"><span>👤</span></div><div class="lingkaran-kedip"></div></div>', iconSize:[44,44], iconAnchor:[22,44]}); }
-function iconFasilitas(kelas,emoji){ return L.divIcon({className:'', html:'<div class="pin-fas '+kelas+'">'+emoji+'</div>', iconSize:[36,36], iconAnchor:[18,18]}); }
-function iconAB(huruf,kelas){ return L.divIcon({className:'', html:'<div class="pin-ab '+kelas+'">'+huruf+'</div>', iconSize:[34,34], iconAnchor:[17,17]}); }
-function jarakMeter(a,b){ let R=6371000, dLat=(b.lat-a.lat)*Math.PI/180, dLng=(b.lng-a.lng)*Math.PI/180; let x=Math.sin(dLat/2)**2 + Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)**2; return 2*R*Math.asin(Math.sqrt(x)); }
-function teksJarak(m){ if(m<1000) return Math.round(m)+' m dari Bapak'; return (m/1000).toFixed(1)+' km dari Bapak'; }
-function updateStatusAwal(){ let el=document.getElementById('statusAwal'); if(titikAwal && posisiSaya){ el.className='status-awal ok'; el.innerHTML='✅ TITIK AWAL SUDAH ADA: Lokasi Bapak (Pin Kuning Kedip). Sekarang ketik tujuan = langsung rute, Pak.'; } else { el.className='status-awal'; el.innerHTML='⚠️ TITIK AWAL BELUM ADA - Pencet 📍 Lokasi Saya dulu, Pak.'; } }
-
-// ===== 3. KOMPAS =====
-function namaArah(deg){ if(deg>=337.5||deg<22.5) return 'UTARA'; if(deg<67.5) return 'TIMUR LAUT'; if(deg<112.5) return 'TIMUR'; if(deg<157.5) return 'TENGGARA'; if(deg<202.5) return 'SELATAN'; if(deg<247.5) return 'BARAT DAYA'; if(deg<292.5) return 'BARAT'; return 'BARAT LAUT'; }
-function putarKompas(deg){ document.getElementById('jarum').style.transform='translate(-50%,-50%) rotate('+deg+'deg)'; let nama=namaArah(deg); document.getElementById('arahTxt').innerText=nama; document.getElementById('derajatTxt').innerText=Math.round(deg)+'° - '+nama; }
-function aktifkanKompas(){ let btn=document.getElementById('btnKompas'); if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){ DeviceOrientationEvent.requestPermission().then(res=>{ if(res==='granted'){ mulaiKompas(); btn.innerText='🧭 Kompas Aktif ✅'; btn.classList.add('on'); } }); } else { mulaiKompas(); btn.innerText='🧭 Kompas Aktif ✅'; btn.classList.add('on'); } }
-let arahHalus=0;
-function mulaiKompas(){ window.addEventListener('deviceorientationabsolute',(e)=>{ let deg=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null); if(deg==null) return; let selisih=deg-arahHalus; if(selisih>180) selisih-=360; if(selisih<-180) selisih+=360; if(Math.abs(selisih)<2) return; arahHalus+=selisih*0.3; if(arahHalus<0) arahHalus+=360; if(arahHalus>=360) arahHalus-=360; putarKompas(arahHalus); }); window.addEventListener('deviceorientation',(e)=>{ if(e.webkitCompassHeading!=null) return; if(e.alpha==null) return; putarKompas(360-e.alpha); }); putarKompas(0); }
-function pindahKota(lat,lng,nama){ petaSudahDiaturUntukRute=false; map.setView([lat,lng],13); L.popup().setLatLng([lat,lng]).setContent('<b>'+nama+'</b>').openOn(map); }
-function toggleKunci(){ petaTerkunci=!petaTerkunci; let btn=document.getElementById('btnKunci'); btn.innerText=petaTerkunci?'🔒 Peta Terkunci: DIAM ✅':'🔓 Peta Bebas: Ikut Bapak'; btn.classList.toggle('mati',!petaTerkunci); }
-function lihatSemuaRute(){ if(routeLayer){ map.fitBounds(routeLayer.getBounds(),{padding:[40,40]}); } else if(posisiSaya && markerB){ let g=L.featureGroup([markerSaya,markerB]); map.fitBounds(g.getBounds(),{padding:[40,40]}); } else alert('Belum ada rute, Pak. Ketik tujuan dulu, Pak.'); }
-
-// ===== 4. LOKASI SAYA / REAL TIME =====
-function lokasiSaya(){ if(!navigator.geolocation){alert('HP Bapak tidak dukung GPS, Pak.');return;} document.getElementById('lokasiTxt').innerText='Mencari lokasi... Nyala-in GPS, Pak.'; navigator.geolocation.getCurrentPosition(pos=>{ updateLokasi(pos,true); if(!petaSudahDiaturUntukRute) map.setView([pos.coords.latitude,pos.coords.longitude],15); mulaiRealTime(); setTimeout(()=>muatSemuaFasilitasOtomatis(),1500); },err=>{alert('GPS belum nyala, Pak.');},{enableHighAccuracy:true}); }
-function mulaiRealTime(){ if(watchId!==null) return; watchId=navigator.geolocation.watchPosition((pos)=>updateLokasi(pos,false), null, {enableHighAccuracy:true, maximumAge:0, timeout:10000}); document.getElementById('lokasiTxt').innerText='🟢 REAL TIME AKTIF - Yang kedip cuma pin-nya, Pak. Peta diam.'; }
-function stopRealTime(){ if(watchId!==null){navigator.geolocation.clearWatch(watchId); watchId=null;} document.getElementById('lokasiTxt').innerText='⏹️ Real Time dimatikan'; }
-function updateLokasi(pos,pertama){ let lat=pos.coords.latitude, lng=pos.coords.longitude; let lokasiBaru={lat:lat,lng:lng}; let geser=posisiSaya?jarakMeter(posisiSaya,lokasiBaru):9999; if(!pertama && geser<1) return; posisiSaya=lokasiBaru; titikAwal=lokasiBaru; document.getElementById('dariTxt').value='📍 Lokasi Saya (Real Time) - '+lat.toFixed(5)+', '+lng.toFixed(5); updateStatusAwal(); let kecepatan=pos.coords.speed?Math.round(pos.coords.speed*3.6)+' km/jam':'0 km/jam (diam)'; document.getElementById('lokasiTxt').innerText='🟡 Lat: '+lat.toFixed(5)+', Lng: '+lng.toFixed(5); document.getElementById('speedTxt').innerText='Kecepatan: '+kecepatan; document.getElementById('akurasiTxt').innerText='Akurasi: ±'+Math.round(pos.coords.accuracy)+' meter'; document.getElementById('jamTxt').innerText='Update: '+new Date().toLocaleTimeString('id-ID'); if(!markerSaya){ markerSaya=L.marker([lat,lng],{icon:iconSaya(), zIndexOffset:1000}).addTo(map).bindPopup('<b>🟡 👤 BAPAK DI SINI = TITIK AWAL (A)</b><br>Kecepatan: '+kecepatan); markerSaya.openPopup(); } else { markerSaya.setLatLng([lat,lng]); } if(!petaTerkunci) map.panTo([lat,lng]); if(titikTujuan && geser>=100){ buatRute(false); } if(pos.coords.heading!=null && !isNaN(pos.coords.heading) && pos.coords.speed>1) putarKompas(pos.coords.heading); }
-
-// ===== 5. KLIK PETA & GESER PETA (CUMA 1 PEMICU, PAK) =====
-map.on('click',function(e){ if(!titikAwal || !posisiSaya){ alert('Pencet 📍 Lokasi Saya dulu, Pak.'); return; } titikTujuan=e.latlng; if(markerB) map.removeLayer(markerB); markerB=L.marker(e.latlng,{icon:iconAB('B','pin-b')}).addTo(map).bindPopup('<b>🔴 B - Tujuan</b><br>Klik 2x di peta buat hapus rute, Pak.').openPopup(); document.getElementById('keTxt').value='🎯 Tujuan dari klik peta - '+e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5); petaSudahDiaturUntukRute=false; buatRute(true); });
-map.on('dblclick',function(e){ hapusRute(); alert('Rute dihapus, Pak.'); });
-let timerGeser;
-map.on('moveend',function(){ clearTimeout(timerGeser); timerGeser=setTimeout(()=>{ if(map.getZoom()>=12) muatSemuaFasilitasOtomatis(); },1500); });
-
-// ===== 6. CARI TEMPAT & CARI DARI KE (TUJUAN) =====
-async function geocode(teks){ let res=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(teks)); let data=await res.json(); if(!data.length) return null; return {lat:parseFloat(data[0].lat), lng:parseFloat(data[0].lon)}; }
-async function cariTempat(){ let q=document.getElementById('cari').value; if(!q) return alert('Isi dulu tempatnya, Pak.'); let hasil=await geocode(q+', Jawa Barat, Indonesia'); if(!hasil) return alert('Tidak ketemu, Pak.'); if(!titikAwal){ alert('Pencet 📍 Lokasi Saya dulu, Pak.'); return; } titikTujuan=hasil; if(markerB) map.removeLayer(markerB); markerB=L.marker([titikTujuan.lat,titikTujuan.lng],{icon:iconAB('B','pin-b')}).addTo(map).bindPopup('<b>🔴 B - '+q+'</b>').openPopup(); document.getElementById('keTxt').value='🎯 '+q; petaSudahDiaturUntukRute=false; buatRute(true); }
-async function cariDariKe(){ let teksAsli=document.getElementById('keTxt').value; if(!teksAsli) return alert('Ketik dulu tujuannya, Pak. Contoh: Pertamina Cibarusah'); if(!titikAwal && posisiSaya) titikAwal=posisiSaya; if(!titikAwal){ alert('Pencet 📍 Lokasi Saya dulu, Pak.'); return; } document.getElementById('keTxt').value='⏳ Mencari '+teksAsli+'...'; let hasil=null; for(let c of [teksAsli+', Bogor, Jawa Barat, Indonesia', teksAsli+', Indonesia', teksAsli]){ hasil=await geocode(c); if(hasil) break; } if(!hasil && teksAsli.toLowerCase().includes('spbu')){ try{ let q='[out:json][timeout:15];node["amenity"="fuel"](around:20000,'+titikAwal.lat+','+titikAwal.lng+');out;'; let j=await fetchOverpass(q); if(j.elements && j.elements.length>0){ hasil={lat:j.elements[0].lat, lng:j.elements[0].lon}; } }catch(e){} } if(!hasil){ document.getElementById('keTxt').value=teksAsli; return alert('Tidak ketemu, Pak. Coba ketik lebih pendek, Pak. Contoh: Pertamina Cibarusah'); } titikTujuan=hasil; if(markerB) map.removeLayer(markerB); markerB=L.marker([hasil.lat,hasil.lng],{icon:iconAB('B','pin-b')}).addTo(map).bindPopup('<b>🔴 B - '+teksAsli+'</b>').openPopup(); document.getElementById('keTxt').value='🎯 '+teksAsli; petaSudahDiaturUntukRute=false; buatRute(true); }
-
-// ===== 7. RUTE =====
-async function buatRuteDariTeks(){ if(!titikAwal && posisiSaya) titikAwal=posisiSaya; if(!titikAwal){ alert('Pencet 📍 Lokasi Saya dulu, Pak.'); return; } let teksKe=document.getElementById('keTxt').value; if(teksKe && !teksKe.startsWith('🎯') && !teksKe.startsWith('⏳') && !titikTujuan){ await cariDariKe(); return; } if(!titikTujuan){ alert('Tujuan belum ada, Pak. Ketik tujuan dulu, Pak.'); return; } buatRute(true); }
-async function buatRute(zoomUlang){ if(zoomUlang===undefined) zoomUlang=true; if(!titikAwal||!titikTujuan) return; if(posisiSaya) titikAwal=posisiSaya; let mode=document.getElementById('modeRute').value; let url=`https://router.project-osrm.org/route/v1/${mode}/${titikAwal.lng},${titikAwal.lat};${titikTujuan.lng},${titikTujuan.lat}?overview=full&geometries=geojson&steps=true`; try{ let res=await fetch(url); let data=await res.json(); if(!data.routes||!data.routes.length) return alert('Rute tidak ketemu, Pak.'); let r=data.routes[0]; if(routeLayer) map.removeLayer(routeLayer); routeLayer=L.geoJSON(r.geometry,{style:{color:'#2563eb',weight:6}}).addTo(map); if(zoomUlang && !petaSudahDiaturUntukRute){ map.fitBounds(routeLayer.getBounds(),{padding:[50,50]}); petaSudahDiaturUntukRute=true; } let km=(r.distance/1000).toFixed(1); let menit=Math.round(r.duration/60); let jam=menit>=60?Math.floor(menit/60)+' jam '+(menit%60)+' menit':menit+' menit'; let el=document.getElementById('hasilRute'); el.style.display='block'; el.innerHTML='🚗 Dari Lokasi Bapak ke Tujuan<br>Jarak: '+km+' km<br>⏱️ Waktu: '+jam+'<br><a target="_blank" href="https://www.google.com/maps/dir/'+titikAwal.lat+','+titikAwal.lng+'/'+titikTujuan.lat+','+titikTujuan.lng+'">➡️ Buka di Google Maps</a>'; let teks='<b>Petunjuk Jalan:</b><br>'; r.legs[0].steps.slice(0,15).forEach((s,i)=>{ let belok=s.maneuver.modifier?s.maneuver.modifier:'lurus'; teks+=(i+1)+'. '+belok+' - '+(s.distance>1000?(s.distance/1000).toFixed(1)+' km':Math.round(s.distance)+' m')+' - '+(s.name||'jalan')+'<br>'; }); document.getElementById('petunjuk').innerHTML=teks; }catch(e){ alert('Internet bermasalah, Pak. Coba lagi, Pak.'); } }
-function hapusRute(){ titikTujuan=null; petaSudahDiaturUntukRute=false; if(routeLayer) map.removeLayer(routeLayer); if(markerB) map.removeLayer(markerB); if(markerA) map.removeLayer(markerA); document.getElementById('keTxt').value=''; document.getElementById('hasilRute').style.display='none'; document.getElementById('petunjuk').innerHTML=''; updateStatusAwal(); }
-
-// ===== 8. OVERPASS - SERVER CADANGAN =====
-let serverOverpass=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
-async function fetchOverpass(query){ for(let i=0;i<serverOverpass.length;i++){ try{ let ctrl=new AbortController(); let timer=setTimeout(()=>ctrl.abort(),15000); let res=await fetch(serverOverpass[i]+'?data='+encodeURIComponent(query),{signal:ctrl.signal}); clearTimeout(timer); if(!res.ok) continue; let data=await res.json(); if(data.elements) return data; }catch(e){ console.log('Server '+(i+1)+' gagal, coba berikutnya, Pak.'); } } throw new Error('Semua server sibuk'); }
-
-// ===== 9. FASILITAS - MANUAL (TOMBOL) =====
-async function cariFasilitas(tipe,nama,kelas,emoji,btn){ if(fasilitasAktif===tipe){ hapusFasilitas(); return; } document.querySelectorAll('#gridFasilitas button').forEach(b=>{b.classList.remove('on'); b.innerHTML=b.innerHTML.replace(' ✅','');}); btn.classList.add('on'); if(!btn.innerHTML.includes('✅')) btn.innerHTML=btn.innerHTML+' ✅'; fasilitasAktif=tipe; let c=posisiSaya||map.getCenter(); let zoom=map.getZoom(); let radius=zoom>=14?5000:zoom>=12?10000:15000; document.getElementById('listFasilitas').innerHTML='⏳ Mencari '+nama+' di radius '+(radius/1000)+' km... Tunggu 5-10 detik, Pak.'; let query=''; if(tipe==='mosque'){ query=`[out:json][timeout:15];(node["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${c.lat},${c.lng});way["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${c.lat},${c.lng}););out center 30;`; } else if(tipe==='tower_bts'){ query=`[out:json][timeout:15];(node["man_made"="tower"](around:${radius},${c.lat},${c.lng});way["man_made"="tower"](around:${radius},${c.lat},${c.lng});node["communication:mobile_phone"="yes"](around:${radius},${c.lat},${c.lng}););out center 30;`; } else if(tipe==='wifi'){ query=`[out:json][timeout:15];(node["internet_access"="wlan"](around:${radius},${c.lat},${c.lng});way["internet_access"="wlan"](around:${radius},${c.lat},${c.lng});node["amenity"="wifi"](around:${radius},${c.lat},${c.lng}););out center 30;`; } else { query=`[out:json][timeout:15];(node["amenity"="${tipe}"](around:${radius},${c.lat},${c.lng});way["amenity"="${tipe}"](around:${radius},${c.lat},${c.lng}););out center 30;`; } try{ let data=await fetchOverpass(query); let unik={}; let list=[]; data.elements.forEach(el=>{ let lat=el.lat||el.center?.lat; let lng=el.lon||el.center?.lon; if(!lat) return; let k=Math.round(lat*10000)+'_'+Math.round(lng*10000); if(unik[k]) return; unik[k]=1; list.push(el); }); list=list.filter(el=>{ let t=el.tags||{}; if((!t.name||t.name.trim()==='') && tipe!=='tower_bts' && tipe!=='wifi') return false; let nb=(t.name||'').toLowerCase(); let agama=(t.religion||'').toLowerCase(); if(['christian','catholic','protestant','hindu','buddhist','jewish','sikh'].includes(agama)) return false; if(nb.includes('gereja')||nb.includes('church')||nb.includes('vihara')||nb.includes('pura')) return false; if(tipe==='mosque'){ if(nb.includes('masjid')||nb.includes('mushola')||nb.includes('musholla')||nb.includes('langgar')||nb.includes('surau')||nb.includes('musala')) return true; if(agama==='muslim'||t.building==='mosque') return true; return false; } return true; }); if(posisiSaya){ list.sort((a,b)=>{ let la={lat:a.lat||a.center?.lat,lng:a.lon||a.center?.lon}; let lb={lat:b.lat||b.center?.lat,lng:b.lon||b.center?.lon}; return jarakMeter(posisiSaya,la)-jarakMeter(posisiSaya,lb); }); } list=list.slice(0,40); fasilitasLayer.clearLayers(); let html='<b>'+nama+' terdekat ('+list.length+' ketemu):</b><br><span class="small">✅ Hanya yang ada namanya, Pak.</span>'; if(!list.length) html+='<br><br>Tidak ketemu dalam '+(radius/1000)+' km, Pak. Coba zoom out, Pak.'; list.forEach(el=>{ let lat=el.lat||el.center?.lat; let lng=el.lon||el.center?.lon; if(!lat) return; let nm=el.tags.name||el.tags.ref||el.tags.operator||(tipe==='tower_bts'?'Tower BTS':'WiFi Gratis'); let jarakTxt=posisiSaya?teksJarak(jarakMeter(posisiSaya,{lat,lng})):' '; let m=L.marker([lat,lng],{icon:iconFasilitas(kelas,emoji)}).addTo(fasilitasLayer); m.bindPopup('<b>'+emoji+' '+nm+'</b><br>'+nama+'<br>'+jarakTxt+'<br><button onclick="tujuanKe('+lat+','+lng+',\''+nm.replace(/'/g,'')+'\')">➡️ Jadikan Tujuan Rute</button>'); m.on('click',()=>{ tujuanKe(lat,lng,nm); }); html+='<div class="item" onclick="tujuanKe('+lat+','+lng+',\''+nm.replace(/'/g,'')+'\')"><b>'+emoji+' '+nm+'</b><br>📍 '+jarakTxt+' - 👉 Klik = Langsung rute</div>'; }); document.getElementById('listFasilitas').innerHTML=html; }catch(e){ document.getElementById('listFasilitas').innerHTML='❌ <b>Gagal, Pak. Sinyal / Server lagi sibuk.</b><br><span class="small">Coba tunggu sinyal naik dulu, Pak. Terus pencet Coba Lagi, Pak.</span>'; } }
-
-// ===== 10. FASILITAS - OTOMATIS (CUMA 1X, PAK) =====
-async function muatSemuaFasilitasOtomatis(){ if(lagiMuatFasilitas) return; let pusat=posisiSaya||titikAwal; if(!pusat) return; let kunci=pusat.lat.toFixed(3)+','+pusat.lng.toFixed(3); if(sudahMuatFasilitasDiSini===kunci) return; lagiMuatFasilitas=true; document.getElementById('listFasilitas').innerHTML='⏳ Lagi muat fasilitas otomatis di sekitar Bapak, Pak... Tunggu 5-10 detik, Pak.'; try{ let q=`[out:json][timeout:15];(node["amenity"~"hospital|clinic|school|fuel|police|pharmacy|bank|marketplace"](around:5000,${pusat.lat},${pusat.lng});way["amenity"~"hospital|clinic|school|fuel|police|pharmacy|bank|marketplace"](around:5000,${pusat.lat},${pusat.lng});node["amenity"="place_of_worship"]["religion"="muslim"](around:5000,${pusat.lat},${pusat.lng});way["amenity"="place_of_worship"]["religion"="muslim"](around:5000,${pusat.lat},${pusat.lng}););out center 60;`; let data=await fetchOverpass(q); fasilitasLayer.clearLayers(); let list=[]; let unik={}; (data.elements||[]).forEach(el=>{ let lat=el.lat||(el.center&&el.center.lat); let lng=el.lon||(el.center&&el.center.lon); if(!lat) return; let t=el.tags||{}; if(!t.name||t.name.trim()==='') return; let nb=t.name.toLowerCase(); if(nb.includes('gereja')||nb.includes('church')||nb.includes('vihara')||nb.includes('pura')) return; let k=Math.round(lat*10000)+'_'+Math.round(lng*10000); if(unik[k]) return; unik[k]=1; list.push({lat,lng,nama:t.name,jenis:t.amenity}); }); list.sort((a,b)=>jarakMeter(pusat,a)-jarakMeter(pusat,b)); list=list.slice(0,40); let html='<b>✅ Fasilitas otomatis ('+list.length+' ketemu):</b><br><span class="small">Klik = Langsung rute, Pak.</span>'; list.forEach(item=>{ let emoji='📍', kelas='pin-fas-lain'; if(item.jenis==='hospital'){emoji='🏥';kelas='pin-fas-rs';} if(item.jenis==='clinic'){emoji='🩺';kelas='pin-fas-rs';} if(item.jenis==='school'){emoji='🏫';kelas='pin-fas-sekolah';} if(item.jenis==='fuel'){emoji='⛽';kelas='pin-fas-spbu';} if(item.jenis==='police'){emoji='👮';kelas='pin-fas-polisi';} if(item.jenis==='pharmacy'){emoji='💊';kelas='pin-fas-apotek';} if(item.jenis==='bank'){emoji='🏦';kelas='pin-fas-lain';} if(item.jenis==='marketplace'){emoji='🛒';kelas='pin-fas-pasar';} if(item.jenis==='place_of_worship'){emoji='🕌';kelas='pin-fas-masjid';} let jarakTxt=teksJarak(jarakMeter(pusat,item)); let m=L.marker([item.lat,item.lng],{icon:iconFasilitas(kelas,emoji)}).addTo(fasilitasLayer); m.bindPopup('<b>'+emoji+' '+item.nama+'</b><br>'+jarakTxt+'<br><button onclick="tujuanKe('+item.lat+','+item.lng+',\''+item.nama.replace(/'/g,'')+'\')">➡️ Jadikan Tujuan Rute</button>'); m.on('click',()=>tujuanKe(item.lat,item.lng,item.nama)); html+='<div class="item" onclick="tujuanKe('+item.lat+','+item.lng+',\''+item.nama.replace(/'/g,'')+'\')"><b>'+emoji+' '+item.nama+'</b><br>📍 '+jarakTxt+' - 👉 Klik = Langsung rute</div>'; }); document.getElementById('listFasilitas').innerHTML=html; sudahMuatFasilitasDiSini=kunci; }catch(e){ document.getElementById('listFasilitas').innerHTML='❌ Gagal, Pak. Sinyal lagi 0,0. Coba pencet tombol ungu lagi pas sinyal udah 100 KB/d, Pak.'; } lagiMuatFasilitas=false; }
-
-// ===== 11. TUJUAN DARI FASILITAS & HAPUS =====
-function tujuanKe(lat,lng,nama){ if(!posisiSaya){ alert('Pencet 📍 Lokasi Saya dulu, Pak.'); return; } titikAwal=posisiSaya; titikTujuan={lat:lat,lng:lng}; document.getElementById('dariTxt').value='📍 Lokasi Saya (Real Time)'; document.getElementById('keTxt').value='🎯 '+nama; if(markerB) map.removeLayer(markerB); markerB=L.marker([lat,lng],{icon:iconAB('B','pin-b')}).addTo(map).bindPopup('<b>🔴 B - '+nama+'</b>').openPopup(); petaSudahDiaturUntukRute=false; buatRute(true); window.scrollTo({top:0, behavior:'smooth'}); }
-function hapusFasilitas(){ fasilitasLayer.clearLayers(); document.getElementById('listFasilitas').innerHTML=''; fasilitasAktif=null; sudahMuatFasilitasDiSini=''; document.querySelectorAll('#gridFasilitas button').forEach(b=>{b.classList.remove('on'); b.innerHTML=b.innerHTML.replace(' ✅','');}); }
-updateStatusAwal();
-</script></body></html>
+let petaTerkunci=false, petaSudahDiaturUntukRute=false, sudahMuatFasilitasDiSini='', lagiMuatFasilitas=false;
+let modeTandai=false;
+let lokasiBapak=JSON.parse(localStorage.getItem('lokasi_tandai_bapak')||'[]');
+let layerTandai=L.layerGroup().addTo(map);
+function iconTandai(emoji){ return L.divIcon({className:'', html:'<div class="pin-tandai"><span>'+emoji+'</span></div>', iconSize:[38,38], iconAnchor:[19,38]}); }
+function tampilkanSemuaTanda(){
+  layerTandai.clearLayers();
+  lokasiBapak.forEach((lok,i)=>{
+    let m=L.marker([lok.lat,lok.lng],{icon:iconTandai(lok.emoji||'⭐')}).addTo(layerTandai);
+    m.bindPopup('<b>'+lok.emoji+' '+lok.nama+'</b><br>'+lok.ket+'<br><small>'+lok.tanggal+'</small><br><button onclick="buatRuteKeTandai('+lok.lat+','+lok.lng+',\''+lok.nama.replace(/\'/g,'')+'\')" style="background:#16a34a;color:white;border:0;padding:7px 10px;border-radius:6px;margin-top:5px;width:100%">🚗 Buat Rute Ke Sini</button><br><button onclick="hapusSatuLokasi('+i+')" style="background:#dc2626;color:white;border:0;padding:7px 10px;border-radius:6px;margin-top:5px;width:100%">🗑️ Hapus</button>');
+  });
+  document.getElementById('jmlLokasi').innerText=lokasiBapak.length;
+  document.getElementById('listLokasiSaya').innerHTML=lokasiBapak.map((lok,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee"><div><b>'+lok.emoji+' '+lok.nama+'</b><br><small>'+lok.ket+'</small></div><div style="display:flex;gap:4px"><button onclick="keLokasiTandai('+lok.lat+','+lok.lng+')" style="background:#2563eb;color:white;border:0;padding:6px 9px;border-radius:6px">Lihat 📍</button><button onclick="hapusSatuLokasi('+i+')" style="background:#fee2e2;color:#dc2626;border:0;padding:6px 9px;border-radius:6px">✕</button></div></div>').join('') || '<p><small>Belum ada tanda, Pak.</small></p>';
+}
+function simpanTanda(nama,ket,emoji,lat,lng){
+  lokasiBapak.push({nama:nama,ket:ket,emoji:emoji,lat:lat,lng:lng,tanggal:new Date().toLocaleDateString('id-ID')});
+  localStorage.setItem('lokasi_tandai_bapak', JSON.stringify(lokasiBapak));
+  tampilkanSemuaTanda(); map.setView([lat,lng],16);
+}
+function aktifkanModeTandai(){
+  if(!document.getElementById('namaTempat').value){ alert('Isi dulu nama tempatnya, Pak. Contoh: Masjid Al Amin'); document.getElementById('namaTempat').focus(); return; }
+  modeTandai=true;
+  document.getElementById('statusTandai').innerHTML='✅ MODE TANDAI AKTIF - Sekarang pencet petanya, Pak!';
+  document.getElementById('btnTandai').innerText='❌ BATALKAN MODE TANDAI'; document.getElementById('btnTandai').style.background='#dc2626';
+}
+function tandaiDariPeta(lat,lng){
+  let nama=document.getElementById('namaTempat').value;
+  let ket=document.getElementById('ketTempat').value||'Tanda dari Bapak';
+  let emoji=document.getElementById('warnaPin').value;
+  simpanTanda(nama,ket,emoji,lat,lng); modeTandai=false;
+  document.getElementById('statusTandai').innerHTML='✅ Berhasil! '+nama+' udah ditandai, Pak!';
+  document.getElementById('btnTandai').innerText='📍 MODE TANDAI - Terus Pencet Peta'; document.getElementById('btnTandai').style.background='#f59e0b';
+  document.getElementById('namaTempat').value=''; document.getElementById('ketTempat').value='';
+  alert('BERES, PAK! ✅\n'+nama+' udah ke-tandai di peta, Pak.');
+}
+function tandaiLokasiSayaSekarang(){
+  let nama=document.getElementById('namaTempat').value;
+  if(!nama){ alert('Isi dulu nama tempatnya, Pak. Contoh: Masjid Al Amin'); document.getElementById('namaTempat').focus(); return; }
+  let ket=document.getElementById('ketTempat').value||'Lokasi saya berdiri, Pak';
+  let emoji
