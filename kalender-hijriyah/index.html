@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalender Hijriyah - Pak Asep</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+html,body{margin:0;padding:0;background:#0d1117;color:#e6edf3;height:100%;overflow:hidden}
+body{padding:8px 10px 0 10px}
+.wrap{max-width:520px;margin:auto;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{text-align:center;flex-shrink:0}
+header div{font-size:24px!important}
+h1{font-size:21px;margin:3px 0 0}
+.sub{font-size:11px;color:#9aa7b5}
+.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:10px;margin-top:8px;flex:1;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+.today{background:linear-gradient(135deg,#1f6feb,#0d9488);text-align:center;padding:12px 8px;flex-shrink:0}
+.today b{font-size:21px}
+.today small{font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 11px;background:#0d1117;border:1px solid #30363d;border-radius:9px;margin-top:6px;font-size:14px;flex-shrink:0}
+.row.hot{background:#14532d;border-color:#22c55e}
+.row b{font-size:14px}
+.next{text-align:center;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:7px;font-size:12px;margin-top:6px;flex-shrink:0}
+.next b{color:#facc15;font-size:15px}
+.btn{width:100%;background:#1f6feb;color:#fff;border:0;padding:9px;border-radius:9px;font-size:12px;margin-top:6px;flex-shrink:0}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:11px;margin-top:8px}
+.hari{color:#9aa7b5;font-size:11px;padding:3px 0}
+.tgl{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px 2px;cursor:pointer;min-height:56px;display:flex;flex-direction:column;justify-content:center}
+.tgl b{display:block;font-size:16px}
+.tgl small{font-size:10px;color:#9aa7b5}
+.tgl.now{background:#facc15;color:#000}
+.tgl.now small{color:#000}
+.nav{display:flex;gap:6px;margin-top:8px}
+.nav button{flex:1;background:#21262d;color:#fff;border:1px solid #30363d;padding:8px 2px;border-radius:8px;font-size:11px}
+.event{display:flex;gap:8px;background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:9px;margin-top:7px;font-size:12px;align-items:center}
+.event span{background:#facc15;color:#000;font-weight:700;border-radius:8px;min-width:32px;text-align:center;padding:7px 0;font-size:14px}
+.event small{color:#9aa7b5;font-size:11px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#161b22;border-top:1px solid #30363d;display:flex;padding:6px;gap:6px;z-index:99}
+.tabs button{flex:1;background:#21262d;color:#ccc;border:0;padding:10px 2px;border-radius:9px;font-size:11px}
+.tabs button.on{background:#1f6feb;color:#fff}
+.page{display:none!important}
+.page.on{display:block!important}
+.page{padding-bottom:70px;height:100dvh;overflow:hidden}
+#p3{overflow-y:auto!important}
+.center{text-align:center}
+</style></head>
+<body><div class="wrap">
+<header><div style="font-size:28px">🕌</div><h1>Kalender Hijriyah</h1><div class="sub">Hijriyah + Jadwal Sholat Otomatis - Pak Asep</div></header>
+
+<!-- HALAMAN 1 -->
+<div id="p1" class="page on">
+<div class="card today"><div style="font-size:11px">HARI INI</div><b id="hijriNow">-</b><br><small id="masehiNow">-</small></div>
+<div class="card"><b>🕌 Jadwal Sholat Hari Ini</b><div style="font-size:11px;color:#9aa7b5">📍 <span id="lok">Cibarusah, Jawa Barat | Zona WIB</span></div>
+<div class="next">SHOLAT BERIKUTNYA - Cibarusah, Jawa Barat<br><b id="nextName">Subuh</b><br><small id="nextInfo">-</small></div>
+<div id="jadwal"></div>
+<button class="btn" onclick="cariLokasi()">📍 Cari Lokasi Saya Lagi</button></div>
+</div>
+
+<!-- HALAMAN 2 -->
+<div id="p2" class="page">
+<div class="card"><div class="center"><b id="judulBulan">-</b></div>
+<div class="nav"><button onclick="geser(-1)">← Lalu</button><button onclick="keHariIni()">Kembali ke Hari Ini</button><button onclick="geser(1)">Depan →</button></div>
+<div class="grid"><div class="hari">Min</div><div class="hari">Sen</div><div class="hari">Sel</div><div class="hari">Rab</div><div class="hari">Kam</div><div class="hari">Jum</div><div class="hari">Sab</div></div>
+<div class="grid" id="grid"></div>
+<div class="card" style="text-align:center"><b id="pilHijri">-</b><br><small id="pilMasehi">-</small><br><small id="pilEvent" style="color:#9aa7b5">-</small></div></div>
+</div>
+
+<!-- HALAMAN 3 -->
+<div id="p3" class="page">
+<div class="card"><b>🌙 Tanggal Penting Bulan Ini</b><div id="eventBulan" style="font-size:12px;color:#9aa7b5;margin-top:6px">-</div></div>
+<div class="card"><b>📅 Semua Tanggal Penting - 1448 H</b><div id="eventSemua"></div></div>
+</div>
+</div>
+
+<div class="tabs">
+<button id="t1" class="on" onclick="show(1)">🏠<br>Hari Ini</button>
+<button id="t2" onclick="show(2)">📅<br>Kalender</button>
+<button id="t3" onclick="show(3)">🌙<br>Tanggal Penting</button>
+</div>
+
+<script>
+function show(n){[1,2,3].forEach(i=>{document.getElementById('p'+i).classList.toggle('on',i===n);document.getElementById('t'+i).classList.toggle('on',i===n)});window.scrollTo(0,0)}
+let view=new Date(); view.setDate(1);
+let lat=-6.42, lon=107.07, kota='Cibarusah, Jawa Barat';
+const namaHijri=['Muharram','Safar','Rabiul Awal','Rabiul Akhir','Jumadil Awal','Jumadil Akhir','Rajab',"Sya'ban",'Ramadhan','Syawal','Dzulqa\'dah','Dzulhijjah'];
+const namaMasehi=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function hijri(d){try{let f=new Intl.DateTimeFormat('id-TN-u-ca-islamic',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d);let o={};f.forEach(p=>o[p.type]=p.value);return {tgl:+o.day,bln:+o.month,thn:+o.year}}catch(e){return {tgl:22,bln:6,thn:1448}}}
+const EVENTS=[{b:1,t:1,n:'Tahun Baru Islam - 1 Muharram',k:'Awal Tahun Hijriyah'},{b:1,t:10,n:'Hari Asyura - 10 Muharram',k:'Disunnahkan puasa Asyura'},{b:3,t:12,n:'Maulid Nabi Muhammad SAW',k:'Hari lahir Nabi Muhammad SAW'},{b:7,t:27,n:'Isra Mi\'raj',k:'Perjalanan Nabi Muhammad SAW'},{b:8,t:15,n:'Nisfu Sya\'ban',k:'Malam Nisfu Sya\'ban'},{b:9,t:1,n:'Awal Puasa Ramadhan',k:'Selamat puasa Ramadhan'},{b:9,t:17,n:'Nuzulul Quran',k:'Turunnya Al-Quran'},{b:10,t:1,n:'Idul Fitri - 1 Syawal',k:'Minal Aidin wal Faizin'},{b:12,t:9,n:'Hari Arafah - 9 Dzulhijjah',k:'Puasa Arafah'},{b:12,t:10,n:'Idul Adha - 10 Dzulhijjah',k:'Hari Raya Kurban'}];
+function toGreg(hb,ht,hd){let d=new Date(2026,0,1);for(let i=0;i<800;i++){let h=hijri(d);if(h.bln===hb&&h.thn===ht&&h.tgl===hd)return d;d.setDate(d.getDate()+1)}return d}
+function fmtM(d){return d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' M'}
+function renderHariIni(){let now=new Date();let h=hijri(now);document.getElementById('hijriNow').textContent=h.tgl+' '+namaHijri[h.bln-1]+' '+h.thn+' H';document.getElementById('masehiNow').textContent=fmtM(now);renderKalender();renderEvents()}
+function renderKalender(){let y=view.getFullYear(),m=view.getMonth();let h=hijri(view);document.getElementById('judulBulan').textContent=namaHijri[h.bln-1]+' '+h.thn+' H';let grid=document.getElementById('grid');grid.innerHTML='';let first=new Date(y,m,1);let start=first.getDay();for(let i=0;i<start;i++)grid.innerHTML+='<div></div>';let days=new Date(y,m+1,0).getDate();let today=new Date();for(let d=1;d<=days;d++){let dt=new Date(y,m,d);let hh=hijri(dt);let isToday=dt.toDateString()===today.toDateString();let el=document.createElement('div');el.className='tgl'+(isToday?' now':'');el.innerHTML='<b>'+hh.tgl+'</b><small>'+d+' '+namaMasehi[m].slice(0,3)+'</small>';el.onclick=()=>pilih(dt);grid.appendChild(el)}pilih(today)}
+function pilih(d){let h=hijri(d);document.getElementById('pilHijri').textContent='🕌 '+h.tgl+' '+namaHijri[h.bln-1]+' '+h.thn+' H';document.getElementById('pilMasehi').textContent=fmtM(d);let ev=EVENTS.find(e=>e.b===h.bln&&e.t===h.tgl);document.getElementById('pilEvent').textContent=ev?ev.n+' - '+ev.k:'Tidak ada tanggal penting hari ini, Pak.'}
+function geser(n){view.setMonth(view.getMonth()+n);renderKalender()}
+function keHariIni(){view=new Date();view.setDate(1);renderKalender()}
+function renderEvents(){let now=new Date();let h=hijri(now);let bln=EVENTS.filter(e=>e.b===h.bln);document.getElementById('eventBulan').innerHTML=bln.length?bln.map(e=>e.t+' '+namaHijri[e.b-1]+' - '+e.n).join('<br>'):'Tidak ada tanggal penting bulan ini, Pak.';document.getElementById('eventSemua').innerHTML=EVENTS.map(e=>{let d=toGreg(e.b,1448,e.t);return '<div class="event"><span>'+e.t+'</span><div><b>'+e.n+'</b><br><small>'+fmtM(d)+' | '+e.k+'</small></div></div>'}).join('')}
+async function loadSholat(){let list=[['Subuh','04:01'],['Terbit','05:27'],['Dzuhur','11:43'],['Ashar','15:09'],['Maghrib','17:57'],['Isya','19:13']];try{let r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(kota)+'&country=Indonesia&method=20');let j=await r.json();let t=j.data.timings;list=[['Subuh',t.Fajr.slice(0,5)],['Terbit',t.Sunrise.slice(0,5)],['Dzuhur',t.Dhuhr.slice(0,5)],['Ashar',t.Asr.slice(0,5)],['Maghrib',t.Maghrib.slice(0,5)],['Isya',t.Isha.slice(0,5)]]}catch(e){}let icons=['🌅','☀️','☀️','🌤️','🌇','🌙'];document.getElementById('jadwal').innerHTML=list.map((x,i)=>'<div class="row '+(i===0?'hot':'')+'"><span>'+icons[i]+' '+x[0]+'</span><b>'+x[1]+' WIB</b></div>').join('');let now=new Date();let cur=now.getHours()*60+now.getMinutes();let next=list.find(x=>{let [hh,mm]=x[1].split(':');return (+hh*60+ +mm)>cur})||list[0];document.getElementById('nextName').textContent=next[0]+' - '+next[1]+' WIB';document.getElementById('nextInfo').textContent='Siap-siap ya, Pak.';document.getElementById('lok').textContent=kota+' | Zona WIB'}
+function cariLokasi(){document.getElementById('lok').textContent='Mencari lokasi Bapak...';if(!navigator.geolocation){loadSholat();return}navigator.geolocation.getCurrentPosition(async pos=>{try{let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+pos.coords.latitude+'&lon='+pos.coords.longitude+'&accept-language=id');let j=await r.json();kota=(j.address.suburb||j.address.village||j.address.city||'Cibarusah')+', Jawa Barat'}catch(e){}loadSholat()},()=>loadSholat())}
+renderHariIni();loadSholat();
+</script></body></html>
