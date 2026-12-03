@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
 body{margin:0;background:#0f172a;color:#fff;padding:14px 12px 30px}
-.wrap{max-width:560px;margin:auto}
+.wrap{max-width:900px;margin:auto}
 header{text-align:center}
 h1{font-size:22px;margin:4px 0 0}
 .sub{font-size:12px;color:#94a3b8}
@@ -15,48 +15,48 @@ h1{font-size:22px;margin:4px 0 0}
 .card h2{font-size:17px;margin:0 0 10px}
 input{width:100%;padding:11px;border:0;border-radius:9px;font-size:14px;margin-top:8px;background:#fff;color:#000}
 .btn{width:100%;border:0;padding:12px;border-radius:9px;font-size:15px;font-weight:700;color:#fff;margin-top:9px;cursor:pointer}
-.green{background:#22c55e}.blue{background:#2563eb}.tele{background:#0088cc}.drive{background:#f59e0b}.abu{background:#475569}
+.green{background:#22c55e}.blue{background:#2563eb}
 .note{font-size:12px;color:#cbd5e1;margin-top:8px}
 video,iframe{width:100%;aspect-ratio:16/9;background:#000;border:0;border-radius:12px;margin-top:10px}
 .item{display:flex;gap:9px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:9px;margin-top:8px;align-items:center;font-size:13px}
 .item b{flex:1}
 .item button{border:0;border-radius:7px;padding:8px 10px;color:#fff;cursor:pointer}
 .play{background:#2563eb}.del{background:#dc2626}
+/* INI YANG BIKIN LONCAT & NEMPEL, PAK */
+#playerCard{position:sticky;top:8px;z-index:10;scroll-margin-top:10px;box-shadow:0 8px 25px rgba(0,0,0,.45)}
+/* KALAU HP DIMIRINGIN (LANDSCAPE), JADI 2 KOLOM, PAK */
+@media(min-width:700px) and (orientation:landscape){
+.wrap{max-width:1100px}
+.dua{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}
+#playerCard{position:sticky;top:10px}
+}
 </style></head>
 <body><div class="wrap">
-<header><div style="font-size:28px">🎬</div><h1>Pemutar Video Kelas</h1><div class="sub">Untuk Bapak Mengajar - HP & YouTube & Telegram & Drive - 1 Tempat, Pak</div></header>
+<header><div style="font-size:28px">🎬</div><h1>Pemutar Video Kelas</h1><div class="sub">Untuk Bapak Mengajar - HP & YouTube Saja, Pak. Pencet Tambah / Putar, Langsung Loncat Ke Video, Pak.</div></header>
 
-<div class="card"><h2>1. Tambah Video dari HP (Offline)</h2>
-<input type="file" id="fileHP" accept="video/*">
-<button class="btn green" onclick="tambahHP()">+ Tambah Video dari HP</button>
-<div class="note">Video HP hanya untuk sementara, Pak. Kalau aplikasi ditutup, video HP harus ditambah lagi, Pak. Yang dari YouTube / Drive / Telegram awet, Pak.</div></div>
-
-<div class="card"><h2>2. Tambah Video dari YouTube</h2>
-<input id="judulYT" placeholder="Judul Video, contoh: Kisah Nabi Yusuf">
-<input id="linkYT" placeholder="Tempel Link YouTube di sini, Pak">
-<button class="btn blue" onclick="tambahYT()">+ Tambah Video YouTube</button></div>
-
-<div class="card"><h2>3. Tambah Video dari Telegram</h2>
-<button class="btn tele" onclick="window.open('https://web.telegram.org','_blank')">📂 Buka Telegram Saya - Pilih Video</button>
-<div class="note">Bapak pencet tombol di atas, Pak. Telegram kebuka, Pak. Pilih video-nya, Pak. Pencet Bagikan > Salin Link. Balik ke sini, Pak. Tempel di bawah, Pak.</div>
-<input id="judulTele" placeholder="Judul Video, contoh: Video Upacara">
-<input id="linkTele" placeholder="Tempel Link Telegram di sini, Pak">
-<button class="btn tele" onclick="tambahTele()">+ Tambah Video Telegram</button></div>
-
-<div class="card"><h2>4. Tambah Video dari Google Drive</h2>
-<button class="btn drive" onclick="window.open('https://drive.google.com/drive/my-drive','_blank')">📂 Buka Drive Saya - Pilih File</button>
-<div class="note">Bapak pencet tombol di atas, Pak. Drive kebuka, Pak. Pilih video-nya, Pak. Pencet titik 3 > Bagikan > Siapa saja yang memiliki link > Salin Link. Balik ke sini, Pak. Tempel di bawah, Pak.</div>
-<input id="judulDrive" placeholder="Judul Video, contoh: Video Kegiatan">
-<input id="linkDrive" placeholder="Tempel Link Google Drive di sini, Pak">
-<button class="btn drive" onclick="tambahDrive()">+ Tambah Video Drive</button></div>
-
-<div class="card"><h2>📺 Sedang Diputar</h2>
+<div class="dua">
+<div>
+<div class="card" id="playerCard"><h2>📺 Sedang Diputar</h2>
 <b id="judulMain">Belum ada video dipilih, Pak</b>
 <div id="player"><div style="background:#000;border-radius:12px;padding:55px 10px;text-align:center;color:#94a3b8;margin-top:10px">Pilih video di bawah, Pak<br>untuk mulai memutar</div></div></div>
 
 <div class="card"><h2>📋 Playlist Bapak</h2><div id="list"><div class="note">Belum ada video, Pak.</div></div>
 <button class="btn del" style="background:#475569" onclick="hapusSemua()">🗑 Hapus Semua Playlist</button>
-<button class="btn abu" onclick="hapusHPaja()">🧹 Hapus Video HP Yang Rusak (0:00) Saja</button>
+<button class="btn del" style="background:#475569" onclick="hapusHPaja()">🧹 Hapus Video HP Yang Rusak (0:00) Saja</button></div>
+</div>
+
+<div>
+<div class="card"><h2>1. Tambah Video dari HP / Galeri / Google Foto</h2>
+<input type="file" id="fileHP" accept="video/*">
+<button class="btn green" onclick="tambahHP()">+ Tambah Video dari HP</button>
+<div class="note">Bapak pencet Pilih File, Pak. Muncul Galeri + Google Foto, Pak. Pilih video-nya, Pak. Pencet Tambah, Pak. Langsung loncat ke video di atas, Pak.</div></div>
+
+<div class="card"><h2>2. Tambah Video dari YouTube</h2>
+<input id="judulYT" placeholder="Judul Video, contoh: Kisah Nabi Yusuf">
+<input id="linkYT" placeholder="Tempel Link YouTube di sini, Pak">
+<button class="btn blue" onclick="tambahYT()">+ Tambah Video YouTube</button>
+<div class="note">Habis pencet Tambah, Pak. Langsung loncat ke video di atas, Pak. Gak usah scroll, Pak.</div></div>
+</div>
 </div>
 </div>
 
@@ -65,23 +65,17 @@ let list=JSON.parse(localStorage.getItem('videoKelas')||'[]');
 let fileList={};
 function simpan(){localStorage.setItem('videoKelas',JSON.stringify(list))}
 function ytID(u){let m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:''}
+function loncat(){document.getElementById('playerCard').scrollIntoView({behavior:'smooth',block:'start'})}
 function tambahHP(){let f=document.getElementById('fileHP').files[0];if(!f){alert('Pilih dulu videonya, Pak.');return}
 let id='HP'+Date.now();fileList[id]=URL.createObjectURL(f);list.push({id:id,tipe:'hp',judul:f.name});simpan();render();putar(list.length-1);document.getElementById('fileHP').value=''}
 function tambahYT(){let j=document.getElementById('judulYT').value.trim();let l=document.getElementById('linkYT').value.trim();let id=ytID(l);if(!id){alert('Link YouTube-nya belum benar, Pak.');return}
 list.push({id:id,tipe:'yt',judul:j||'Video YouTube'});simpan();render();putar(list.length-1);document.getElementById('judulYT').value='';document.getElementById('linkYT').value=''}
-function tambahTele(){let j=document.getElementById('judulTele').value.trim();let l=document.getElementById('linkTele').value.trim();if(!l){alert('Link Telegram-nya belum ditempel, Pak. Buka Telegram dulu pakai tombol di atas, Pak.');return}
-list.push({id:l,tipe:'tele',judul:j||'Video Telegram'});simpan();render();putar(list.length-1);document.getElementById('judulTele').value='';document.getElementById('linkTele').value=''}
-function tambahDrive(){let j=document.getElementById('judulDrive').value.trim();let l=document.getElementById('linkDrive').value.trim();if(!l){alert('Link Drive-nya belum ditempel, Pak. Buka Drive dulu pakai tombol di atas, Pak.');return}
-let id='';if(l.includes('/d/')){id=l.split('/d/')[1].split('/')[0]}else if(l.includes('id=')){id=l.split('id=')[1].split('&')[0]}
-if(!id){alert('Link Drive-nya belum benar, Pak. Coba salin lagi, Pak.');return}
-list.push({id:id,tipe:'drive',judul:j||'Video Drive'});simpan();render();putar(list.length-1);document.getElementById('judulDrive').value='';document.getElementById('linkDrive').value=''}
 function putar(i){let v=list[i];if(!v)return;document.getElementById('judulMain').textContent='▶ '+v.judul;
 if(v.tipe==='yt'){document.getElementById('player').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&rel=0" allowfullscreen allow="autoplay;encrypted-media;fullscreen"></iframe>'}
-else if(v.tipe==='drive'){document.getElementById('player').innerHTML='<iframe src="https://drive.google.com/file/d/'+v.id+'/preview" allowfullscreen allow="autoplay;fullscreen"></iframe>'}
-else if(v.tipe==='tele'){document.getElementById('player').innerHTML='<div style="background:#000;border-radius:12px;padding:25px 10px;text-align:center;margin-top:10px"><p style="font-size:15px">✈️ Video Telegram, Pak.</p><a href="'+v.id+'" target="_blank" style="display:inline-block;background:#0088cc;color:#fff;padding:12px 18px;border-radius:9px;text-decoration:none;font-weight:700">▶ Pencet Di Sini Untuk Nonton, Pak</a><p style="font-size:12px;color:#94a3b8;margin-top:10px">Telegram belum bisa diputar di dalam sini, Pak.<br>Jadi dibuka di Telegram-nya, Pak. Tapi tetap dari sini, Pak. 1 tempat, Pak.</p></div>'}
-else{if(!fileList[v.id]){document.getElementById('player').innerHTML='<div style="background:#000;border-radius:12px;padding:25px 10px;text-align:center;margin-top:10px"><p>Video HP ini sudah hilang, Pak, karena aplikasi ditutup.</p><p style="font-size:12px;color:#94a3b8">Bapak tambah lagi dari HP ya, Pak. Pencet tombol Hapus Video HP Yang Rusak di bawah, Pak.</p></div>';return} document.getElementById('player').innerHTML='<video src="'+fileList[v.id]+'" controls autoplay playsinline></video>'}}
+else{if(!fileList[v.id]){document.getElementById('player').innerHTML='<div style="background:#000;border-radius:12px;padding:25px 10px;text-align:center;margin-top:10px"><p>Video HP ini sudah hilang, Pak, karena aplikasi ditutup.</p><p style="font-size:12px;color:#94a3b8">Bapak tambah lagi dari HP ya, Pak.</p></div>';loncat();return} document.getElementById('player').innerHTML='<video src="'+fileList[v.id]+'" controls autoplay playsinline></video>'}
+loncat()}
 function render(){let el=document.getElementById('list');if(!list.length){el.innerHTML='<div class="note">Belum ada video, Pak.</div>';return}
-el.innerHTML=list.map((v,i)=>'<div class="item"><b>'+(v.tipe==='yt'?'▶️ ':v.tipe==='tele'?'✈️ ':v.tipe==='drive'?'💾 ':'📱 ')+v.judul+'</b><button class="play" onclick="putar('+i+')">Putar</button><button class="del" onclick="hapus('+i+')">X</button></div>').join('')}
+el.innerHTML=list.map((v,i)=>'<div class="item"><b>'+(v.tipe==='yt'?'▶️ ':'📱 ')+v.judul+'</b><button class="play" onclick="putar('+i+')">Putar</button><button class="del" onclick="hapus('+i+')">X</button></div>').join('')}
 function hapus(i){list.splice(i,1);simpan();render()}
 function hapusHPaja(){list=list.filter(v=>v.tipe!=='hp');simpan();render();alert('Berhasil, Pak. Video HP yang rusak sudah dibersihkan, Pak.');}
 function hapusSemua(){if(!confirm('Hapus semua playlist, Pak?'))return;list=[];simpan();render();document.getElementById('player').innerHTML='<div style="background:#000;border-radius:12px;padding:55px 10px;text-align:center;color:#94a3b8;margin-top:10px">Pilih video di bawah, Pak<br>untuk mulai memutar</div>';document.getElementById('judulMain').textContent='Belum ada video dipilih, Pak'}
