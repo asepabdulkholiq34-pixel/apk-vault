@@ -15,7 +15,7 @@ h1{font-size:22px;margin:4px 0 0}
 .card h2{font-size:17px;margin:0 0 10px}
 input{width:100%;padding:11px;border:0;border-radius:9px;font-size:14px;margin-top:8px;background:#fff;color:#000}
 .btn{width:100%;border:0;padding:12px;border-radius:9px;font-size:15px;font-weight:700;color:#fff;margin-top:9px;cursor:pointer}
-.green{background:#22c55e}.blue{background:#2563eb}
+.green{background:#22c55e}.blue{background:#2563eb}.tele{background:#0088cc}.drive{background:#f59e0b}
 .note{font-size:12px;color:#cbd5e1;margin-top:8px}
 video,iframe{width:100%;aspect-ratio:16/9;background:#000;border:0;border-radius:12px;margin-top:10px}
 .item{display:flex;gap:9px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:9px;margin-top:8px;align-items:center;font-size:13px}
@@ -24,7 +24,7 @@ video,iframe{width:100%;aspect-ratio:16/9;background:#000;border:0;border-radius
 .play{background:#2563eb}.del{background:#dc2626}
 </style></head>
 <body><div class="wrap">
-<header><div style="font-size:28px">🎬</div><h1>Pemutar Video Kelas</h1><div class="sub">Untuk Bapak Mengajar - Bisa Offline & YouTube</div></header>
+<header><div style="font-size:28px">🎬</div><h1>Pemutar Video Kelas</h1><div class="sub">Untuk Bapak Mengajar - HP & YouTube & Telegram & Drive - 1 Tempat, Pak</div></header>
 
 <div class="card"><h2>1. Tambah Video dari HP (Offline)</h2>
 <input type="file" id="fileHP" accept="video/*">
@@ -35,6 +35,18 @@ video,iframe{width:100%;aspect-ratio:16/9;background:#000;border:0;border-radius
 <input id="judulYT" placeholder="Judul Video, contoh: Kisah Nabi Yusuf">
 <input id="linkYT" placeholder="Tempel Link YouTube di sini, Pak">
 <button class="btn blue" onclick="tambahYT()">+ Tambah Video YouTube</button></div>
+
+<div class="card"><h2>3. Tambah Video dari Telegram</h2>
+<input id="judulTele" placeholder="Judul Video, contoh: Video Upacara">
+<input id="linkTele" placeholder="Tempel Link Telegram di sini, Pak">
+<button class="btn tele" onclick="tambahTele()">+ Tambah Video Telegram</button>
+<div class="note">Caranya, Pak: Buka Telegram > Pencet video-nya > Pencet Bagikan / Share > Salin Link > Tempel di sini, Pak.</div></div>
+
+<div class="card"><h2>4. Tambah Video dari Google Drive</h2>
+<input id="judulDrive" placeholder="Judul Video, contoh: Video Kegiatan">
+<input id="linkDrive" placeholder="Tempel Link Google Drive di sini, Pak">
+<button class="btn drive" onclick="tambahDrive()">+ Tambah Video Drive</button>
+<div class="note">Ingat, Pak: Link Drive-nya harus diubah dulu ke Siapa saja yang memiliki link / Anyone with link, Pak. Biar bisa diputar, Pak.</div></div>
 
 <div class="card"><h2>📺 Sedang Diputar</h2>
 <b id="judulMain">Belum ada video dipilih, Pak</b>
@@ -53,11 +65,19 @@ function tambahHP(){let f=document.getElementById('fileHP').files[0];if(!f){aler
 let id='HP'+Date.now();fileList[id]=URL.createObjectURL(f);list.push({id:id,tipe:'hp',judul:f.name});simpan();render();putar(list.length-1);document.getElementById('fileHP').value=''}
 function tambahYT(){let j=document.getElementById('judulYT').value.trim();let l=document.getElementById('linkYT').value.trim();let id=ytID(l);if(!id){alert('Link YouTube-nya belum benar, Pak.');return}
 list.push({id:id,tipe:'yt',judul:j||'Video YouTube'});simpan();render();putar(list.length-1);document.getElementById('judulYT').value='';document.getElementById('linkYT').value=''}
+function tambahTele(){let j=document.getElementById('judulTele').value.trim();let l=document.getElementById('linkTele').value.trim();if(!l){alert('Link Telegram-nya belum ditempel, Pak.');return}
+list.push({id:l,tipe:'tele',judul:j||'Video Telegram'});simpan();render();putar(list.length-1);document.getElementById('judulTele').value='';document.getElementById('linkTele').value=''}
+function tambahDrive(){let j=document.getElementById('judulDrive').value.trim();let l=document.getElementById('linkDrive').value.trim();if(!l){alert('Link Drive-nya belum ditempel, Pak.');return}
+let id='';if(l.includes('/d/')){id=l.split('/d/')[1].split('/')[0]}else if(l.includes('id=')){id=l.split('id=')[1].split('&')[0]}
+if(!id){alert('Link Drive-nya belum benar, Pak. Coba salin lagi, Pak.');return}
+list.push({id:id,tipe:'drive',judul:j||'Video Drive'});simpan();render();putar(list.length-1);document.getElementById('judulDrive').value='';document.getElementById('linkDrive').value=''}
 function putar(i){let v=list[i];if(!v)return;document.getElementById('judulMain').textContent='▶ '+v.judul;
 if(v.tipe==='yt'){document.getElementById('player').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&rel=0" allowfullscreen allow="autoplay;encrypted-media;fullscreen"></iframe>'}
+else if(v.tipe==='drive'){document.getElementById('player').innerHTML='<iframe src="https://drive.google.com/file/d/'+v.id+'/preview" allowfullscreen allow="autoplay;fullscreen"></iframe>'}
+else if(v.tipe==='tele'){document.getElementById('player').innerHTML='<div style="background:#000;border-radius:12px;padding:25px 10px;text-align:center;margin-top:10px"><p style="font-size:15px">✈️ Video Telegram, Pak.</p><a href="'+v.id+'" target="_blank" style="display:inline-block;background:#0088cc;color:#fff;padding:12px 18px;border-radius:9px;text-decoration:none;font-weight:700">▶ Pencet Di Sini Untuk Nonton, Pak</a><p style="font-size:12px;color:#94a3b8;margin-top:10px">Telegram belum bisa diputar di dalam sini, Pak.<br>Jadi dibuka di Telegram-nya, Pak. Tapi tetap dari sini, Pak. 1 tempat, Pak.</p></div>'}
 else{document.getElementById('player').innerHTML='<video src="'+fileList[v.id]+'" controls autoplay playsinline></video>'}}
 function render(){let el=document.getElementById('list');if(!list.length){el.innerHTML='<div class="note">Belum ada video, Pak.</div>';return}
-el.innerHTML=list.map((v,i)=>'<div class="item"><b>'+(v.tipe==='yt'?'▶️ ':'📱 ')+v.judul+'</b><button class="play" onclick="putar('+i+')">Putar</button><button class="del" onclick="hapus('+i+')">X</button></div>').join('')}
+el.innerHTML=list.map((v,i)=>'<div class="item"><b>'+(v.tipe==='yt'?'▶️ ':v.tipe==='tele'?'✈️ ':v.tipe==='drive'?'💾 ':'📱 ')+v.judul+'</b><button class="play" onclick="putar('+i+')">Putar</button><button class="del" onclick="hapus('+i+')">X</button></div>').join('')}
 function hapus(i){list.splice(i,1);simpan();render()}
 function hapusSemua(){if(!confirm('Hapus semua playlist, Pak?'))return;list=[];simpan();render();document.getElementById('player').innerHTML='<div style="background:#000;border-radius:12px;padding:55px 10px;text-align:center;color:#94a3b8;margin-top:10px">Pilih video di bawah, Pak<br>untuk mulai memutar</div>';document.getElementById('judulMain').textContent='Belum ada video dipilih, Pak'}
 render();
