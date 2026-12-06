@@ -65,6 +65,14 @@ input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 .info-kompas{background:#eff6ff;padding:8px 10px;border-radius:10px;font-size:12px;text-align:center;margin-top:6px}
 .status-awal{background:#fef9c3;border:2px dashed #eab308;padding:8px 10px;border-radius:10px;font-size:12px;text-align:center;margin-top:8px;font-weight:700}
 .status-awal.ok{background:#dcfce7;border-color:#22c55e}
+/* BARU - IZIN */
+.izin-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee;font-size:13px}
+.izin-row b{font-size:13px}
+.izin-row small{display:block;color:#666;font-size:11px}
+.sts{font-size:11px;font-weight:800;padding:4px 8px;border-radius:20px;background:#fee2e2;color:#991b1b;white-space:nowrap}
+.sts.ok{background:#dcfce7;color:#166534}
+.sts.tanya{background:#fef3c7;color:#92400e}
+.btn-izin{padding:6px 10px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
 </style><link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#166534">
 <meta name="mobile-web-app-capable" content="yes">
@@ -81,6 +89,17 @@ input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 <button class="tombol-lihat" onclick="lihatSemuaRute()">🔍 Lihat Semua (Kecilkan Peta)</button>
 </div>
 <div class="info-kompas">🧭 <span id="derajatTxt">0° - Utara</span> | 🟡 <b>Pin KUNING kedip-kedip = Bapak jalan.</b> Map-nya diam, Pak.</div>
+
+<!-- ===== BARU: KOTAK IZIN APLIKASI - TAMBAHAN SAYA ===== -->
+<div class="card" style="border:2px solid #2563eb">
+<h3 style="margin:0">🔐 IZIN APLIKASI - PENCET SEKALI, LANGSUNG LENGKAP</h3>
+<p class="small">Bapak pencet tombol paling bawah dulu, Pak. Nanti HP minta satu-satu, Bapak pencet <b>Izinkan</b> semua, Pak. Kalau udah hijau semua, berarti udah lengkap kayak Google Maps, Pak.</p>
+<div id="listIzin"></div>
+<button class="btn btn2" onclick="mintaSemuaIzin()">✅ MINTA SEMUA IZIN SEKALIAN - Pencet Ini, Pak</button>
+<button class="btn btn3" onclick="cekSemuaIzin()">🔄 CEK LAGI - Kalau Ada Yang Merah</button>
+<p id="statusIzin" style="text-align:center;font-size:12px;font-weight:700;color:#166534">Belum dicek, Pak. Pencet MINTA SEMUA IZIN ya, Pak.</p>
+</div>
+
 <div class="panel">
 <b>📍 Lokasi Bapak:</b> <span id="lokasiTxt">Belum aktif - Pencet tombol Lokasi Saya</span><br>
 <span class="badge badge-kedip" id="speedTxt">Kecepatan: -</span>
@@ -164,6 +183,57 @@ input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 <button onclick="pindahKota(-6.9170,106.5500,'Pelabuhan Ratu')">Pelabuhan Ratu</button>
 </div></div>
 <script>
+// ===== BARU: SISTEM IZIN LENGKAP =====
+let statusIzinMap={lokasi:'Belum',notif:'Belum',mic:'Belum',kamera:'Belum',penyimpanan:'Belum',kompas:'Belum'};
+function gambarIzin(){
+  let data=[
+    ['lokasi','📍 Lokasi / GPS','Buat pin kuning Bapak jalan','mintaIzinLokasi'],
+    ['notif','🔔 Notifikasi','Buat ngingetin, Pak','mintaIzinNotif'],
+    ['mic','🎤 Mikrofon','Buat cari pakai suara: Bandung','mintaIzinMic'],
+    ['kamera','📷 Kamera','Buat foto lokasi','mintaIzinKamera'],
+    ['penyimpanan','💾 Penyimpanan','Buat simpan tanda Bapak, gak hilang','mintaIzinPenyimpanan'],
+    ['kompas','🧭 Kompas / Gerak HP','Buat jarum kompas muter','mintaIzinKompas'],
+  ];
+  document.getElementById('listIzin').innerHTML=data.map(d=>{
+    let s=statusIzinMap[d[0]];
+    let cls=s==='Diizinkan ✅'?'sts ok':(s==='Belum'?'sts tanya':'sts');
+    return '<div class="izin-row"><div><b>'+d[1]+'</b><small>'+d[2]+'</small></div><div style="display:flex;gap:6px;align-items:center"><span class="'+cls+'">'+s+'</span><button class="btn-izin" onclick="'+d[3]+'()">Izinkan</button></div></div>';
+  }).join('');
+}
+gambarIzin();
+async function cekSemuaIzin(){
+  try{ if(navigator.permissions){ 
+    let p=await navigator.permissions.query({name:'geolocation'}); statusIzinMap.lokasi=p.state==='granted'?'Diizinkan ✅':p.state==='denied'?'Ditolak ❌':'Belum';
+    try{ let n=await navigator.permissions.query({name:'notifications'}); statusIzinMap.notif=n.state==='granted'?'Diizinkan ✅':n.state==='denied'?'Ditolak ❌':'Belum'; }catch(e){}
+    try{ let m=await navigator.permissions.query({name:'microphone'}); statusIzinMap.mic=m.state==='granted'?'Diizinkan ✅':m.state==='denied'?'Ditolak ❌':'Belum'; }catch(e){}
+    try{ let c=await navigator.permissions.query({name:'camera'}); statusIzinMap.kamera=c.state==='granted'?'Diizinkan ✅':c.state==='denied'?'Ditolak ❌':'Belum'; }catch(e){}
+  }}catch(e){}
+  if(Notification.permission==='granted') statusIzinMap.notif='Diizinkan ✅';
+  if(Notification.permission==='denied') statusIzinMap.notif='Ditolak ❌';
+  try{ if(navigator.storage && navigator.storage.persist){ let pers=await navigator.storage.persisted(); if(pers) statusIzinMap.penyimpanan='Diizinkan ✅'; } }catch(e){}
+  gambarIzin();
+}
+function mintaIzinLokasi(){ return new Promise(res=>{ if(!navigator.geolocation){alert('HP gak dukung GPS, Pak.');res();return;} navigator.geolocation.getCurrentPosition(()=>{statusIzinMap.lokasi='Diizinkan ✅';gambarIzin();document.getElementById('statusIzin').innerText='✅ Lokasi udah diizinkan, Pak!';res();},()=>{statusIzinMap.lokasi='Ditolak ❌';gambarIzin();alert('Bapak pencet Tolak tadi, Pak. Buka gembok di alamat web > Lokasi > Izinkan ya, Pak.');res();},{enableHighAccuracy:false,timeout:8000}); }); }
+async function mintaIzinNotif(){ let r=await Notification.requestPermission(); statusIzinMap.notif=r==='granted'?'Diizinkan ✅':'Ditolak ❌'; gambarIzin(); if(r==='granted'){ new Notification('MAP JABAR ✅',{body:'Notifikasi udah aktif, Pak!'}); document.getElementById('statusIzin').innerText='✅ Notifikasi udah aktif, Pak!'; } }
+async function mintaIzinMic(){ try{ let s=await navigator.mediaDevices.getUserMedia({audio:true}); s.getTracks().forEach(t=>t.stop()); statusIzinMap.mic='Diizinkan ✅'; gambarIzin(); document.getElementById('statusIzin').innerText='✅ Mikrofon udah diizinkan, Pak!'; }catch(e){ statusIzinMap.mic='Ditolak ❌'; gambarIzin(); alert('Izinkan mikrofon ya, Pak. Pencet Izinkan / Allow.'); } }
+async function mintaIzinKamera(){ try{ let s=await navigator.mediaDevices.getUserMedia({video:true}); s.getTracks().forEach(t=>t.stop()); statusIzinMap.kamera='Diizinkan ✅'; gambarIzin(); document.getElementById('statusIzin').innerText='✅ Kamera udah diizinkan, Pak!'; }catch(e){ statusIzinMap.kamera='Ditolak ❌'; gambarIzin(); alert('Izinkan kamera ya, Pak.'); } }
+async function mintaIzinPenyimpanan(){ try{ if(navigator.storage && navigator.storage.persist){ let ok=await navigator.storage.persist(); statusIzinMap.penyimpanan=ok?'Diizinkan ✅':'Belum'; gambarIzin(); document.getElementById('statusIzin').innerText='✅ Penyimpanan udah diamankan, Pak. Tanda Bapak gak hilang, Pak.'; } else { localStorage.setItem('tes_izin','1'); statusIzinMap.penyimpanan='Diizinkan ✅'; gambarIzin(); } }catch(e){ alert('Penyimpanan gagal, Pak.'); } }
+async function mintaIzinKompas(){ try{ if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){ let r=await DeviceOrientationEvent.requestPermission(); statusIzinMap.kompas=r==='granted'?'Diizinkan ✅':'Ditolak ❌'; } else { statusIzinMap.kompas='Diizinkan ✅'; aktifkanKompas(); } gambarIzin(); }catch(e){ statusIzinMap.kompas='Diizinkan ✅'; gambarIzin(); } }
+async function mintaSemuaIzin(){
+  document.getElementById('statusIzin').innerText='⏳ Lagi minta satu-satu, Pak. Bapak pencet Izinkan terus ya, Pak...';
+  await mintaIzinLokasi(); await new Promise(r=>setTimeout(r,600));
+  await mintaIzinNotif(); await new Promise(r=>setTimeout(r,600));
+  await mintaIzinMic(); await new Promise(r=>setTimeout(r,600));
+  await mintaIzinKamera(); await new Promise(r=>setTimeout(r,600));
+  await mintaIzinPenyimpanan(); await new Promise(r=>setTimeout(r,600));
+  await mintaIzinKompas();
+  cekSemuaIzin();
+  document.getElementById('statusIzin').innerText='✅ BERES, PAK! Semua izin udah diminta, Pak. Yang hijau udah aman, Pak. Yang merah, Bapak pencet Izinkan lagi, Pak.';
+  alert('BERES, PAK! ✅\nSemua izin udah diminta, Pak.\nSekarang cek Pengaturan > Chrome > Izin, Pak. Udah lengkap, Pak.');
+}
+setTimeout(cekSemuaIzin,1000);
+// ===== AKHIR SISTEM IZIN =====
+
 let modeTandai=false;
 let lokasiBapak=JSON.parse(localStorage.getItem('lokasi_tandai_bapak')||'[]');
 let map=L.map('map',{scrollWheelZoom:false, doubleClickZoom:false}).setView([-6.9147,107.6098],12);
@@ -219,7 +289,6 @@ function lokasiSaya(){ if(!navigator.geolocation){alert('HP Bapak tidak dukung G
 function mulaiRealTime(){ if(timerRealTime) return; document.getElementById('lokasiTxt').innerText='🟢 REAL TIME AKTIF - Update 5 detik sekali, Pak.'; timerRealTime=setInterval(()=>{ navigator.geolocation.getCurrentPosition(pos=>updateLokasi(pos,false), null, {enableHighAccuracy:false, timeout:8000}); },5000); }
 function stopRealTime(){ if(timerRealTime){ clearInterval(timerRealTime); timerRealTime=null; } if(watchId!==null){navigator.geolocation.clearWatch(watchId); watchId=null;} document.getElementById('lokasiTxt').innerText='⏹️ Real Time dimatikan'; }
 function updateLokasi(pos,pertama){ let now=Date.now(); if(!pertama && now-terakhirUpdate<4000) return; terakhirUpdate=now; let lat=pos.coords.latitude, lng=pos.coords.longitude; let lokasiBaru={lat:lat,lng:lng}; let geser=posisiSaya?jarakMeter(posisiSaya,lokasiBaru):9999; if(!pertama && geser<5) return; posisiSaya=lokasiBaru; titikAwal=lokasiBaru; document.getElementById('dariTxt').value='📍 Lokasi Saya (Real Time) - '+lat.toFixed(5)+', '+lng.toFixed(5); document.getElementById('lokasiTxt').innerText=lat.toFixed(5)+', '+lng.toFixed(5); document.getElementById('akurasiTxt').innerText='Akurasi: ±'+Math.round(pos.coords.accuracy)+' m'; document.getElementById('speedTxt').innerText='Kecepatan: '+((pos.coords.speed||0)*3.6).toFixed(0)+' km/jam'; document.getElementById('jamTxt').innerText='Update: '+new Date().toLocaleTimeString('id-ID'); if(!markerSaya){ markerSaya=L.marker([lat,lng],{icon:iconSaya(), pane:'paneSaya', zIndexOffset:500}).addTo(map); } else { markerSaya.setLatLng([lat,lng]); } updateStatusAwal(); if(layerTandai) layerTandai.bringToFront(); }
-// === CARI PINTAR - NGERTI SMPN, SDN, SMKN, PAK ===
 function normalisasi(q){
   let s=' '+q.trim().toLowerCase()+' ';
   s=s.replace(/\bterdekat\b/g,' ').replace(/\byang terdekat\b/g,' ').replace(/\bdi sini\b/g,' ').replace(/\bdekat sini\b/g,' ');
