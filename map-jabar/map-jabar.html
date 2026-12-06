@@ -16,12 +16,14 @@
 @keyframes kedipLabel{0%,100%{opacity:1}50%{opacity:.6}}
 .lingkaran-kedip{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:rgba(250,204,21,.4);animation:kedipLingkaran 1.2s infinite;pointer-events:none}
 @keyframes kedipLingkaran{0%{transform:translateX(-50%) scale(.5);opacity:1}100%{transform:translateX(-50%) scale(2.2);opacity:0}}
+/* BARU - TANDA BAPAK KECIL + ADA GAMBAR + TULISAN */
+.pin-baru{display:flex;flex-direction:column;align-items:center;width:90px;pointer-events:auto}
+.pin-baru .ico{width:38px;height:38px;background:#fff;border:2px solid #166534;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.pin-baru .lbl{background:#fff;border:1px solid #166534;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:10px;margin-top:2px;max-width:90px;text-align:center;line-height:1.2;white-space:normal;box-shadow:0 1px 4px rgba(0,0,0,.2);word-break:break-word}
 .pin-fas{width:36px;height:36px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.4);color:#fff;font-weight:800}
 .pin-fas-sekolah{background:#f97316}.pin-fas-rs{background:#dc2626}.pin-fas-masjid{background:#16a34a}.pin-fas-spbu{background:#9333ea}.pin-fas-pasar{background:#0891b2}.pin-fas-polisi{background:#1e3a8a}.pin-fas-apotek{background:#db2777}.pin-fas-makan{background:#ea580c}.pin-fas-terminal{background:#475569}.pin-fas-taman{background:#65a30d}.pin-fas-lain{background:#64748b}
 .pin-ab{width:34px;height:34px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .pin-a{background:#22c55e}.pin-b{background:#dc2626}
-.pin-tandai{width:48px;height:48px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.5);background:#eab308}
-.pin-tandai span{transform:rotate(45deg)}
 .kompas{position:absolute;top:10px;right:10px;z-index:1000;width:86px;height:86px;background:rgba(255,255,255,.95);border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid #166534}
 .kompas .huruf{position:absolute;font-weight:800;font-size:12px}
 .kompas .U{top:4px;left:50%;transform:translateX(-50%);color:#dc2626}.kompas .S{bottom:4px;left:50%;transform:translateX(-50%);color:#333}.kompas .B{left:5px;top:50%;transform:translateY(-50%);color:#333}.kompas .T{right:5px;top:50%;transform:translateY(-50%);color:#333}
@@ -65,7 +67,6 @@ input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 .info-kompas{background:#eff6ff;padding:8px 10px;border-radius:10px;font-size:12px;text-align:center;margin-top:6px}
 .status-awal{background:#fef9c3;border:2px dashed #eab308;padding:8px 10px;border-radius:10px;font-size:12px;text-align:center;margin-top:8px;font-weight:700}
 .status-awal.ok{background:#dcfce7;border-color:#22c55e}
-/* BARU - IZIN */
 .izin-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee;font-size:13px}
 .izin-row b{font-size:13px}
 .izin-row small{display:block;color:#666;font-size:11px}
@@ -89,17 +90,14 @@ input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 <button class="tombol-lihat" onclick="lihatSemuaRute()">🔍 Lihat Semua (Kecilkan Peta)</button>
 </div>
 <div class="info-kompas">🧭 <span id="derajatTxt">0° - Utara</span> | 🟡 <b>Pin KUNING kedip-kedip = Bapak jalan.</b> Map-nya diam, Pak.</div>
-
-<!-- ===== BARU: KOTAK IZIN APLIKASI - TAMBAHAN SAYA ===== -->
 <div class="card" style="border:2px solid #2563eb">
 <h3 style="margin:0">🔐 IZIN APLIKASI - PENCET SEKALI, LANGSUNG LENGKAP</h3>
-<p class="small">Bapak pencet tombol paling bawah dulu, Pak. Nanti HP minta satu-satu, Bapak pencet <b>Izinkan</b> semua, Pak. Kalau udah hijau semua, berarti udah lengkap kayak Google Maps, Pak.</p>
+<p class="small">Bapak pencet tombol paling bawah dulu, Pak. Nanti HP minta satu-satu, Bapak pencet <b>Izinkan</b> semua, Pak.</p>
 <div id="listIzin"></div>
 <button class="btn btn2" onclick="mintaSemuaIzin()">✅ MINTA SEMUA IZIN SEKALIAN - Pencet Ini, Pak</button>
 <button class="btn btn3" onclick="cekSemuaIzin()">🔄 CEK LAGI - Kalau Ada Yang Merah</button>
 <p id="statusIzin" style="text-align:center;font-size:12px;font-weight:700;color:#166534">Belum dicek, Pak. Pencet MINTA SEMUA IZIN ya, Pak.</p>
 </div>
-
 <div class="panel">
 <b>📍 Lokasi Bapak:</b> <span id="lokasiTxt">Belum aktif - Pencet tombol Lokasi Saya</span><br>
 <span class="badge badge-kedip" id="speedTxt">Kecepatan: -</span>
@@ -119,10 +117,10 @@ input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 </div>
 <div class="card" style="border:2px solid #eab308">
 <h3 style="margin:0">✏️ TULIS & TANDAI LOKASI - CARA BAPAK, PAK ⭐</h3>
-<p class="small"><b>Ini cara paling ampuh buat yang deket-deket, Pak (di bawah 5 km):</b> Bapak dateng ke tempatnya, Pak. Tulis namanya, Pak. Pencet TANDAI, Pak. Beres, Pak. Besok ketik namanya, langsung muncul, Pak. Gak perlu nunggu peta, Pak.</p>
-<input id="namaTempat" placeholder="Nama tempat... Contoh: SMPN 2 Cibarusah, Pom Bensin Cikutul">
+<p class="small"><b>Contoh, Pak:</b> Bapak tulis <b>SMP Negeri 2 Cibarusah</b>, pilih gambar 🏫 Sekolah, pencet TANDAI, Pak. Nanti di peta muncul <b>🏫 + tulisan SMP Negeri 2 Cibarusah</b>, Pak. Kecil, rapi, gak nutupin jalan, Pak. Kalau Bapak tulis <b>Pom Bensin Cibarusah</b>, pilih ⛽, muncul <b>⛽ + Pom Bensin Cibarusah</b>, Pak.</p>
+<input id="namaTempat" placeholder="Nama tempat... Contoh: SMP Negeri 2 Cibarusah, Pom Bensin Cibarusah">
 <input id="ketTempat" placeholder="Keterangan... Contoh: Sekolah anak saya">
-<select id="warnaPin"><option value="🏫">🏫 Sekolah - SMPN / SDN / SMKN</option><option value="⛽">⛽ Pom Bensin / SPBU</option><option value="⭐">⭐ Kuning - Tempat Bapak</option><option value="🕌">🕌 Masjid / Mushola</option><option value="🏠">🏠 Rumah / Keluarga</option><option value="🍜">🍜 Warung / Makan</option><option value="📌">📌 Lainnya</option></select>
+<select id="warnaPin"><option value="🏫">🏫 Sekolah - SMP Negeri / SDN / SMKN</option><option value="⛽">⛽ Pom Bensin / SPBU</option><option value="⭐">⭐ Kuning - Tempat Bapak</option><option value="🕌">🕌 Masjid / Mushola</option><option value="🏠">🏠 Rumah / Keluarga</option><option value="🍜">🍜 Warung / Makan</option><option value="📌">📌 Lainnya</option></select>
 <button class="btn" style="background:#16a34a" onclick="tandaiLokasiSayaSekarang()">📍 TANDAI LOKASI SAYA SEKARANG - 1 KLIK, LANGSUNG KESIMPEN</button>
 <button class="btn btn3" id="btnTandai" onclick="aktifkanModeTandai()">📍 MODE TANDAI - Terus Pencet Peta (Kalau Bapak Belum di Sana)</button>
 <button class="btn btn2" onclick="lihatTandaSaya()">👀 LIHAT TANDA SAYA - Kalau Tanda Hilang, Pencet Ini</button>
@@ -133,15 +131,23 @@ input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 </div>
 <div class="card">
 <h3 style="margin:0">🚗 RUTE PERJALANAN</h3>
-<p class="small"><b>Urutan bener, Pak:</b> 1. Pencet 📍 Lokasi Saya, tunggu BERES. 2. Ketik bebas, Pak. `SMPN 2`, `Pom Bensin`. Gak usah ketik kata `terdekat`, Pak.</p>
+<p class="small"><b>Urutan bener, Pak:</b> 1. Pencet 📍 Lokasi Saya, tunggu BERES. 2. Ketik bebas, Pak. `SMP Negeri 2 Cibarusah`, `Pom Bensin`.</p>
 <label>Dari (Titik Awal)</label>
 <input id="dariTxt" readonly placeholder="Otomatis: Lokasi Saya">
 <label>Ke (Tujuan)</label>
-<input id="keTxt" placeholder="✍️ Ketik bebas, Pak. SMPN 2, Pom Bensin, SD 4" inputmode="text" enterkeyhint="go" onkeydown="if(event.key==='Enter') cariDariKe()">
+<input id="keTxt" placeholder="✍️ Ketik bebas, Pak. SMP Negeri 2 Cibarusah, Pom Bensin" inputmode="text" enterkeyhint="go" onkeydown="if(event.key==='Enter') cariDariKe()">
 <select id="modeRute"><option value="driving">🚗 Mobil / Motor</option><option value="walking">🚶 Jalan Kaki</option><option value="cycling">🚲 Sepeda</option></select>
 <button class="btn btn2" onclick="buatRuteDariTeks()">🗺️ Buat Rute - Cari Yang Paling Deket</button>
 <button class="btn btn4" onclick="hapusRute()">🗑️ Hapus Rute</button>
 <div id="hasilRute" class="hasil" style="display:none"></div>
+<div id="kotakNav" style="display:none;background:#166534;color:#fff;padding:12px;border-radius:12px;margin-top:8px;text-align:center">
+  <div style="font-size:11px;opacity:.9">🧭 NAVIGASI AKTIF - Ikutin suara ya, Pak</div>
+  <div id="navJarak" style="font-size:32px;font-weight:800">-</div>
+  <div id="navArah" style="font-size:18px;font-weight:800">Siap jalan, Pak...</div>
+  <div id="navBerikut" style="font-size:12px;opacity:.9"></div>
+  <button onclick="stopNavigasi()" style="width:100%;margin-top:8px;padding:11px;background:#dc2626;color:#fff;border:0;border-radius:10px;font-weight:800">⏹️ BERHENTI NAVIGASI</button>
+</div>
+<button class="btn btn2" id="btnMulaiNav" onclick="mulaiNavigasi()" style="display:none">▶️ MULAI NAVIGASI SUARA - Peta Ikut Jalan + Ada Suara</button>
 <div id="petunjuk" class="small"></div>
 </div>
 <div class="card">
@@ -183,7 +189,7 @@ input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 <button onclick="pindahKota(-6.9170,106.5500,'Pelabuhan Ratu')">Pelabuhan Ratu</button>
 </div></div>
 <script>
-// ===== BARU: SISTEM IZIN LENGKAP =====
+// ===== IZIN =====
 let statusIzinMap={lokasi:'Belum',notif:'Belum',mic:'Belum',kamera:'Belum',penyimpanan:'Belum',kompas:'Belum'};
 function gambarIzin(){
   let data=[
@@ -228,12 +234,10 @@ async function mintaSemuaIzin(){
   await mintaIzinPenyimpanan(); await new Promise(r=>setTimeout(r,600));
   await mintaIzinKompas();
   cekSemuaIzin();
-  document.getElementById('statusIzin').innerText='✅ BERES, PAK! Semua izin udah diminta, Pak. Yang hijau udah aman, Pak. Yang merah, Bapak pencet Izinkan lagi, Pak.';
-  alert('BERES, PAK! ✅\nSemua izin udah diminta, Pak.\nSekarang cek Pengaturan > Chrome > Izin, Pak. Udah lengkap, Pak.');
+  document.getElementById('statusIzin').innerText='✅ BERES, PAK! Semua izin udah diminta, Pak.';
+  alert('BERES, PAK! ✅\nSemua izin udah diminta, Pak.');
 }
 setTimeout(cekSemuaIzin,1000);
-// ===== AKHIR SISTEM IZIN =====
-
 let modeTandai=false;
 let lokasiBapak=JSON.parse(localStorage.getItem('lokasi_tandai_bapak')||'[]');
 let map=L.map('map',{scrollWheelZoom:false, doubleClickZoom:false}).setView([-6.9147,107.6098],12);
@@ -260,13 +264,33 @@ function simpanPetaOffline(){ if(!posisiSaya){ alert('Pencet 📍 Lokasi Saya du
 let petaTerakhir=JSON.parse(localStorage.getItem('peta_terakhir_bapak')||'null');
 if(petaTerakhir){ setTimeout(()=>{ map.setView([petaTerakhir.lat, petaTerakhir.lng], 15); let el=document.getElementById('statusOffline'); if(el) el.innerHTML='💾 Peta terakhir: '+petaTerakhir.waktu+', Pak.'; },600); }
 let layerTandai=L.layerGroup().addTo(map);
-function iconTandai(emoji){ return L.divIcon({className:'', html:'<div class="pin-tandai"><span>'+emoji+'</span></div>', iconSize:[48,48], iconAnchor:[24,48]}); }
-function tampilkanSemuaTanda(){ layerTandai.clearLayers(); lokasiBapak.forEach((lok,i)=>{ let m=L.marker([lok.lat+0.00025,lok.lng+0.00025],{icon:iconTandai(lok.emoji||'⭐'), pane:'paneTandai', zIndexOffset:1000}).addTo(layerTandai); m.bindPopup('<b>'+lok.emoji+' '+lok.nama+'</b><br>'+lok.ket+'<br><small>'+lok.tanggal+'</small><br><button onclick="buatRuteKeTandai('+lok.lat+','+lok.lng+',\''+lok.nama.replace(/\'/g,'')+'\')" style="background:#16a34a;color:white;border:0;padding:7px 10px;border-radius:6px;margin-top:5px;width:100%">🚗 Buat Rute Ke Sini</button><br><button onclick="hapusSatuLokasi('+i+')" style="background:#dc2626;color:white;border:0;padding:7px 10px;border-radius:6px;margin-top:5px;width:100%">🗑️ Hapus</button>'); }); document.getElementById('jmlLokasi').innerText=lokasiBapak.length; document.getElementById('listLokasiSaya').innerHTML=lokasiBapak.map((lok,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee"><div><b>'+lok.emoji+' '+lok.nama+'</b><br><small>'+lok.ket+'</small></div><div style="display:flex;gap:4px"><button onclick="keLokasiTandai('+lok.lat+','+lok.lng+')" style="background:#2563eb;color:white;border:0;padding:6px 9px;border-radius:6px">Lihat 📍</button><button onclick="hapusSatuLokasi('+i+')" style="background:#fee2e2;color:#dc2626;border:0;padding:6px 9px;border-radius:6px">✕</button></div></div>').join('') || '<p><small>Belum ada tanda, Pak. Nanti kalau Bapak tandai SMPN 2, muncul di sini, Pak.</small></p>'; }
+// ===== BARU: GAMBAR + TULISAN, KECIL, GAK NUTUPIN PETA =====
+function tebakGambarDariNama(nama){
+  let n=nama.toLowerCase();
+  if(n.includes('smp')||n.includes('sdn')||n.includes('sd ')||n.includes('smk')||n.includes('sma')||n.includes('sekolah')||n.includes('negeri')) return '🏫';
+  if(n.includes('pom')||n.includes('bensin')||n.includes('spbu')||n.includes('pertamina')) return '⛽';
+  if(n.includes('masjid')||n.includes('mushola')) return '🕌';
+  if(n.includes('rumah')||n.includes('rumahku')) return '🏠';
+  if(n.includes('warung')||n.includes('makan')||n.includes('alfamart')||n.includes('indomaret')) return '🍜';
+  if(n.includes('puskesmas')||n.includes('rumah sakit')||n.includes('apotek')) return '🏥';
+  if(n.includes('pasar')) return '🛒';
+  if(n.includes('polisi')||n.includes('polsek')) return '👮';
+  return null;
+}
+function iconTandaiBaru(emoji, nama){
+  // Kalau Bapak pilih gambar di dropdown, pakai itu. Kalau Bapak nulis Pom Bensin tapi pilih Sekolah, otomatis benerin jadi Pom Bensin, Pak.
+  let gambarOtomatis=tebakGambarDariNama(nama);
+  let gambarAkhir=gambarOtomatis||emoji;
+  // Bersihkan nama biar pendek, max 3 baris
+  let namaPendek=nama.length>28 ? nama.substring(0,28)+'...' : nama;
+  return L.divIcon({className:'', html:'<div class="pin-baru"><div class="ico">'+gambarAkhir+'</div><div class="lbl">'+namaPendek+'</div></div>', iconSize:[90,70], iconAnchor:[45,20]});
+}
+function tampilkanSemuaTanda(){ layerTandai.clearLayers(); lokasiBapak.forEach((lok,i)=>{ let m=L.marker([lok.lat,lok.lng],{icon:iconTandaiBaru(lok.emoji||'⭐', lok.nama), pane:'paneTandai', zIndexOffset:1000}).addTo(layerTandai); m.bindPopup('<div style="text-align:center"><div style="font-size:32px">'+(tebakGambarDariNama(lok.nama)||lok.emoji)+'</div><b>'+lok.nama+'</b><br>'+lok.ket+'<br><small>'+lok.tanggal+'</small><br><button onclick="buatRuteKeTandai('+lok.lat+','+lok.lng+',\''+lok.nama.replace(/\'/g,'')+'\')" style="background:#16a34a;color:white;border:0;padding:7px 10px;border-radius:6px;margin-top:5px;width:100%">🚗 Buat Rute Ke Sini</button><br><button onclick="hapusSatuLokasi('+i+')" style="background:#dc2626;color:white;border:0;padding:7px 10px;border-radius:6px;margin-top:5px;width:100%">🗑️ Hapus</button></div>'); }); document.getElementById('jmlLokasi').innerText=lokasiBapak.length; document.getElementById('listLokasiSaya').innerHTML=lokasiBapak.map((lok,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee"><div><b>'+(tebakGambarDariNama(lok.nama)||lok.emoji)+' '+lok.nama+'</b><br><small>'+lok.ket+'</small></div><div style="display:flex;gap:4px"><button onclick="keLokasiTandai('+lok.lat+','+lok.lng+')" style="background:#2563eb;color:white;border:0;padding:6px 9px;border-radius:6px">Lihat 📍</button><button onclick="hapusSatuLokasi('+i+')" style="background:#fee2e2;color:#dc2626;border:0;padding:6px 9px;border-radius:6px">✕</button></div></div>').join('') || '<p><small>Belum ada tanda, Pak. Nanti kalau Bapak tandai SMP Negeri 2 Cibarusah, muncul di sini, Pak.</small></p>'; }
 function lihatTandaSaya(){ if(!lokasiBapak.length){ alert('Belum ada tanda, Pak.'); return; } tampilkanSemuaTanda(); layerTandai.bringToFront(); let lok=lokasiBapak[0]; map.setView([lok.lat,lok.lng],16); document.getElementById('statusTandai').innerHTML='👀 NIH, PAK! Tanda Bapak ada di sini, Pak.'; }
 function simpanTanda(nama,ket,emoji,lat,lng){ lokasiBapak.push({nama:nama,ket:ket,emoji:emoji,lat:lat,lng:lng,tanggal:new Date().toLocaleDateString('id-ID')}); localStorage.setItem('lokasi_tandai_bapak', JSON.stringify(lokasiBapak)); tampilkanSemuaTanda(); layerTandai.bringToFront(); map.setView([lat,lng],16); }
-function aktifkanModeTandai(){ if(!document.getElementById('namaTempat').value){ alert('Isi dulu nama tempatnya, Pak. Contoh: SMPN 2 Cibarusah, Pak.'); document.getElementById('namaTempat').focus(); return; } modeTandai=true; document.getElementById('statusTandai').innerHTML='✅ MODE TANDAI AKTIF - Sekarang pencet petanya, Pak! Bapak bisa tandai walau Bapak belum di sana, Pak. Tinggal pencet petanya aja, Pak.'; document.getElementById('btnTandai').innerText='❌ BATALKAN MODE TANDAI'; document.getElementById('btnTandai').style.background='#dc2626'; }
-function tandaiDariPeta(lat,lng){ let nama=document.getElementById('namaTempat').value; let ket=document.getElementById('ketTempat').value||'Tanda dari Bapak'; let emoji=document.getElementById('warnaPin').value; simpanTanda(nama,ket,emoji,lat,lng); modeTandai=false; document.getElementById('statusTandai').innerHTML='✅ Berhasil! '+nama+' udah ditandai, Pak!'; document.getElementById('btnTandai').innerText='📍 MODE TANDAI - Terus Pencet Peta'; document.getElementById('btnTandai').style.background='#f59e0b'; document.getElementById('namaTempat').value=''; document.getElementById('ketTempat').value=''; alert('BERES, PAK! ✅\n'+nama+' udah ke-tandai, Pak. Besok ketik namanya, langsung ketemu, Pak.'); }
-function tandaiLokasiSayaSekarang(){ let nama=document.getElementById('namaTempat').value; if(!nama){ alert('Isi dulu nama tempatnya, Pak. Contoh: SMPN 2 Cibarusah, Pak.'); document.getElementById('namaTempat').focus(); return; } let ket=document.getElementById('ketTempat').value||'Lokasi saya berdiri, Pak'; let emoji=document.getElementById('warnaPin').value; document.getElementById('statusTandai').innerHTML='📍 Lagi mencari lokasi Bapak...'; navigator.geolocation.getCurrentPosition(function(pos){ simpanTanda(nama,ket,emoji,pos.coords.latitude,pos.coords.longitude); document.getElementById('statusTandai').innerHTML='✅ Berhasil! '+nama+' udah ditandai, Pak! Besok ketik SMPN 2, yang muncul ini, Pak.'; alert('BERES, PAK! ✅\n'+nama+' udah ke-tandai, Pak.'); }, function(){ alert('Lokasi belum ketemu, Pak. Pencet Izinkan dulu ya, Pak.'); }, {enableHighAccuracy:false, timeout:10000}); }
+function aktifkanModeTandai(){ if(!document.getElementById('namaTempat').value){ alert('Isi dulu nama tempatnya, Pak. Contoh: SMP Negeri 2 Cibarusah, Pak.'); document.getElementById('namaTempat').focus(); return; } modeTandai=true; document.getElementById('statusTandai').innerHTML='✅ MODE TANDAI AKTIF - Sekarang pencet petanya, Pak!'; document.getElementById('btnTandai').innerText='❌ BATALKAN MODE TANDAI'; document.getElementById('btnTandai').style.background='#dc2626'; }
+function tandaiDariPeta(lat,lng){ let nama=document.getElementById('namaTempat').value; let ket=document.getElementById('ketTempat').value||'Tanda dari Bapak'; let emoji=document.getElementById('warnaPin').value; simpanTanda(nama,ket,emoji,lat,lng); modeTandai=false; document.getElementById('statusTandai').innerHTML='✅ Berhasil! '+nama+' udah ditandai, Pak!'; document.getElementById('btnTandai').innerText='📍 MODE TANDAI - Terus Pencet Peta'; document.getElementById('btnTandai').style.background='#f59e0b'; document.getElementById('namaTempat').value=''; document.getElementById('ketTempat').value=''; alert('BERES, PAK! ✅\n'+nama+' udah ke-tandai, Pak. Di peta muncul gambar + tulisan '+nama+', Pak.'); }
+function tandaiLokasiSayaSekarang(){ let nama=document.getElementById('namaTempat').value; if(!nama){ alert('Isi dulu nama tempatnya, Pak. Contoh: SMP Negeri 2 Cibarusah, Pak.'); document.getElementById('namaTempat').focus(); return; } let ket=document.getElementById('ketTempat').value||'Lokasi saya berdiri, Pak'; let emoji=document.getElementById('warnaPin').value; document.getElementById('statusTandai').innerHTML='📍 Lagi mencari lokasi Bapak...'; navigator.geolocation.getCurrentPosition(function(pos){ simpanTanda(nama,ket,emoji,pos.coords.latitude,pos.coords.longitude); document.getElementById('statusTandai').innerHTML='✅ Berhasil! '+nama+' udah ditandai, Pak!'; alert('BERES, PAK! ✅\n'+nama+' udah ke-tandai, Pak.'); }, function(){ alert('Lokasi belum ketemu, Pak. Pencet Izinkan dulu ya, Pak.'); }, {enableHighAccuracy:false, timeout:10000}); }
 function keLokasiTandai(lat,lng){ map.setView([lat,lng],16); }
 function hapusSatuLokasi(i){ if(confirm('Hapus tanda ini, Pak?')){ lokasiBapak.splice(i,1); localStorage.setItem('lokasi_tandai_bapak', JSON.stringify(lokasiBapak)); tampilkanSemuaTanda(); } }
 function hapusSemuaLokasi(){ if(confirm('Hapus semua tanda Bapak, Pak?')){ lokasiBapak=[]; localStorage.setItem('lokasi_tandai_bapak','[]'); tampilkanSemuaTanda(); } }
@@ -345,7 +369,7 @@ function variasiNama(q){
   return [...new Set(list.filter(x=>x))];
 }
 async function cariDekat(q){
-  if(!posisiSaya){ alert('Pencet 📍 Lokasi Saya dulu, Pak. Tunggu sampai BERES, baru cari, Pak. Kalau belum BERES, yang muncul yang jauh, Pak.'); return []; }
+  if(!posisiSaya){ alert('Pencet 📍 Lokasi Saya dulu, Pak. Tunggu sampai BERES, baru cari, Pak.'); return []; }
   let hasilTanda=cariDiTandaBapak(q);
   let hasil=[];
   let vars=variasiNama(q);
@@ -372,7 +396,7 @@ async function cariDekat(q){
   return [...hasilTanda, ...hasil];
 }
 function tampilkanHasilCari(list){
-  if(!list.length){ document.getElementById('listCari').innerHTML='<p><small>Gak ketemu yang deket, Pak. Coba cara Bapak, Pak. Dateng ke sana, tulis namanya, pencet TANDAI, Pak. Besok langsung ketemu, Pak.</small></p>'; return; }
+  if(!list.length){ document.getElementById('listCari').innerHTML='<p><small>Gak ketemu yang deket, Pak. Coba cara Bapak, Pak. Dateng ke sana, tulis namanya, pencet TANDAI, Pak.</small></p>'; return; }
   document.getElementById('listCari').innerHTML='<b>Hasil paling deket ('+list.length+') - ⭐ = Tanda Bapak, paling atas, Pak:</b>'+list.map((x,i)=>'<div class="item" onclick="pilihHasilCari('+i+')"><b>'+x.nama+'</b><br><small>'+teksJarak(x.jarak)+' - '+x.full.split(',').slice(0,3).join(',')+'</small></div>').join('');
   window._hasilCari=list;
 }
@@ -418,7 +442,7 @@ function teksManuver(m){
 }
 async function buatRuteDariTeks(){
   if(!titikAwal){ alert('Pencet 📍 Lokasi Saya dulu, Pak. Tunggu BERES, Pak.'); return; }
-  let tujuanTxt=document.getElementById('keTxt').value; if(!tujuanTxt) return alert('Ketik tujuan dulu, Pak. Contoh: SMPN 2, Pak.');
+  let tujuanTxt=document.getElementById('keTxt').value; if(!tujuanTxt) return alert('Ketik tujuan dulu, Pak. Contoh: SMP Negeri 2 Cibarusah, Pak.');
   let perluCari=!titikTujuan || !titikTujuan.lat || document.getElementById('keTxt').dataset.cari!==tujuanTxt;
   if(perluCari){
     let list=await cariDekat(tujuanTxt);
@@ -443,8 +467,9 @@ async function buatRuteDariTeks(){
   document.getElementById('hasilRute').style.display='block';
   document.getElementById('hasilRute').innerHTML='🚗 '+km+' km | ⏱️ '+mnt+' menit | Dari Lokasi Bapak ke '+tujuanTxt;
   document.getElementById('petunjuk').innerHTML=rute.legs[0].steps.slice(0,20).map((s,i)=> (i+1)+'. '+teksManuver(s.maneuver)+' ('+Math.round(s.distance)+' m)').join('<br>');
+  document.getElementById('btnMulaiNav').style.display='block';
 }
-function hapusRute(){ if(routeLayer) map.removeLayer(routeLayer); routeLayer=null; if(markerA) map.removeLayer(markerA); if(markerB) map.removeLayer(markerB); markerA=null; markerB=null; titikTujuan=null; petaSudahDiaturUntukRute=false; document.getElementById('hasilRute').style.display='none'; document.getElementById('petunjuk').innerHTML=''; document.getElementById('keTxt').value=''; document.getElementById('listCari').innerHTML=''; }
+function hapusRute(){ if(routeLayer) map.removeLayer(routeLayer); routeLayer=null; if(markerA) map.removeLayer(markerA); if(markerB) map.removeLayer(markerB); markerA=null; markerB=null; titikTujuan=null; petaSudahDiaturUntukRute=false; document.getElementById('hasilRute').style.display='none'; document.getElementById('petunjuk').innerHTML=''; document.getElementById('keTxt').value=''; document.getElementById('listCari').innerHTML=''; document.getElementById('btnMulaiNav').style.display='none'; document.getElementById('kotakNav').style.display='none'; }
 async function cariFasilitas(kataCari,kelas,emoji,btn){
   if(!posisiSaya){ alert('Pencet 📍 Lokasi Saya dulu, Pak. Baru pencet fasilitas, Pak.'); return; }
   if(lagiMuatFasilitas) return;
@@ -469,6 +494,64 @@ async function cariFasilitas(kataCari,kelas,emoji,btn){
 }
 async function muatSemuaFasilitasOtomatis(){ if(!posisiSaya) return; let kunci=Math.round(posisiSaya.lat*100)+','+Math.round(posisiSaya.lng*100); if(sudahMuatFasilitasDiSini===kunci) return; sudahMuatFasilitasDiSini=kunci; await cariFasilitas('Masjid','pin-fas-masjid','🕌',null); }
 function hapusFasilitas(){ fasilitasLayer.clearLayers(); document.getElementById('listFasilitas').innerHTML=''; document.querySelectorAll('#gridFasilitas button').forEach(b=>b.classList.remove('on')); layerTandai.bringToFront(); }
+// ===== NAVIGASI SUARA =====
+let navAktif=false, navSteps=[], navIdx=0, navTimer=null, navUdahNgomong='';
+function ngomong(teks){ try{ speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(teks); u.lang='id-ID'; u.rate=1; u.volume=1; speechSynthesis.speak(u); }catch(e){} }
+function mulaiNavigasi(){ if(!titikAwal || !titikTujuan){ alert('Buat rute dulu ya, Pak.'); return; } buatRuteUntukNavigasi(); }
+async function buatRuteUntukNavigasi(){
+  let mode=document.getElementById('modeRute').value;
+  let url='https://router.project-osrm.org/route/v1/'+mode+'/'+titikAwal.lng+','+titikAwal.lat+';'+titikTujuan.lng+','+titikTujuan.lat+'?overview=full&geometries=geojson&steps=true';
+  let res=await fetch(url); let j=await res.json();
+  if(!j.routes || !j.routes.length){ alert('Rute gagal, Pak.'); return; }
+  navSteps=j.routes[0].legs[0].steps;
+  navIdx=0; navAktif=true; navUdahNgomong='';
+  document.getElementById('kotakNav').style.display='block';
+  document.getElementById('btnMulaiNav').style.display='none';
+  petaTerkunci=false;
+  let btnK=document.getElementById('btnKunci');
+  if(btnK){ btnK.innerText='🔓 Peta Bebas: Ikut Bapak'; btnK.classList.add('mati'); }
+  ngomong('Navigasi dimulai. Ikuti jalan, Pak. Jarak ' + (j.routes[0].distance/1000).toFixed(1) + ' kilometer.');
+  document.getElementById('navArah').innerText='Mulai jalan, Pak...';
+  if(navTimer) clearInterval(navTimer);
+  navTimer=setInterval(cekNavigasi, 3000);
+  cekNavigasi();
+}
+function cekNavigasi(){
+  if(!navAktif || !posisiSaya) return;
+  if(navIdx >= navSteps.length){ ngomong('Sampai tujuan, Pak. Alhamdulillah sampai.'); document.getElementById('navArah').innerText='🎉 SAMPAI TUJUAN, PAK!'; stopNavigasi(true); return; }
+  let step=navSteps[navIdx];
+  let titikBelok={lat:step.maneuver.location[1], lng:step.maneuver.location[0]};
+  let sisa=jarakMeter(posisiSaya, titikBelok);
+  map.setView([posisiSaya.lat, posisiSaya.lng], 17);
+  let instruksi=teksManuver(step.maneuver);
+  let jarakTeks=sisa<1000 ? Math.round(sisa)+' meter' : (sisa/1000).toFixed(1)+' km';
+  document.getElementById('navJarak').innerText=jarakTeks+' lagi';
+  document.getElementById('navArah').innerText=instruksi;
+  let berikut='';
+  if(navIdx+1 < navSteps.length) berikut='Habis ini: '+teksManuver(navSteps[navIdx+1].maneuver);
+  document.getElementById('navBerikut').innerText=berikut;
+  let kunci=navIdx+'-'+Math.floor(sisa/100);
+  if(sisa < 250 && navUdahNgomong!==kunci){
+    navUdahNgomong=kunci;
+    if(sisa < 50) ngomong('Sekarang, '+instruksi);
+    else ngomong(jarakTeks+' lagi, '+instruksi);
+  }
+  if(sisa < 25){ navIdx++; navUdahNgomong=''; if(navIdx < navSteps.length){ ngomong('Lanjut, '+teksManuver(navSteps[navIdx].maneuver)); } }
+  if(sisa > 800 && navIdx>0){
+    if(!window._lagiRuteUlang){
+      window._lagiRuteUlang=true;
+      ngomong('Rute berubah. Mencari rute baru, Pak.');
+      setTimeout(()=>{ titikAwal=posisiSaya; buatRuteUntukNavigasi(); window._lagiRuteUlang=false; },2000);
+    }
+  }
+}
+function stopNavigasi(sudahSampai){
+  navAktif=false;
+  if(navTimer) clearInterval(navTimer);
+  document.getElementById('kotakNav').style.display='none';
+  document.getElementById('btnMulaiNav').style.display='block';
+  if(!sudahSampai) ngomong('Navigasi dihentikan, Pak.');
+}
 tampilkanSemuaTanda();
 </script>
 </body>
