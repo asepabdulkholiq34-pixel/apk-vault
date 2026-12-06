@@ -267,14 +267,18 @@ let layerTandai=L.layerGroup().addTo(map);
 // ===== BARU: GAMBAR + TULISAN, KECIL, GAK NUTUPIN PETA =====
 function tebakGambarDariNama(nama){
   let n=nama.toLowerCase();
-  if(n.includes('smp')||n.includes('sdn')||n.includes('sd ')||n.includes('smk')||n.includes('sma')||n.includes('sekolah')||n.includes('negeri')) return '🏫';
+  // Yang paling spesifik dulu, Pak. Biar gak ketuker, Pak.
+  if(n.includes('alfamart')||n.includes('indomaret')||n.includes('minimarket')||n.includes('toko')) return '🏪';
+  if(n.includes('smp')||n.includes('sdn')||n.includes('sd ')||n.includes('smk')||n.includes('sma')||n.includes('sekolah')||n.includes('negeri')||n.includes('madrasah')||n.includes('pesantren')) return '🏫';
   if(n.includes('pom')||n.includes('bensin')||n.includes('spbu')||n.includes('pertamina')) return '⛽';
-  if(n.includes('masjid')||n.includes('mushola')) return '🕌';
-  if(n.includes('rumah')||n.includes('rumahku')) return '🏠';
-  if(n.includes('warung')||n.includes('makan')||n.includes('alfamart')||n.includes('indomaret')) return '🍜';
-  if(n.includes('puskesmas')||n.includes('rumah sakit')||n.includes('apotek')) return '🏥';
+  if(n.includes('masjid')||n.includes('mushola')||n.includes('musholla')) return '🕌';
+  if(n.includes('rumahku')||n.includes('rumah saya')||n.includes('rumah bapak')) return '🏠';
+  if(n.includes('puskesmas')||n.includes('rumah sakit')||n.includes('apotek')||n.includes('klinik')) return '🏥';
   if(n.includes('pasar')) return '🛒';
-  if(n.includes('polisi')||n.includes('polsek')) return '👮';
+  if(n.includes('polisi')||n.includes('polsek')||n.includes('koramil')) return '👮';
+  if(n.includes('warung')||n.includes('mie')||n.includes('ayam')||n.includes('makan')||n.includes('bakso')||n.includes('soto')||n.includes('restoran')) return '🍜';
+  if(n.includes('bank')||n.includes('atm')) return '🏧';
+  if(n.includes('kantor pos')) return '🏣';
   return null;
 }
 function iconTandaiBaru(emoji, nama){
