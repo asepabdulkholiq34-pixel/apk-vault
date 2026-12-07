@@ -1,0 +1,8 @@
+{
+  "appId": "com.asep.mapjabar",
+  "appName": "Map Jabar",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}
