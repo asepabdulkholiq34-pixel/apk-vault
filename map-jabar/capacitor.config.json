@@ -1,7 +1,7 @@
 {
   "appId": "com.asep.mapjabar",
   "appName": "Map Jabar",
-  "webDir": ".",
+  "webDir": "www",
   "server": {
     "androidScheme": "https"
   }
