@@ -18,7 +18,7 @@ jobs:
       - name: Install and Build Android
         run: |
           cd map-jabar
-                    npm install
+          npm install
           mkdir -p www
           cp index.html manifest.json www/ 2>/dev/null || true
           cp -r assets css js *.png *.jpg www/ 2>/dev/null || true
@@ -26,6 +26,7 @@ jobs:
           npx cap sync android
       - name: Tambah Izin Lokasi
         run: |
+          cd map-jabar
           ls android/app/src/main/ || npx cap add android
           npx cap sync android
           grep -q ACCESS_FINE_LOCATION android/app/src/main/AndroidManifest.xml || sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" \/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" \/>/' android/app/src/main/AndroidManifest.xml || true
