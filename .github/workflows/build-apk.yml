@@ -18,7 +18,10 @@ jobs:
       - name: Install and Build Android
         run: |
           cd map-jabar
-          npm install
+                    npm install
+          mkdir -p www
+          cp index.html manifest.json www/ 2>/dev/null || true
+          cp -r assets css js *.png *.jpg www/ 2>/dev/null || true
           npx cap add android || true
           npx cap sync android
           cd android
