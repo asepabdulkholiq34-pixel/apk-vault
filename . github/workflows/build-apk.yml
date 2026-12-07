@@ -33,4 +33,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Map-Jabar-APK
-          path: map-jabar/android/app/build/outputs/apk/debug/apk-debug.apk
+          path: map-jabar/android/app/build/outputs/apk/debug/app-debug.apk
