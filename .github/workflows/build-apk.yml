@@ -24,7 +24,7 @@ jobs:
           cp -r assets css js *.png *.jpg www/ 2>/dev/null || true
           npx cap add android || true
           npx cap sync android
-                         python3 << 'PY'
+          python3 << 'PY'
         import pathlib
         p = pathlib.Path('android/app/src/main/AndroidManifest.xml')
         t = p.read_text()
