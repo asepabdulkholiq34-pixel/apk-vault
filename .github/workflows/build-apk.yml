@@ -24,14 +24,7 @@ jobs:
           cp -r assets css js *.png *.jpg www/ 2>/dev/null || true
           npx cap add android || true
           npx cap sync android
-          python3 << 'PY'
-        import pathlib
-        p = pathlib.Path('android/app/src/main/AndroidManifest.xml')
-        t = p.read_text()
-        if 'ACCESS_FINE_LOCATION' not in t:
-            perms = '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n'
-            p.write_text(t.replace('<application', perms + '<application'))
-        PY
+          
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
