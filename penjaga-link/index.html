@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penjaga Link - Pak Asep</title>
+<style>
+body{margin:0;background:#0f172a;color:#fff;font-family:sans-serif;padding:14px}
+.card{background:#1e293b;border-radius:14px;padding:14px;margin-top:12px}
+input{width:100%;padding:12px;border-radius:9px;border:0;font-size:14px}
+button{width:100%;padding:12px;border:0;border-radius:9px;font-weight:700;font-size:15px;margin-top:9px}
+.hijau{background:#22c55e}.kuning{background:#eab308}.merah{background:#dc2626}
+</style></head>
+<body>
+<h2 style="text-align:center">🛡️ Penjaga Link</h2>
+<p style="text-align:center;font-size:12px;color:#94a3b8">Tempel link / Bagikan dari WA, Pak</p>
+<div class="card">
+<input id="link" placeholder="Tempel link di sini, Pak">
+<button class="hijau" onclick="cek()">CEK LINK, PAK</button>
+<div id="hasil" style="margin-top:12px;font-size:14px">Belum dicek, Pak.</div>
+</div>
+<script>
+function cek(){
+  let u=document.getElementById('link').value.trim().toLowerCase();
+  let h=document.getElementById('hasil');
+  if(!u){h.innerHTML='Belum ada link, Pak.';return}
+  if(u.includes('bit.ly')||u.includes('tinyurl')||u.includes('s.id')){
+    h.innerHTML='🟡 <b>HATI-HATI, Pak.</b><br>Ini link pendek, Pak. Aslinya ketutupan, Pak. Jangan isi password, Pak.';return
+  }
+  if(!u.startsWith('https://')){
+    h.innerHTML='🟡 <b>HATI-HATI, Pak.</b><br>Nggak ada gemboknya, Pak. Nggak aman, Pak.';return
+  }
+  if(u.includes('faceb00k')||u.includes('bca-palsu')||u.includes('hadiah')||u.includes('gratis')){
+    h.innerHTML='🔴 <b>BAHAYA, Pak! JANGAN DIKLIK, Pak.</b><br>Ini palsu, Pak.';return
+  }
+  h.innerHTML='🟢 <b>AMAN, Pak.</b><br>Link-nya keliatan bener, Pak. Tapi tetep hati-hati ya, Pak.';
+}
+let p=new URLSearchParams(location.search);
+if(p.get('text')){document.getElementById('link').value=p.get('text');cek()}
+</script></body></html>
