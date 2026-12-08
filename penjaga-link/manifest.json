@@ -1,0 +1,11 @@
+{
+  "name": "Penjaga Link",
+  "short_name": "Penjaga Link",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": { "text": "text" }
+  }
+}
