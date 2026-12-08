@@ -1,0 +1,26 @@
+name: Build Video Kelas APK
+
+on:
+  push:
+    paths:
+      - 'pemutar-video/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build APK with Bubblewrap
+        uses: pwa-builder/pwa-to-apk@v1
+        with:
+          package: com.pakasep.videokelas
+          app-name: Pemutar Video Kelas
+          start-url: https://asepabdulkholik24-pixel.github.io/apk-vault/pemutar-video/
+          manifest-url: https://asepabdulkholik24-pixel.github.io/apk-vault/pemutar-video/manifest.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-kelas-apk
+          path: '*.apk'
