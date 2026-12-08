@@ -12,15 +12,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build APK with Bubblewrap
-        uses: pwa-builder/pwa-to-apk@v1
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
-          package: com.pakasep.videokelas
-          app-name: Pemutar Video Kelas
-          start-url: https://asepabdulkholik24-pixel.github.io/apk-vault/pemutar-video/
-          manifest-url: https://asepabdulkholik24-pixel.github.io/apk-vault/pemutar-video/manifest.json
+          node-version: '20'
+
+      - name: Install Bubblewrap
+        run: npm install -g @bubblewrap/cli
+
+      - name: Build APK
+        run: |
+          mkdir -p twa
+          cd twa
+          bubblewrap init --manifest=https://asepabdulkholik24-pixel.github.io/apk-vault/pemutar-video/manifest.json --directory=. --packageId=com.pakasep.videokelas --name="Pemutar Video Kelas" --display=standalone --themeColor=#0f172a --backgroundColor=#0f172a --startUrl=./index.html
+          bubblewrap build
 
       - uses: actions/upload-artifact@v4
         with:
           name: video-kelas-apk
-          path: '*.apk'
+          path: 'twa/app/build/outputs/bundle/debug/*.apk'
