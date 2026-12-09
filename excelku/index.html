@@ -2,10 +2,12 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExcelKu</title>
+<link rel="manifest" href="manifest.json">
 <style>
 body{font-family:sans-serif;background:#f0f0f0;margin:0}
 header{background:#107C41;color:white;padding:14px;text-align:center;font-weight:bold;font-size:20px}
 button{background:#107C41;color:white;border:none;padding:10px 12px;border-radius:8px;margin:4px;font-weight:bold}
+button.baru{background:#FF9800}
 table{width:100%;border-collapse:collapse;background:white}
 th,td{border:1px solid #ccc;padding:8px;text-align:center}
 th{background:#107C41;color:white}
@@ -14,6 +16,7 @@ input{width:90%;padding:6px;text-align:center;border:none}
 <body>
 <header>📊 ExcelKu - Tabel Nilai</header>
 <div style="padding:10px;text-align:center">
+<button class="baru" onclick="buatBaru()">📄 Buat Tabel Baru</button><br>
 <button onclick="tambah()">+ Tambah Siswa</button>
 <button onclick="hitung()">Hitung Rata-rata</button>
 <button onclick="download()">⬇ Download Excel</button>
@@ -24,8 +27,19 @@ input{width:90%;padding:6px;text-align:center;border:none}
 <tr><td><input value="Budi"></td><td><input type="number" value="70"></td><td><input type="number" value="85"></td><td class="hasil">-</td></tr>
 <tr><td><input value="Siti"></td><td><input type="number" value="95"></td><td><input type="number" value="88"></td><td class="hasil">-</td></tr>
 </table>
-<p style="text-align:center">Rumus: Rata-rata = (Ulangan + Cerdas Cermat) / 2<br>=AVERAGE, =SUM, =MAX, =MIN sudah otomatis</p>
+<p style="text-align:center">Rumus: Rata-rata = (Ulangan + Cerdas Cermat) / 2</p>
 <script>
+function buatBaru(){
+let nama=prompt("Nama Tabel Baru, Pak. Contoh: Nilai Kelas 5A","");
+if(!nama) return;
+let t=document.getElementById('tabel');
+t.innerHTML='<tr><th>Nama</th><th>Ulangan</th><th>Cerdas Cermat</th><th>Rata-rata</th></tr>';
+for(let i=0;i<3;i++){
+let r=t.insertRow();
+r.innerHTML='<td><input value="Nama Baru"></td><td><input type="number" value="0"></td><td><input type="number" value="0"></td><td class="hasil">-</td>';
+}
+alert('Tabel Baru "'+nama+'" sudah dibuat, Pak!');
+}
 function tambah(){
 let t=document.getElementById('tabel');
 let r=t.insertRow();
