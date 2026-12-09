@@ -10,6 +10,7 @@ button{background:#107C41;color:white;border:none;padding:9px 10px;border-radius
 button.baru{background:#FF9800}
 button.kolom{background:#1976D2}
 button.baris{background:#7B1FA2}
+select{padding:9px;border-radius:8px;font-weight:bold}
 .wrap{overflow:auto;background:white}
 table{border-collapse:collapse;min-width:100%}
 th,td{border:1px solid #ccc;padding:8px;text-align:center;min-width:90px}
@@ -17,50 +18,52 @@ th{background:#107C41;color:white}
 th input{background:#107C41;color:white;font-weight:bold;border:none;text-align:center;width:100%}
 td input{width:95%;padding:6px;text-align:center;border:none}
 td.hasil{background:#E8F5E9;font-weight:bold}
+.panel{background:white;margin:10px;padding:12px;border-radius:10px;text-align:center}
 </style></head>
 <body>
-<header>📊 ExcelKu - Bebas Kolom & Baris</header>
+<header>📊 ExcelKu - Rumus Lengkap</header>
 <div style="padding:10px;text-align:center">
 <button class="baru" onclick="buatBaru()">📄 Buat Tabel Baru</button><br>
 <button class="kolom" onclick="tambahKolom()">+ Tambah Kolom</button>
 <button class="baris" onclick="tambahBaris()">+ Tambah Baris</button>
-<button onclick="hitung()">Hitung Rata-rata</button>
 <button onclick="download()">⬇ Download Excel</button>
 </div>
+
+<div class="panel">
+<b>🧮 Pilih Rumus, Pak:</b><br><br>
+<select id="pilihRumus">
+<option value="SUM">SUM - Jumlah Total</option>
+<option value="AVERAGE">AVERAGE - Rata-rata</option>
+<option value="MAX">MAX - Nilai Terbesar</option>
+<option value="MIN">MIN - Nilai Terkecil</option>
+<option value="COUNT">COUNT - Jumlah Nilai</option>
+<option value="IF">IF - LULUS / REMEDIAL</option>
+<option value="RANK">RANK - Ranking / Juara</option>
+</select>
+<button onclick="terapkanRumus()">✅ Terapkan Rumus</button>
+<p id="keterangan" style="font-size:13px;color:#555">Contoh: Pilih AVERAGE, pencet Terapkan, nanti muncul kolom baru Rata-rata, Pak.</p>
+</div>
+
 <div class="wrap"><table id="tabel">
 <tr id="headerRow"><th><input value="Nama"></th><th><input value="Ulangan"></th><th><input value="Cerdas Cermat"></th><th>Rata-rata</th></tr>
 <tr><td><input value="Andi"></td><td><input type="number" value="80"></td><td><input type="number" value="90"></td><td class="hasil">-</td></tr>
 <tr><td><input value="Budi"></td><td><input type="number" value="70"></td><td><input type="number" value="85"></td><td class="hasil">-</td></tr>
 <tr><td><input value="Siti"></td><td><input type="number" value="95"></td><td><input type="number" value="88"></td><td class="hasil">-</td></tr>
 </table></div>
-<p style="text-align:center;font-size:13px">Kolom & Baris bebas, Pak. Maksimal 50 kolom, 500 baris.<br>Rata-rata = jumlah semua angka / jumlah kolom angka</p>
+<p style="text-align:center;font-size:13px">Rumus otomatis nambah kolom baru, Pak. Bapak bisa nambah terus, Pak.</p>
 <script>
 function tambahKolom(){
 let header=document.getElementById('headerRow');
-let nama=prompt("Nama Kolom Baru, Pak. Contoh: Tugas 1, Ujian, Absen","");
+let nama=prompt("Nama Kolom Baru, Pak. Contoh: Tugas 1","");
 if(!nama) return;
-let th=document.createElement('th');
-let inp=document.createElement('input'); inp.value=nama;
-th.appendChild(inp);
-// sisipkan sebelum kolom Rata-rata (kolom terakhir)
+let th=document.createElement('th'); let inp=document.createElement('input'); inp.value=nama; th.appendChild(inp);
 header.insertBefore(th, header.lastElementChild);
 let rows=document.querySelectorAll('#tabel tr');
-for(let i=1;i<rows.length;i++){
-let td=document.createElement('td');
-td.innerHTML='<input type="number" value="0">';
-rows[i].insertBefore(td, rows[i].lastElementChild);
-}
+for(let i=1;i<rows.length;i++){ let td=document.createElement('td'); td.innerHTML='<input type="number" value="0">'; rows[i].insertBefore(td, rows[i].lastElementChild); }
 }
 function tambahBaris(){
-let t=document.getElementById('tabel');
-let cols=t.rows[0].cells.length;
-let r=t.insertRow();
-for(let i=0;i<cols;i++){
-let td=r.insertCell();
-if(i==cols-1){ td.className='hasil'; td.innerText='-'; }
-else if(i==0){ td.innerHTML='<input value="Nama Baru">'; }
-else { td.innerHTML='<input type="number" value="0">'; }
-}
+let t=document.getElementById('tabel'); let cols=t.rows[0].cells.length; let r=t.insertRow();
+for(let i=0;i<cols;i++){ let td=r.insertCell(); if(i==cols-1){ td.className='hasil'; td.innerText='-'; } else if(i==0){ td.innerHTML='<input value="Nama Baru">'; } else { td.innerHTML='<input type="number" value="0">'; } }
 }
 function buatBaru(){
 let nama=prompt("Nama Tabel Baru, Pak. Contoh: Nilai Kelas 5A","");
@@ -70,27 +73,45 @@ t.innerHTML='<tr id="headerRow"><th><input value="Nama"></th><th><input value="U
 for(let i=0;i<3;i++) tambahBaris();
 alert('Tabel Baru "'+nama+'" sudah dibuat, Pak!');
 }
-function hitung(){
+function terapkanRumus(){
+let jenis=document.getElementById('pilihRumus').value;
 let rows=document.querySelectorAll('#tabel tr');
+let namaKolom={SUM:'Jumlah (SUM)',AVERAGE:'Rata-rata (AVERAGE)',MAX:'Terbesar (MAX)',MIN:'Terkecil (MIN)',COUNT:'Jumlah Nilai (COUNT)',IF:'Hasil (IF)',RANK:'Ranking (RANK)'}[jenis];
+// Tambah header kolom baru
+let header=document.getElementById('headerRow');
+let th=document.createElement('th'); th.innerText=namaKolom; header.appendChild(th);
+// Hitung per baris
+let semuaNilai=[];
 for(let i=1;i<rows.length;i++){
 let inp=rows[i].querySelectorAll('input');
-let total=0, jml=0;
-for(let k=1;k<inp.length;k++){ total+=parseFloat(inp[k].value)||0; jml++; }
-rows[i].querySelector('.hasil').innerText=jml? (total/jml).toFixed(1) : '-';
+let angka=[]; for(let k=1;k<inp.length;k++) angka.push(parseFloat(inp[k].value)||0);
+let hasil='-';
+if(jenis=='SUM') hasil=angka.reduce((a,b)=>a+b,0);
+if(jenis=='AVERAGE') hasil=(angka.reduce((a,b)=>a+b,0)/angka.length).toFixed(1);
+if(jenis=='MAX') hasil=Math.max(...angka);
+if(jenis=='MIN') hasil=Math.min(...angka);
+if(jenis=='COUNT') hasil=angka.length;
+if(jenis=='IF'){ let rata=angka.reduce((a,b)=>a+b,0)/angka.length; hasil=rata>=75?'LULUS':'REMEDIAL'; }
+if(jenis=='RANK'){ let rata=angka.reduce((a,b)=>a+b,0)/angka.length; semuaNilai.push({row:i,rata:rata}); hasil='...'; }
+let td=document.createElement('td'); td.className='hasil'; td.innerText=hasil;
+rows[i].appendChild(td);
 }
-alert('Sudah dihitung, Pak!');
+if(jenis=='RANK'){
+let urut=[...semuaNilai].sort((a,b)=>b.rata-a.rata);
+urut.forEach((o,idx)=>{ let r=rows[o.row]; r.lastElementChild.innerText='Juara '+(idx+1); });
+}
+document.getElementById('keterangan').innerText='Rumus '+jenis+' sudah diterapkan, Pak! Kolom baru muncul di kanan, Pak.';
 }
 function download(){
 let csv="";
-let header=document.querySelectorAll('#headerRow input');
-header.forEach(h=> csv+=h.value+","); csv+="Rata-rata\n";
+let header=document.querySelectorAll('#headerRow th');
+header.forEach(h=>{ let inp=h.querySelector('input'); csv+=(inp?inp.value:h.innerText)+","; }); csv+="\n";
 document.querySelectorAll('#tabel tr').forEach((r,i)=>{
 if(i==0) return;
-let inp=r.querySelectorAll('input');
-let vals=[]; let total=0;
-inp.forEach((el,idx)=>{ if(idx==0) vals.push(el.value); else { let v=parseFloat(el.value)||0; vals.push(v); total+=v; } });
-let rata=(inp.length>1? (total/(inp.length-1)).toFixed(1):'-');
-csv+=vals.join(",")+","+rata+"\n";
+let inp=r.querySelectorAll('input'); let vals=[];
+inp.forEach(el=>vals.push(el.value));
+let hasil=r.querySelectorAll('td.hasil'); hasil.forEach(h=>vals.push(h.innerText));
+csv+=vals.join(",")+"\n";
 });
 let a=document.createElement('a');
 a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
