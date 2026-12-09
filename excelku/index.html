@@ -11,6 +11,7 @@ button.baru{background:#FF9800}
 button.kolom{background:#1976D2}
 button.baris{background:#7B1FA2}
 button.hapus{background:#D32F2F}
+button.impor{background:#7c3aed}
 select{padding:9px;border-radius:8px;font-weight:bold}
 .wrap{overflow:auto;background:white}
 table{border-collapse:collapse;min-width:100%}
@@ -22,13 +23,15 @@ td.hasil{background:#E8F5E9;font-weight:bold}
 .panel{background:white;margin:10px;padding:12px;border-radius:10px;text-align:center}
 </style></head>
 <body>
-<header>📊 ExcelKu - Rumus Lengkap</header>
+<header>📊 ExcelKu - Terhubung ke Ulangan</header>
 <div style="padding:10px;text-align:center">
 <button class="baru" onclick="buatBaru()">📄 Buat Tabel Baru</button><br>
 <button class="kolom" onclick="tambahKolom()">+ Tambah Kolom</button>
 <button class="baris" onclick="tambahBaris()">+ Tambah Baris</button><br>
 <button class="hapus" onclick="hapusKolom()">🗑 Hapus Kolom Terakhir</button>
-<button onclick="download()">⬇ Download Excel</button>
+<button onclick="download()">⬇ Download Excel</button><br>
+<input type="file" id="fileUlangan" accept=".csv" style="display:none">
+<button class="impor" onclick="document.getElementById('fileUlangan').click()">📥 Impor Nilai dari Ulangan (CSV)</button>
 </div>
 
 <div class="panel">
@@ -43,7 +46,7 @@ td.hasil{background:#E8F5E9;font-weight:bold}
 <option value="RANK">RANK - Ranking / Juara</option>
 </select>
 <button onclick="terapkanRumus()">✅ Terapkan Rumus</button>
-<p id="keterangan" style="font-size:13px;color:#555">Pilih rumus, pencet Terapkan, kolom baru muncul di kanan, Pak.</p>
+<p id="keterangan" style="font-size:13px;color:#555">Cara impor: Di Ulangan pencet Download Nilai - CSV, terus di sini pencet Impor Nilai dari Ulangan, pilih file-nya, Pak.</p>
 </div>
 
 <div class="wrap"><table id="tabel">
@@ -52,7 +55,7 @@ td.hasil{background:#E8F5E9;font-weight:bold}
 <tr><td><input value="Budi"></td><td><input type="number" value="70"></td><td><input type="number" value="85"></td></tr>
 <tr><td><input value="Siti"></td><td><input type="number" value="95"></td><td><input type="number" value="88"></td></tr>
 </table></div>
-<p style="text-align:center;font-size:13px">Kolom lama yang tidak dibutuhkan sudah dihilangkan, Pak.</p>
+
 <script>
 function tambahKolom(){
 let header=document.getElementById('headerRow');
@@ -124,5 +127,38 @@ let a=document.createElement('a');
 a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
 a.download='ExcelKu-Nilai.csv'; a.click();
 }
+// IMPOR DARI ULANGAN - Format: Nama,Kelas,Waktu,Nilai PG,Benar PG,Jumlah PG,Nilai Essay Otomatis,Nilai Essay Final,Nilai Akhir
+document.getElementById('fileUlangan').addEventListener('change', function(e){
+let f=e.target.files[0]; if(!f) return;
+let r=new FileReader();
+r.onload=function(ev){
+let teks=ev.target.result;
+let baris=teks.split(/\r?\n/).filter(l=>l.trim()!=='');
+if(baris.length<2){ alert('File-nya kosong, Pak!'); return; }
+let t=document.getElementById('tabel');
+t.innerHTML='<tr id="headerRow"><th><input value="Nama"></th><th><input value="Nilai Ulangan"></th><th><input value="Nilai Akhir"></th></tr>';
+let jml=0;
+for(let i=1;i<baris.length;i++){
+// Pecah CSV dengan benar, hormati tanda kutip "
+let kolom=[]; let cur=''; let inQ=false;
+for(let c=0;c<baris[i].length;c++){
+let ch=baris[i][c];
+if(ch=='"'){ if(inQ && baris[i][c+1]=='"'){ cur+='"'; c++; } else inQ=!inQ; }
+else if(ch==',' && !inQ){ kolom.push(cur); cur=''; }
+else cur+=ch;
+}
+kolom.push(cur);
+let nama=(kolom[0]||'').replace(/"/g,'').trim();
+if(!nama) continue;
+let nilaiPG=(kolom[3]||'0').replace(/"/g,'');
+let nilaiAkhir=(kolom[8]||kolom[3]||'0').replace(/"/g,'');
+let row=t.insertRow();
+row.innerHTML='<td><input value="'+nama+'"></td><td><input type="number" value="'+nilaiPG+'"></td><td><input type="number" value="'+nilaiAkhir+'"></td>';
+jml++;
+}
+alert('Berhasil, Pak! '+jml+' nilai dari Ulangan sudah masuk ke ExcelKu, Pak! Sekarang Bapak bisa pencet rumus AVERAGE / IF / RANK, Pak.');
+};
+r.readAsText(f); e.target.value='';
+});
 </script>
 </body></html>
