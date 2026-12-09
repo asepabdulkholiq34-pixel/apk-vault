@@ -1,89 +1,111 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ExcelKu V6.1 FULL</title>
+<title>ExcelKu V7</title>
 <style>
-body{font-family:sans-serif;background:#f0f0f0;margin:0;padding-bottom:150px}
-header{background:#107C41;color:white;padding:12px;text-align:center;font-weight:bold;position:sticky;top:0;z-index:50}
-.tabs{display:flex;gap:6px;padding:10px;background:white;position:sticky;top:48px;z-index:49}
-.tabs button{flex:1;background:#eee;color:#333;font-size:12px}
-.tabs button.aktif{background:#107C41;color:white}
-.wrap{overflow-x:auto;background:white}
+*{box-sizing:border-box}
+body{font-family:sans-serif;background:#f0f0f0;margin:0;padding:0}
+header{background:#107C41;color:white;display:flex;align-items:center;justify-content:space-between;padding:8px 6px;position:sticky;top:0;z-index:100;height:52px}
+header button{background:transparent;color:white;border:none;font-size:24px;padding:4px 10px}
+header b{font-size:14px;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{overflow:auto;background:white;height:calc(100vh - 52px)}
 table{border-collapse:collapse;min-width:100%}
 th,td{border:1px solid #ccc;padding:8px;text-align:center;min-width:90px;background:white;vertical-align:top}
 th{background:#107C41;color:white}
 th input{background:#107C41;color:white;font-weight:bold;border:none;text-align:center;width:100%}
-td input{width:95%;padding:8px;text-align:left;border:none;white-space:normal;word-wrap:break-word}
-th:nth-child(1),td:nth-child(1){position:sticky;left:0;z-index:20;min-width:130px}
-th:nth-child(2),td:nth-child(2){position:sticky;left:130px;z-index:20;min-width:80px}
-th:nth-child(1),th:nth-child(2){background:#0B5E31;z-index:30}
-th:nth-child(4),td:nth-child(4){min-width:280px;max-width:320px}
-td:nth-child(4) input{font-size:13px;line-height:1.4;white-space:pre-wrap}
-td:nth-child(4) input:focus{background:#FFF9C2;font-size:15px}
+td input{width:95%;padding:8px;text-align:left;border:none}
 td.hasil{background:#E8F5E9;font-weight:bold}
-.toolbar{position:fixed;bottom:0;left:0;right:0;background:white;padding:10px;box-shadow:0 -2px 10px rgba(0,0,0,.15);z-index:100;text-align:center;max-height:140px;overflow-y:auto}
-button{background:#107C41;color:white;border:none;padding:9px 10px;border-radius:8px;margin:3px;font-weight:bold;font-size:13px}
-button.baru{background:#FF9800} button.kolom{background:#1976D2} button.baris{background:#7B1FA2} button.hapus{background:#D32F2F} button.impor{background:#7c3aed} button.sheet{background:#0ea5e9}
-select,textarea,input[type=text]{padding:9px;border-radius:8px;font-weight:bold}
-textarea{width:95%;font-weight:normal}
-.panel{background:white;margin:10px;padding:12px;border-radius:10px;text-align:center}
+.panel{background:white;margin:10px;padding:14px;border-radius:12px;text-align:center}
 .hidden{display:none}
-.arsip{background:white;margin:10px;padding:12px;border-radius:12px;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.1);cursor:pointer}
+.arsip{background:white;margin:10px;padding:14px;border-radius:12px;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.1);cursor:pointer}
 .arsip b{font-size:16px} .arsip span{font-size:13px;color:#555}
+select,textarea,input[type=text]{padding:10px;border-radius:8px;font-weight:bold;width:95%}
+textarea{font-weight:normal}
+button.aksi{background:#107C41;color:white;border:none;padding:11px;border-radius:10px;margin:4px;font-weight:bold;font-size:14px;width:100%;text-align:left}
+/* MENU KIRI & KANAN, PAK */
+.menu{position:fixed;top:0;bottom:0;width:280px;background:white;z-index:200;box-shadow:0 0 20px rgba(0,0,0,.3);padding:16px;overflow-y:auto;transition:.25s}
+#menuKiri{left:-300px} #menuKiri.buka{left:0}
+#menuKanan{right:-300px} #menuKanan.buka{right:0}
+.menu h3{margin:0 0 10px 0;color:#107C41}
+.menu button{width:100%;text-align:left;background:#f5f5f5;color:#222;border:none;padding:12px;border-radius:10px;margin:5px 0;font-weight:bold;font-size:14px}
+.menu button.aktif{background:#107C41;color:white}
+#gelap{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:150;display:none}
+#gelap.buka{display:block}
 </style></head>
 <body>
-<header>📊 ExcelKu V6.1 FULL - Sudah Ada Mode Baca</header>
-<div class="tabs">
-<button id="btnH1" class="aktif" onclick="pindah(1)">🏠 Hal 1 Contoh</button>
-<button id="btnH2" onclick="pindah(2)">📋 Hal 2 Arsip</button>
-<button id="btnH3" onclick="pindah(3)">📄 Hal 3 Tabel Kelas</button>
+<!-- ATAS: KIRI GARIS TIGA, KANAN TITIK TIGA, PAK -->
+<header>
+<button onclick="bukaMenu('kiri')">☰</button>
+<b id="judulAtas">📊 ExcelKu - Halaman 1</b>
+<button onclick="bukaMenu('kanan')">⋮</button>
+</header>
+
+<!-- MENU KIRI: HALAMAN 1,2,3, PAK -->
+<div id="gelap" onclick="tutupMenu()"></div>
+<div id="menuKiri" class="menu">
+<h3>☰ Menu - Pilih Halaman, Pak</h3>
+<button id="m1" class="aktif" onclick="pindah(1)">🏠 Halaman 1 - Contoh & Paste Sheet</button>
+<button id="m2" onclick="pindah(2)">📋 Halaman 2 - Daftar Arsip</button>
+<button id="m3" onclick="pindah(3)">📄 Halaman 3 - Tabel Kelas</button>
+<hr>
+<button onclick="tutupMenu()" style="background:#666;color:white">⬅ Tutup</button>
+<p style="font-size:12px;color:#666">Bapak pencet ☰ di kiri atas, Pak. Buat pindah halaman, Pak. Gampang, Pak.</p>
 </div>
 
+<!-- MENU KANAN: SEMUA TOMBOL EKSEKUSI, PAK -->
+<div id="menuKanan" class="menu">
+<h3>⋮ Menu - Semua Tombol, Pak</h3>
+<button onclick="gantiNamaAktif()">✏️ Ganti Nama Arsip / Tabel Ini</button>
+<button onclick="aksi('baca')">📖 Mode Baca - Soal Full 1 per 1</button>
+<button onclick="aksi('kecil')">🔍 Tulisan Kecil / Besar</button>
+<button onclick="aksi('simpan')">💾 Simpan Tabel Ini (Hal 3)</button>
+<hr>
+<select id="pilihRumus"><option value="SUM">SUM - Jumlah</option><option value="AVERAGE">AVERAGE - Rata-rata</option><option value="MAX">MAX - Terbesar</option><option value="MIN">MIN - Terkecil</option><option value="COUNT">COUNT - Jumlah</option><option value="IF">IF - LULUS / REMEDIAL</option><option value="RANK">RANK - Juara</option></select>
+<button onclick="aksi('rumus')" style="background:#107C41;color:white">✅ Terapkan Rumus</button>
+<hr>
+<button onclick="aksi('baru')">📄 + Tabel Baru (Kosong)</button>
+<button onclick="aksi('kolom')">➕ + Tambah Kolom</button>
+<button onclick="aksi('baris')">➕ + Tambah Baris</button>
+<button onclick="aksi('baris10')">➕ + Tambah 10 Baris</button>
+<button onclick="aksi('hapuskolom')" style="background:#FCE4EC;color:#D32F2F">🗑 Hapus Kolom Terakhir</button>
+<button onclick="aksi('hapusarsip')" style="background:#FCE4EC;color:#D32F2F">🗑 Hapus Arsip / Tabel Ini</button>
+<hr>
+<button onclick="aksi('pasteBaru')">📋 Paste Sheet - Simpan Terpisah</button>
+<button onclick="aksi('pasteGabung')">🔗 Paste Sheet - Gabung</button>
+<button onclick="aksi('impor')">📥 Impor CSP / Ulangan (CSV)</button>
+<button onclick="aksi('download')">⬇ Download Excel (CSV)</button>
+<hr>
+<button onclick="tutupMenu()" style="background:#666;color:white">⬅ Tutup</button>
+<input type="file" id="fileUlangan" accept=".csv" style="display:none">
+</div>
+
+<!-- HALAMAN 1 -->
 <div id="hal1">
-<div class="panel"><b>Contoh - Andi, Budi, Siti.</b></div>
-<div class="wrap"><table id="tabelContoh"><tr><th>Nama</th><th>Ulangan</th><th>Cerdas Cermat</th></tr><tr><td><input value="Andi"></td><td><input type="number" value="80"></td><td><input type="number" value="90"></td></tr><tr><td><input value="Budi"></td><td><input type="number" value="70"></td><td><input type="number" value="85"></td></tr><tr><td><input value="Siti"></td><td><input type="number" value="95"></td><td><input type="number" value="88"></td></tr></table></div>
-<div class="panel" style="text-align:left"><b>📋 Paste dari Google Sheet, Pak.</b><br><span style="font-size:13px">Buka Google Sheet > Blok semua > Salin > Paste di bawah ini, Pak.</span><br><br>
+<div class="wrap" style="height:auto"><table id="tabelContoh"><tr><th>Nama</th><th>Ulangan</th><th>Cerdas Cermat</th></tr><tr><td><input value="Andi"></td><td><input type="number" value="80"></td><td><input type="number" value="90"></td></tr><tr><td><input value="Budi"></td><td><input type="number" value="70"></td><td><input type="number" value="85"></td></tr><tr><td><input value="Siti"></td><td><input type="number" value="95"></td><td><input type="number" value="88"></td></tr></table></div>
+<div class="panel" style="text-align:left"><b>📋 Paste dari Google Sheet, Pak.</b><br><span style="font-size:13px">Buka Sheet > Blok > Salin > Paste di bawah, Pak.</span><br><br>
 <textarea id="pasteSheet" rows="4" placeholder="Paste di sini, Pak."></textarea><br>
-<input type="text" id="judulPaste" placeholder="Judul Arsip. Contoh: Bank Soal" style="width:95%;margin-top:6px"><br><br>
-<button class="sheet" onclick="prosesPaste('baru')">➕ Simpan Terpisah ke Hal 2</button>
-<button class="sheet" onclick="prosesPaste('gabung')">🔗 Gabung ke Arsip Yang Ada</button></div>
+<input type="text" id="judulPaste" placeholder="Judul Arsip. Contoh: Bank Soal" style="margin-top:6px"><br>
+<p style="font-size:12px">Setelah paste, Pak. Pencet ⋮ di kanan atas, Pak. Pilih "Paste Sheet - Simpan Terpisah", Pak.</p></div>
 </div>
 
+<!-- HALAMAN 2 -->
 <div id="hal2" class="hidden">
-<div class="panel"><b>📋 Daftar Arsip Ulangan + Sheet, Pak.</b><br><span style="font-size:13px">Klik untuk lihat, Pak.</span></div>
+<div class="panel"><b>📋 Daftar Arsip, Pak.</b><br><span style="font-size:13px">Klik untuk buka, Pak.</span></div>
 <div id="daftarArsip"></div>
 <div id="detailArsip" class="hidden">
-<div class="panel"><button onclick="kembaliDaftar()" style="background:#666">⬅ Kembali ke Daftar</button><br><br><b id="judulDetail">Judul</b><br><span id="infoDetail" style="font-size:13px"></span><br><button class="hapus" onclick="hapusArsipAktif()">🗑 Hapus Arsip Ini</button><br><br><button onclick="modeBaca()" style="background:#0ea5e9">📖 Mode Baca - Soal Full 1 per 1</button><br><button onclick="modeKecil()" style="background:#666">🔍 Tulisan Kecil / Besar</button></div>
+<div class="panel"><button onclick="kembaliDaftar()" style="background:#666;color:white;border:none;padding:10px;border-radius:8px;font-weight:bold">⬅ Kembali ke Daftar</button><br><br><b id="judulDetail">Judul</b><br><span id="infoDetail" style="font-size:13px"></span><br><span style="font-size:12px;color:#555">Semua tombol ada di ⋮ kanan atas, Pak. Ganti Nama, Mode Baca, dll, Pak.</span></div>
 <div class="wrap"><table id="tabel"></table></div>
 </div>
 </div>
 
+<!-- HALAMAN 3 -->
 <div id="hal3" class="hidden">
-<div class="panel"><b>📄 Tabel Kelas - Bisa Disimpan & Dibuka Lagi, Pak.</b></div>
 <div id="daftarTabelKelas"></div>
 <div id="editorTabel" class="hidden">
-<div class="panel">
-<input type="text" id="namaTabelKelas" placeholder="Nama Tabel. Contoh: Nilai Kelas 11 - PAI" style="width:95%;text-align:center"><br><br>
-<button class="baru" onclick="simpanTabelKelas()">💾 Simpan Tabel Ini</button>
-<button onclick="kembaliDaftarTabel()" style="background:#666">⬅ Kembali ke Daftar Tabel</button>
-<button class="hapus" onclick="hapusTabelKelasAktif()">🗑 Hapus Tabel Ini</button>
+<div class="panel"><input type="text" id="namaTabelKelas" placeholder="Nama Tabel. Contoh: Nilai Kelas 11 - PAI" style="text-align:center"><br><span style="font-size:12px">Nama ini bisa diganti kapan aja, Pak. Dari ⋮ kanan atas > Ganti Nama, Pak. Kayak Google Sheet, Pak.</span></div>
+<div class="wrap"><table id="tabelBaru"><tr><th>Nama</th><th>Kelas</th><th>Tugas 1</th><th>Tugas 2</th><th>Ulangan Harian</th><th>Absen</th></tr></table></div>
 </div>
-<div class="wrap"><table id="tabelBaru"><tr><th>Nama</th><th>Kelas</th><th>Tugas 1</th><th>Tugas 2</th><th>Ulangan Harian</th><th>Absen</th></tr><tr><td><input value="Nama Baru"></td><td><input value="Kelas 11"></td><td><input type="number" value="0"></td><td><input type="number" value="0"></td><td><input type="number" value="0"></td><td><input type="number" value="0"></td></tr></table></div>
-<div class="panel"><button class="baru" onclick="tambahBarisBaru()">+ Tambah 10 Baris</button></div>
-</div>
-<div class="panel"><button class="baru" onclick="buatTabelBaru()">📄 + Bikin Tabel Baru (Kosong)</button></div>
-</div>
-
-<div class="toolbar">
-<select id="pilihRumus"><option value="SUM">SUM - Jumlah</option><option value="AVERAGE">AVERAGE - Rata-rata</option><option value="MAX">MAX - Terbesar</option><option value="MIN">MIN - Terkecil</option><option value="COUNT">COUNT - Jumlah</option><option value="IF">IF - LULUS / REMEDIAL</option><option value="RANK">RANK - Juara</option></select>
-<button onclick="terapkanRumus()">✅ Terapkan</button><br>
-<button class="baru" onclick="buatBaru()">📄 Tabel Baru</button>
-<button class="kolom" onclick="tambahKolom()">+ Kolom</button>
-<button class="baris" onclick="tambahBaris()">+ Baris</button>
-<button class="hapus" onclick="hapusKolom()">🗑 Hapus Kolom</button><br>
-<input type="file" id="fileUlangan" accept=".csv" style="display:none">
-<button class="impor" onclick="document.getElementById('fileUlangan').click()">📥 Impor CSP / Ulangan (CSV)</button>
-<button onclick="download()">⬇ Download Excel</button>
+<div class="panel"><button onclick="buatTabelBaru()" style="background:#FF9800;color:white;border:none;padding:12px;border-radius:10px;font-weight:bold;width:100%">📄 + Bikin Tabel Baru (Excel Kosong)</button></div>
 </div>
 
 <script>
@@ -92,29 +114,49 @@ try{ arsipList=JSON.parse(localStorage.getItem('excelku_arsip')||'[]'); }catch(e
 try{ tabelKelasList=JSON.parse(localStorage.getItem('excelku_tabelkelas')||'[]'); }catch(e){ tabelKelasList=[]; }
 function simpanArsip(){ localStorage.setItem('excelku_arsip', JSON.stringify(arsipList)); }
 function simpanTabelList(){ localStorage.setItem('excelku_tabelkelas', JSON.stringify(tabelKelasList)); }
-function pindah(n){ halamanAktif=n; [1,2,3].forEach(i=>{ document.getElementById('hal'+i).classList.toggle('hidden', n!==i); document.getElementById('btnH'+i).classList.toggle('aktif', n===i); }); if(n===2) renderDaftar(); if(n===3) renderDaftarTabel(); window.scrollTo({top:0}); }
+function bukaMenu(sisi){ tutupMenu(); document.getElementById(sisi==='kiri'?'menuKiri':'menuKanan').classList.add('buka'); document.getElementById('gelap').classList.add('buka'); }
+function tutupMenu(){ document.getElementById('menuKiri').classList.remove('buka'); document.getElementById('menuKanan').classList.remove('buka'); document.getElementById('gelap').classList.remove('buka'); }
+function pindah(n){ halamanAktif=n; [1,2,3].forEach(i=>{ document.getElementById('hal'+i).classList.toggle('hidden', n!==i); document.getElementById('m'+i).classList.toggle('aktif', n===i); }); document.getElementById('judulAtas').innerText='📊 ExcelKu - Halaman '+n+(n==1?' - Contoh':n==2?' - Arsip':' - Tabel Kelas'); if(n===2) renderDaftar(); if(n===3) renderDaftarTabel(); tutupMenu(); window.scrollTo({top:0}); }
 function renderDaftar(){ let el=document.getElementById('daftarArsip'); document.getElementById('detailArsip').classList.add('hidden'); if(!arsipList.length){ el.innerHTML='<div class="panel">Belum ada arsip, Pak. Impor dari CSP atau Paste dari Sheet, Pak.</div>'; return; } el.innerHTML=arsipList.map((a,i)=>`<div class="arsip" onclick="bukaArsip(${i})"><b>📋 ${a.judul}</b><br><span>${a.kelas} | ${a.tanggal} | ${a.jumlah} siswa | Klik, Pak ➡️</span></div>`).join(''); }
-function bukaArsip(i){ arsipAktif=i; let a=arsipList[i]; document.getElementById('daftarArsip').innerHTML=''; document.getElementById('detailArsip').classList.remove('hidden'); document.getElementById('judulDetail').innerText=a.judul; document.getElementById('infoDetail').innerText=a.kelas+' | '+a.tanggal+' | '+a.jumlah+' siswa'; let t=document.getElementById('tabel'); let h='<tr>'; a.header.forEach(col=>{ h+='<th><input value="'+col+'"></th>'; }); h+='</tr>'; t.innerHTML=h; a.data.forEach(row=>{ let r=t.insertRow(); row.forEach(v=>{ let td=r.insertCell(); td.innerHTML='<input value="'+String(v).replace(/"/g,'')+'">'; }); }); window.scrollTo({top:0}); }
-function kembaliDaftar(){ renderDaftar(); }
-function hapusArsipAktif(){ if(!confirm('Hapus arsip ini, Pak?')) return; arsipList.splice(arsipAktif,1); simpanArsip(); renderDaftar(); }
-function modeKecil(){ modeKecilAktif=!modeKecilAktif; let t=document.getElementById('tabel'); let semua=t.querySelectorAll('input'); semua.forEach(inp=>{ inp.style.fontSize=modeKecilAktif?'11px':'14px'; }); alert(modeKecilAktif?'Tulisan jadi KECIL, Pak. Muat banyak, Pak.':'Tulisan jadi BESAR lagi, Pak.'); }
-function modeBaca(){ let t=document.getElementById('tabel'); let rows=t.rows; if(rows.length<2){ alert('Belum ada soal, Pak!'); return; } let no=prompt('Mau baca soal nomor berapa, Pak? 1 sampai '+(rows.length-1), '1'); let idx=parseInt(no); if(isNaN(idx)||idx<1||idx>=rows.length){ alert('Nomornya salah, Pak!'); return; } let sel=rows[idx].querySelectorAll('input'); let teks='SOAL KE-'+idx+', Pak.\n\n'; sel.forEach((inp,i)=>{ let h=rows[0].cells[i].querySelector('input')?rows[0].cells[i].querySelector('input').value:rows[0].cells[i].innerText; teks+=h+' : '+inp.value+'\n\n'; }); alert(teks); }
-function prosesPaste(mode){ let teks=document.getElementById('pasteSheet').value.trim(); if(!teks){ alert('Paste dulu dari Google Sheet, Pak!'); return; } let baris=teks.split(/\r?\n/).filter(l=>l.trim()!==''); let header=baris[0].split('\t'); if(header.length<2) header=baris[0].split(','); let data=[]; for(let i=1;i<baris.length;i++){ let kolom=baris[i].split('\t'); if(kolom.length<2) kolom=baris[i].split(','); if(!kolom[0]) continue; data.push(kolom); } let judul=document.getElementById('judulPaste').value.trim()||('Paste Sheet - '+new Date().toLocaleDateString('id-ID')); let kelasnya=data[0] && data[0][1] ? data[0][1] : 'Sheet'; if(mode==='gabung'){ if(!arsipList.length){ alert('Belum ada arsip, Pak. Simpan Terpisah dulu, Pak.'); return; } let pilih=prompt('Gabung ke arsip nomor berapa, Pak?\n'+arsipList.map((a,i)=>(i+1)+'. '+a.judul).join('\n'), '1'); let idx=parseInt(pilih)-1; if(isNaN(idx)||idx<0||idx>=arsipList.length){ alert('Nomornya salah, Pak!'); return; } arsipList[idx].data=arsipList[idx].data.concat(data); arsipList[idx].jumlah=arsipList[idx].data.length; simpanArsip(); document.getElementById('pasteSheet').value=''; pindah(2); bukaArsip(idx); alert('Berhasil, Pak! '+data.length+' baris digabung, Pak. Total jadi '+arsipList[idx].jumlah+', Pak.'); return; } arsipList.push({judul:judul, kelas:kelasnya, tanggal:new Date().toLocaleDateString('id-ID'), jumlah:data.length, header:header, data:data}); simpanArsip(); document.getElementById('pasteSheet').value=''; document.getElementById('judulPaste').value=''; pindah(2); bukaArsip(arsipList.length-1); alert('Berhasil, Pak! '+data.length+' baris masuk jadi arsip "'+judul+'", Pak.'); }
-function renderDaftarTabel(){ let el=document.getElementById('daftarTabelKelas'); document.getElementById('editorTabel').classList.add('hidden'); if(!tabelKelasList.length){ el.innerHTML='<div class="panel">Belum ada Tabel Kelas, Pak. Pencet "+ Bikin Tabel Baru", Pak.</div>'; return; } el.innerHTML=tabelKelasList.map((a,i)=>`<div class="arsip" onclick="bukaTabelKelas(${i})"><b>📄 ${a.judul}</b><br><span>${a.tanggal} | ${a.jumlah} siswa | ${a.header.length} kolom | Klik, Pak ➡️</span></div>`).join(''); }
-function buatTabelBaru(){ tabelKelasAktif=-1; document.getElementById('daftarTabelKelas').innerHTML=''; document.getElementById('editorTabel').classList.remove('hidden'); document.getElementById('namaTabelKelas').value=''; let t=document.getElementById('tabelBaru'); t.innerHTML='<tr><th>Nama</th><th>Kelas</th><th>Tugas 1</th><th>Tugas 2</th><th>Ulangan Harian</th><th>Absen</th></tr>'; for(let i=0;i<5;i++){ let r=t.insertRow(); r.innerHTML='<td><input value="Nama Baru"></td><td><input value="Kelas 11"></td><td><input type="number" value="0"></td><td><input type="number" value="0"></td><td><input type="number" value="0"></td><td><input type="number" value="0"></td>'; } window.scrollTo({top:0}); }
-function bukaTabelKelas(i){ tabelKelasAktif=i; let a=tabelKelasList[i]; document.getElementById('daftarTabelKelas').innerHTML=''; document.getElementById('editorTabel').classList.remove('hidden'); document.getElementById('namaTabelKelas').value=a.judul; let t=document.getElementById('tabelBaru'); let h='<tr>'; a.header.forEach(col=>{ h+='<th><input value="'+col+'"></th>'; }); h+='</tr>'; t.innerHTML=h; a.data.forEach(row=>{ let r=t.insertRow(); row.forEach(v=>{ let td=r.insertCell(); td.innerHTML='<input value="'+String(v).replace(/"/g,'')+'">'; }); }); window.scrollTo({top:0}); }
-function kembaliDaftarTabel(){ renderDaftarTabel(); }
+function bukaArsip(i){ arsipAktif=i; let a=arsipList[i]; document.getElementById('daftarArsip').innerHTML=''; document.getElementById('detailArsip').classList.remove('hidden'); document.getElementById('judulDetail').innerText=a.judul; document.getElementById('infoDetail').innerText=a.kelas+' | '+a.tanggal+' | '+a.jumlah+' siswa'; document.getElementById('judulAtas').innerText='📋 '+a.judul; let t=document.getElementById('tabel'); let h='<tr>'; a.header.forEach(col=>{ h+='<th><input value="'+col+'"></th>'; }); h+='</tr>'; t.innerHTML=h; a.data.forEach(row=>{ let r=t.insertRow(); row.forEach(v=>{ let td=r.insertCell(); td.innerHTML='<input value="'+String(v).replace(/"/g,'')+'">'; }); }); window.scrollTo({top:0}); }
+function kembaliDaftar(){ document.getElementById('judulAtas').innerText='📊 ExcelKu - Halaman 2 - Arsip'; renderDaftar(); }
+function gantiNamaAktif(){
+if(halamanAktif===2 && arsipAktif>=0){ let baru=prompt('Ganti nama arsip ini jadi apa, Pak?', arsipList[arsipAktif].judul); if(!baru) return; arsipList[arsipAktif].judul=baru; simpanArsip(); document.getElementById('judulDetail').innerText=baru; document.getElementById('judulAtas').innerText='📋 '+baru; tutupMenu(); alert('Nama diganti jadi "'+baru+'", Pak.'); return; }
+if(halamanAktif===3 && tabelKelasAktif>=0){ let baru=prompt('Ganti nama tabel ini jadi apa, Pak?', tabelKelasList[tabelKelasAktif].judul); if(!baru) return; tabelKelasList[tabelKelasAktif].judul=baru; simpanTabelList(); document.getElementById('namaTabelKelas').value=baru; document.getElementById('judulAtas').innerText='📄 '+baru; tutupMenu(); alert('Nama diganti jadi "'+baru+'", Pak.'); return; }
+if(halamanAktif===3){ let baru=prompt('Kasih nama tabel baru ini, Pak. Contoh: Nilai Kelas 11 - PAI', document.getElementById('namaTabelKelas').value); if(!baru) return; document.getElementById('namaTabelKelas').value=baru; document.getElementById('judulAtas').innerText='📄 '+baru; tutupMenu(); alert('Nama diisi "'+baru+'", Pak. Jangan lupa Simpan, Pak.'); return; }
+alert('Buka dulu arsip / tabelnya, Pak. Baru bisa ganti nama, Pak.'); tutupMenu();
+}
+function modeKecil(){ modeKecilAktif=!modeKecilAktif; let t=tabelAktif(); let semua=t.querySelectorAll('input'); semua.forEach(inp=>{ inp.style.fontSize=modeKecilAktif?'11px':'14px'; }); alert(modeKecilAktif?'Tulisan jadi KECIL, Pak.':'Tulisan jadi BESAR lagi, Pak.'); }
+function modeBaca(){ let t=tabelAktif(); let rows=t.rows; if(rows.length<2){ alert('Belum ada data, Pak!'); return; } let no=prompt('Mau baca nomor berapa, Pak? 1 sampai '+(rows.length-1), '1'); let idx=parseInt(no); if(isNaN(idx)||idx<1||idx>=rows.length){ alert('Nomornya salah, Pak!'); return; } let sel=rows[idx].querySelectorAll('input'); let teks='SOAL / BARIS KE-'+idx+', Pak.\n\n'; sel.forEach((inp,i)=>{ let h=rows[0].cells[i].querySelector('input')?rows[0].cells[i].querySelector('input').value:rows[0].cells[i].innerText; teks+=h+' : '+inp.value+'\n\n'; }); alert(teks); }
+function prosesPaste(mode){ let teks=document.getElementById('pasteSheet').value.trim(); if(!teks){ alert('Paste dulu dari Google Sheet, Pak!'); return; } let baris=teks.split(/\r?\n/).filter(l=>l.trim()!==''); let header=baris[0].split('\t'); if(header.length<2) header=baris[0].split(','); let data=[]; for(let i=1;i<baris.length;i++){ let kolom=baris[i].split('\t'); if(kolom.length<2) kolom=baris[i].split(','); if(!kolom[0]) continue; data.push(kolom); } let judul=document.getElementById('judulPaste').value.trim()||('Paste Sheet - '+new Date().toLocaleDateString('id-ID')); let kelasnya=data[0] && data[0][1] ? data[0][1] : 'Sheet'; if(mode==='gabung'){ if(!arsipList.length){ alert('Belum ada arsip, Pak. Simpan Terpisah dulu, Pak.'); return; } let pilih=prompt('Gabung ke arsip nomor berapa, Pak?\n'+arsipList.map((a,i)=>(i+1)+'. '+a.judul).join('\n'), '1'); let idx=parseInt(pilih)-1; if(isNaN(idx)||idx<0||idx>=arsipList.length){ alert('Nomornya salah, Pak!'); return; } arsipList[idx].data=arsipList[idx].data.concat(data); arsipList[idx].jumlah=arsipList[idx].data.length; simpanArsip(); document.getElementById('pasteSheet').value=''; pindah(2); bukaArsip(idx); alert('Berhasil, Pak! '+data.length+' baris digabung, Pak.'); return; } arsipList.push({judul:judul, kelas:kelasnya, tanggal:new Date().toLocaleDateString('id-ID'), jumlah:data.length, header:header, data:data}); simpanArsip(); document.getElementById('pasteSheet').value=''; document.getElementById('judulPaste').value=''; pindah(2); bukaArsip(arsipList.length-1); alert('Berhasil, Pak! '+data.length+' baris masuk jadi arsip "'+judul+'", Pak.'); }
+function renderDaftarTabel(){ let el=document.getElementById('daftarTabelKelas'); document.getElementById('editorTabel').classList.add('hidden'); if(!tabelKelasList.length){ el.innerHTML='<div class="panel">Belum ada Tabel Kelas, Pak.<br><br>Pencet ⋮ kanan atas > + Tabel Baru, Pak.<br>Atau pencet tombol oranye di bawah, Pak.</div>'; return; } el.innerHTML=tabelKelasList.map((a,i)=>`<div class="arsip" onclick="bukaTabelKelas(${i})"><b>📄 ${a.judul}</b><br><span>${a.tanggal} | ${a.jumlah} siswa | ${a.header.length} kolom | Klik, Pak ➡️</span></div>`).join(''); }
+function buatTabelBaru(){ tabelKelasAktif=-1; document.getElementById('daftarTabelKelas').innerHTML=''; document.getElementById('editorTabel').classList.remove('hidden'); document.getElementById('namaTabelKelas').value=''; document.getElementById('judulAtas').innerText='📄 Tabel Baru - Belum Ada Nama'; let t=document.getElementById('tabelBaru'); t.innerHTML='<tr><th>Nama</th><th>Kelas</th><th>Tugas 1</th><th>Tugas 2</th><th>Ulangan Harian</th><th>Absen</th></tr>'; for(let i=0;i<8;i++){ let r=t.insertRow(); r.innerHTML='<td><input value=""></td><td><input value=""></td><td><input type="number" value=""></td><td><input type="number" value=""></td><td><input type="number" value=""></td><td><input type="number" value=""></td>'; } tutupMenu(); window.scrollTo({top:0}); }
+function bukaTabelKelas(i){ tabelKelasAktif=i; let a=tabelKelasList[i]; document.getElementById('daftarTabelKelas').innerHTML=''; document.getElementById('editorTabel').classList.remove('hidden'); document.getElementById('namaTabelKelas').value=a.judul; document.getElementById('judulAtas').innerText='📄 '+a.judul; let t=document.getElementById('tabelBaru'); let h='<tr>'; a.header.forEach(col=>{ h+='<th><input value="'+col+'"></th>'; }); h+='</tr>'; t.innerHTML=h; a.data.forEach(row=>{ let r=t.insertRow(); row.forEach(v=>{ let td=r.insertCell(); td.innerHTML='<input value="'+String(v).replace(/"/g,'')+'">'; }); }); window.scrollTo({top:0}); }
 function ambilDataTabel(t){ let header=[]; for(let c=0;c<t.rows[0].cells.length;c++){ let inp=t.rows[0].cells[c].querySelector('input'); header.push(inp? inp.value : t.rows[0].cells[c].innerText); } let data=[]; for(let r=1;r<t.rows.length;r++){ let row=[]; for(let c=0;c<t.rows[r].cells.length;c++){ let inp=t.rows[r].cells[c].querySelector('input'); row.push(inp? inp.value : t.rows[r].cells[c].innerText); } data.push(row); } return {header:header, data:data}; }
-function simpanTabelKelas(){ let judul=document.getElementById('namaTabelKelas').value.trim(); if(!judul){ alert('Kasih nama dulu, Pak! Contoh: Nilai Kelas 11 - PAI'); return; } let t=document.getElementById('tabelBaru'); let d=ambilDataTabel(t); let obj={judul:judul, tanggal:new Date().toLocaleDateString('id-ID'), jumlah:d.data.length, header:d.header, data:d.data}; if(tabelKelasAktif>=0){ tabelKelasList[tabelKelasAktif]=obj; } else { tabelKelasList.push(obj); tabelKelasAktif=tabelKelasList.length-1; } simpanTabelList(); alert('Tersimpan, Pak! Tabel "'+judul+'" sudah tersimpan, Pak.'); renderDaftarTabel(); }
-function hapusTabelKelasAktif(){ if(tabelKelasAktif<0){ alert('Ini tabel baru, Pak. Belum tersimpan.'); return; } if(!confirm('Hapus tabel ini, Pak?')) return; tabelKelasList.splice(tabelKelasAktif,1); simpanTabelList(); renderDaftarTabel(); }
+function simpanTabelKelas(){ let judul=document.getElementById('namaTabelKelas').value.trim(); if(!judul){ alert('Kasih nama dulu, Pak! Pencet ⋮ > Ganti Nama, Pak.'); return; } let t=document.getElementById('tabelBaru'); let d=ambilDataTabel(t); let obj={judul:judul, tanggal:new Date().toLocaleDateString('id-ID'), jumlah:d.data.length, header:d.header, data:d.data}; if(tabelKelasAktif>=0){ tabelKelasList[tabelKelasAktif]=obj; } else { tabelKelasList.push(obj); tabelKelasAktif=tabelKelasList.length-1; } simpanTabelList(); alert('Tersimpan, Pak! "'+judul+'" sudah tersimpan, Pak.'); renderDaftarTabel(); }
 function tabelAktif(){ if(halamanAktif===1) return document.getElementById('tabelContoh'); if(halamanAktif===3) return document.getElementById('tabelBaru'); return document.getElementById('tabel'); }
-function tambahKolom(){ let t=tabelAktif(); let nama=prompt("Nama Kolom Baru, Pak. Contoh: Tugas 3",""); if(!nama) return; let th=document.createElement('th'); let inp=document.createElement('input'); inp.value=nama; th.appendChild(inp); t.rows[0].appendChild(th); for(let i=1;i<t.rows.length;i++){ let td=t.rows[i].insertCell(); td.innerHTML='<input type="number" value="0">'; } }
-function tambahBaris(){ let t=tabelAktif(); let cols=t.rows[0].cells.length; let r=t.insertRow(); for(let i=0;i<cols;i++){ let td=r.insertCell(); td.innerHTML=i==0?'<input value="Nama Baru">':'<input type="number" value="0">'; } }
-function tambahBarisBaru(){ for(let i=0;i<10;i++) tambahBaris(); }
+function tambahKolom(){ let t=tabelAktif(); let nama=prompt("Nama Kolom Baru, Pak. Contoh: Tugas 3",""); if(!nama) return; let th=document.createElement('th'); let inp=document.createElement('input'); inp.value=nama; th.appendChild(inp); t.rows[0].appendChild(th); for(let i=1;i<t.rows.length;i++){ let td=t.rows[i].insertCell(); td.innerHTML='<input type="number" value="">'; } }
+function tambahBaris(){ let t=tabelAktif(); let cols=t.rows[0].cells.length; let r=t.insertRow(); for(let i=0;i<cols;i++){ let td=r.insertCell(); td.innerHTML=i==0?'<input value="">':'<input type="number" value="">'; } }
 function hapusKolom(){ let t=tabelAktif(); let cols=t.rows[0].cells.length; if(cols<=1) return; for(let r=0;r<t.rows.length;r++) t.rows[r].deleteCell(cols-1); }
-function buatBaru(){ pindah(3); buatTabelBaru(); }
-function terapkanRumus(){ let jenis=document.getElementById('pilihRumus').value; let t=tabelAktif(); let rows=t.rows; let namaKolom={SUM:'Jumlah (SUM)',AVERAGE:'Rata-rata',MAX:'Terbesar (MAX)',MIN:'Terkecil (MIN)',COUNT:'Jumlah Nilai',IF:'Hasil (IF)',RANK:'Ranking'}[jenis]; let th=document.createElement('th'); th.innerText=namaKolom; rows[0].appendChild(th); let semua=[]; for(let i=1;i<rows.length;i++){ let inp=rows[i].querySelectorAll('input'); let angka=[]; for(let k=1;k<inp.length;k++){ let v=parseFloat(inp[k].value); if(!isNaN(v)) angka.push(v); } let hasil='-'; if(jenis=='SUM') hasil=angka.reduce((a,b)=>a+b,0); if(jenis=='AVERAGE') hasil=angka.length? (angka.reduce((a,b)=>a+b,0)/angka.length).toFixed(1):'-'; if(jenis=='MAX') hasil=angka.length? Math.max(...angka):'-'; if(jenis=='MIN') hasil=angka.length? Math.min(...angka):'-'; if(jenis=='COUNT') hasil=angka.length; if(jenis=='IF'){ let rata=angka.length? angka.reduce((a,b)=>a+b,0)/angka.length:0; hasil=rata>=75?'LULUS':'REMEDIAL'; } if(jenis=='RANK'){ let rata=angka.length? angka.reduce((a,b)=>a+b,0)/angka.length:0; semua.push({row:i,rata:rata}); hasil='...'; } let td=rows[i].insertCell(); td.className='hasil'; td.innerText=hasil; } if(jenis=='RANK'){ let urut=[...semua].sort((a,b)=>b.rata-a.rata); urut.forEach((o,idx)=>{ rows[o.row].lastElementChild.innerText='Juara '+(idx+1); }); } alert('Rumus '+jenis+' diterapkan, Pak!'); }
-function download(){ let t=tabelAktif(); let csv=""; for(let r=0;r<t.rows.length;r++){ let vals=[]; for(let c=0;c<t.rows[r].cells.length;c++){ let inp=t.rows[r].cells[c].querySelector('input'); vals.push(inp? inp.value : t.rows[r].cells[c].innerText); } csv+=vals.join(",")+"\n"; } let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='ExcelKu-Halaman'+halamanAktif+'.csv'; a.click(); }
+function terapkanRumus(){ let jenis=document.getElementById('pilihRumus').value; let t=tabelAktif(); let rows=t.rows; let namaKolom={SUM:'Jumlah (SUM)',AVERAGE:'Rata-rata',MAX:'Terbesar (MAX)',MIN:'Terkecil (MIN)',COUNT:'Jumlah Nilai',IF:'Hasil (IF)',RANK:'Ranking'}[jenis]; let th=document.createElement('th'); th.innerText=namaKolom; rows[0].appendChild(th); let semua=[]; for(let i=1;i<rows.length;i++){ let inp=rows[i].querySelectorAll('input'); let angka=[]; for(let k=1;k<inp.length;k++){ let v=parseFloat(inp[k].value); if(!isNaN(v)) angka.push(v); } let hasil='-'; if(jenis=='SUM') hasil=angka.reduce((a,b)=>a+b,0); if(jenis=='AVERAGE') hasil=angka.length? (angka.reduce((a,b)=>a+b,0)/angka.length).toFixed(1):'-'; if(jenis=='MAX') hasil=angka.length? Math.max(...angka):'-'; if(jenis=='MIN') hasil=angka.length? Math.min(...angka):'-'; if(jenis=='COUNT') hasil=angka.length; if(jenis=='IF'){ let rata=angka.length? angka.reduce((a,b)=>a+b,0)/angka.length:0; hasil=rata>=75?'LULUS':'REMEDIAL'; } if(jenis=='RANK'){ let rata=angka.length? angka.reduce((a,b)=>a+b,0)/angka.length:0; semua.push({row:i,rata:rata}); hasil='...'; } let td=rows[i].insertCell(); td.className='hasil'; td.innerText=hasil; } if(jenis=='RANK'){ let urut=[...semua].sort((a,b)=>b.rata-a.rata); urut.forEach((o,idx)=>{ rows[o.row].lastElementChild.innerText='Juara '+(idx+1); }); } alert('Rumus '+jenis+' diterapkan, Pak! Jangan lupa Simpan, Pak.'); }
+function download(){ let t=tabelAktif(); let csv=""; for(let r=0;r<t.rows.length;r++){ let vals=[]; for(let c=0;c<t.rows[r].cells.length;c++){ let inp=t.rows[r].cells[c].querySelector('input'); vals.push('"'+(inp? inp.value : t.rows[r].cells[c].innerText).replace(/"/g,'""')+'"'); } csv+=vals.join(",")+"\n"; } let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='ExcelKu-Halaman'+halamanAktif+'.csv'; a.click(); }
+function aksi(jenis){
+tutupMenu();
+if(jenis==='baca') return modeBaca();
+if(jenis==='kecil') return modeKecil();
+if(jenis==='simpan'){ if(halamanAktif!==3){ alert('Simpan itu buat Halaman 3, Pak. Pindah dulu ke Hal 3, Pak.'); return; } return simpanTabelKelas(); }
+if(jenis==='rumus') return terapkanRumus();
+if(jenis==='baru'){ pindah(3); return buatTabelBaru(); }
+if(jenis==='kolom') return tambahKolom();
+if(jenis==='baris') return tambahBaris();
+if(jenis==='baris10'){ for(let i=0;i<10;i++) tambahBaris(); return; }
+if(jenis==='hapuskolom'){ if(!confirm('Hapus kolom terakhir, Pak?')) return; return hapusKolom(); }
+if(jenis==='hapusarsip'){ if(halamanAktif===2 && arsipAktif>=0){ if(!confirm('Hapus arsip ini, Pak?')) return; arsipList.splice(arsipAktif,1); simpanArsip(); renderDaftar(); return; } if(halamanAktif===3 && tabelKelasAktif>=0){ if(!confirm('Hapus tabel ini, Pak?')) return; tabelKelasList.splice(tabelKelasAktif,1); simpanTabelList(); renderDaftarTabel(); return; } alert('Buka dulu arsip / tabelnya, Pak.'); return; }
+if(jenis==='pasteBaru'){ pindah(1); return prosesPaste('baru'); }
+if(jenis==='pasteGabung'){ pindah(1); return prosesPaste('gabung'); }
+if(jenis==='impor'){ document.getElementById('fileUlangan').click(); return; }
+if(jenis==='download') return download();
+}
 document.getElementById('fileUlangan').addEventListener('change', function(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(ev){ let teks=ev.target.result; let baris=teks.split(/\r?\n/).filter(l=>l.trim()!==''); function pecahCSV(line){ let out=[],cur='',inQ=false; for(let i=0;i<line.length;i++){ let ch=line[i]; if(ch=='"'){ if(inQ && line[i+1]=='"'){cur+='"'; i++;} else inQ=!inQ; } else if(ch==',' && !inQ){ out.push(cur); cur=''; } else cur+=ch; } out.push(cur); return out; } let header=pecahCSV(baris[0]); let data=[]; for(let i=1;i<baris.length;i++){ let kolom=pecahCSV(baris[i]); if(!kolom[0]) continue; data.push(kolom); } let judul=prompt("Judul Arsip ini apa, Pak?", f.name.replace('.csv','')); if(!judul) judul=f.name; let kelasnya=data[0] && data[0][1] ? data[0][1] : 'Semua Kelas'; arsipList.push({judul:judul, kelas:kelasnya, tanggal:new Date().toLocaleDateString('id-ID'), jumlah:data.length, header:header, data:data}); simpanArsip(); pindah(2); bukaArsip(arsipList.length-1); alert('Berhasil, Pak! '+data.length+' siswa masuk jadi arsip "'+judul+'", Pak.'); }; r.readAsText(f); e.target.value=''; });
 renderDaftar(); renderDaftarTabel();
 </script>
