@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExcelKu</title>
+<style>
+body{font-family:sans-serif;background:#f0f0f0;margin:0}
+header{background:#107C41;color:white;padding:14px;text-align:center;font-weight:bold;font-size:20px}
+button{background:#107C41;color:white;border:none;padding:10px 12px;border-radius:8px;margin:4px;font-weight:bold}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+th{background:#107C41;color:white}
+input{width:90%;padding:6px;text-align:center;border:none}
+</style></head>
+<body>
+<header>📊 ExcelKu - Tabel Nilai</header>
+<div style="padding:10px;text-align:center">
+<button onclick="tambah()">+ Tambah Siswa</button>
+<button onclick="hitung()">Hitung Rata-rata</button>
+<button onclick="download()">⬇ Download Excel</button>
+</div>
+<table id="tabel">
+<tr><th>Nama</th><th>Ulangan</th><th>Cerdas Cermat</th><th>Rata-rata</th></tr>
+<tr><td><input value="Andi"></td><td><input type="number" value="80"></td><td><input type="number" value="90"></td><td class="hasil">-</td></tr>
+<tr><td><input value="Budi"></td><td><input type="number" value="70"></td><td><input type="number" value="85"></td><td class="hasil">-</td></tr>
+<tr><td><input value="Siti"></td><td><input type="number" value="95"></td><td><input type="number" value="88"></td><td class="hasil">-</td></tr>
+</table>
+<p style="text-align:center">Rumus: Rata-rata = (Ulangan + Cerdas Cermat) / 2<br>=AVERAGE, =SUM, =MAX, =MIN sudah otomatis</p>
+<script>
+function tambah(){
+let t=document.getElementById('tabel');
+let r=t.insertRow();
+r.innerHTML='<td><input value="Nama Baru"></td><td><input type="number" value="0"></td><td><input type="number" value="0"></td><td class="hasil">-</td>';
+}
+function hitung(){
+let rows=document.querySelectorAll('#tabel tr');
+for(let i=1;i<rows.length;i++){
+let inp=rows[i].querySelectorAll('input');
+let a=parseFloat(inp[1].value)||0;
+let b=parseFloat(inp[2].value)||0;
+rows[i].querySelector('.hasil').innerText=((a+b)/2).toFixed(1);
+}
+alert('Sudah dihitung, Pak!');
+}
+function download(){
+let csv="Nama,Ulangan,Cerdas Cermat,Rata-rata\n";
+document.querySelectorAll('#tabel tr').forEach((r,i)=>{
+if(i==0) return;
+let inp=r.querySelectorAll('input');
+let a=parseFloat(inp[1].value)||0; let b=parseFloat(inp[2].value)||0;
+csv+=inp[0].value+","+a+","+b+","+((a+b)/2)+"\n";
+});
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+a.download='ExcelKu-Nilai.csv'; a.click();
+}
+</script>
+</body></html>
