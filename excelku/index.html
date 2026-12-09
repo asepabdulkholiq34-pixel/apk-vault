@@ -127,7 +127,7 @@ let a=document.createElement('a');
 a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
 a.download='ExcelKu-Nilai.csv'; a.click();
 }
-// IMPOR DARI ULANGAN - Format: Nama,Kelas,Waktu,Nilai PG,Benar PG,Jumlah PG,Nilai Essay Otomatis,Nilai Essay Final,Nilai Akhir
+// IMPOR DARI ULANGAN - SEMUA KOLOM MASUK, PAK
 document.getElementById('fileUlangan').addEventListener('change', function(e){
 let f=e.target.files[0]; if(!f) return;
 let r=new FileReader();
@@ -135,28 +135,37 @@ r.onload=function(ev){
 let teks=ev.target.result;
 let baris=teks.split(/\r?\n/).filter(l=>l.trim()!=='');
 if(baris.length<2){ alert('File-nya kosong, Pak!'); return; }
-let t=document.getElementById('tabel');
-t.innerHTML='<tr id="headerRow"><th><input value="Nama"></th><th><input value="Nilai Ulangan"></th><th><input value="Nilai Akhir"></th></tr>';
-let jml=0;
-for(let i=1;i<baris.length;i++){
-// Pecah CSV dengan benar, hormati tanda kutip "
-let kolom=[]; let cur=''; let inQ=false;
-for(let c=0;c<baris[i].length;c++){
-let ch=baris[i][c];
-if(ch=='"'){ if(inQ && baris[i][c+1]=='"'){ cur+='"'; c++; } else inQ=!inQ; }
-else if(ch==',' && !inQ){ kolom.push(cur); cur=''; }
+function pecahCSV(line){
+let out=[], cur='', inQ=false;
+for(let i=0;i<line.length;i++){
+let ch=line[i];
+if(ch=='"'){ if(inQ && line[i+1]=='"'){ cur+='"'; i++; } else inQ=!inQ; }
+else if(ch==',' && !inQ){ out.push(cur); cur=''; }
 else cur+=ch;
 }
-kolom.push(cur);
-let nama=(kolom[0]||'').replace(/"/g,'').trim();
-if(!nama) continue;
-let nilaiPG=(kolom[3]||'0').replace(/"/g,'');
-let nilaiAkhir=(kolom[8]||kolom[3]||'0').replace(/"/g,'');
+out.push(cur); return out;
+}
+let header=pecahCSV(baris[0]);
+let t=document.getElementById('tabel');
+// Bikin header dari file CSV-nya langsung, Pak. Semua kolom, Pak.
+let htmlHeader='<tr id="headerRow">';
+header.forEach(h=>{ htmlHeader+='<th><input value="'+h.replace(/"/g,'')+'"></th>'; });
+htmlHeader+='</tr>';
+t.innerHTML=htmlHeader;
+let jml=0;
+for(let i=1;i<baris.length;i++){
+let kolom=pecahCSV(baris[i]);
+if(!kolom[0]) continue;
 let row=t.insertRow();
-row.innerHTML='<td><input value="'+nama+'"></td><td><input type="number" value="'+nilaiPG+'"></td><td><input type="number" value="'+nilaiAkhir+'"></td>';
+kolom.forEach((val,idx)=>{
+let td=row.insertCell();
+// Kolom pertama Nama = teks, sisanya angka / teks
+if(idx==0) td.innerHTML='<input value="'+val.replace(/"/g,'')+'">';
+else td.innerHTML='<input value="'+val.replace(/"/g,'')+'">';
+});
 jml++;
 }
-alert('Berhasil, Pak! '+jml+' nilai dari Ulangan sudah masuk ke ExcelKu, Pak! Sekarang Bapak bisa pencet rumus AVERAGE / IF / RANK, Pak.');
+alert('Berhasil, Pak! '+jml+' siswa, '+header.length+' kolom semua sudah masuk, Pak! Nama, Kelas, Waktu, Nilai PG, Benar PG, Essay, Nilai Akhir, semua, Pak!');
 };
 r.readAsText(f); e.target.value='';
 });
