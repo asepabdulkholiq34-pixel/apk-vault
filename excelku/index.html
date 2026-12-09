@@ -3,43 +3,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExcelKu</title>
 <style>
-body{font-family:sans-serif;background:#f0f0f0;margin:0;padding-bottom:110px}
+body{font-family:sans-serif;background:#f0f0f0;margin:0;padding-bottom:130px}
 header{background:#107C41;color:white;padding:12px;text-align:center;font-weight:bold;position:sticky;top:0;z-index:50}
 .tabs{display:flex;gap:6px;padding:10px;background:white;position:sticky;top:48px;z-index:49}
 .tabs button{flex:1;background:#eee;color:#333}
 .tabs button.aktif{background:#107C41;color:white}
-.wrap{overflow:auto;background:white;max-height:60vh}
+/* PERBAIKAN 1: Geser ke bawah tidak dibatasi lagi, Pak. Bisa sampai ujung, Pak. */
+.wrap{overflow-x:auto;overflow-y:visible;background:white}
 table{border-collapse:collapse;min-width:100%}
 th,td{border:1px solid #ccc;padding:8px;text-align:center;min-width:90px;background:white}
-th{background:#107C41;color:white;position:sticky;top:0;z-index:10}
+th{background:#107C41;color:white;position:sticky;top:96px;z-index:10}
 th input{background:#107C41;color:white;font-weight:bold;border:none;text-align:center;width:100%}
 td input{width:95%;padding:6px;text-align:center;border:none}
-/* BEKU 3 KOLOM PERTAMA - Nama, Kelas, Waktu, Pak */
-th:nth-child(1),td:nth-child(1){position:sticky;left:0;z-index:20;min-width:120px}
-th:nth-child(2),td:nth-child(2){position:sticky;left:120px;z-index:20}
-th:nth-child(3),td:nth-child(3){position:sticky;left:210px;z-index:20}
-th:nth-child(1),th:nth-child(2),th:nth-child(3){background:#0B5E31;z-index:30}
+/* PERBAIKAN 2: Cuma 2 kolom yang beku, Pak. Nama + Kelas saja, Pak. Waktu ikut geser, Pak. */
+th:nth-child(1),td:nth-child(1){position:sticky;left:0;z-index:20;min-width:130px}
+th:nth-child(2),td:nth-child(2){position:sticky;left:130px;z-index:20;min-width:80px}
+th:nth-child(1),th:nth-child(2){background:#0B5E31;z-index:30}
 td.hasil{background:#E8F5E9;font-weight:bold}
-/* TOMBOL DI BAWAH, PAK */
-.toolbar{position:fixed;bottom:0;left:0;right:0;background:white;padding:10px;box-shadow:0 -2px 10px rgba(0,0,0,.15);z-index:100;text-align:center}
+.toolbar{position:fixed;bottom:0;left:0;right:0;background:white;padding:10px;box-shadow:0 -2px 10px rgba(0,0,0,.15);z-index:100;text-align:center;max-height:120px;overflow-y:auto}
 button{background:#107C41;color:white;border:none;padding:9px 10px;border-radius:8px;margin:3px;font-weight:bold;font-size:13px}
 button.baru{background:#FF9800} button.kolom{background:#1976D2} button.baris{background:#7B1FA2} button.hapus{background:#D32F2F} button.impor{background:#7c3aed}
 select{padding:9px;border-radius:8px;font-weight:bold}
 .panel{background:white;margin:10px;padding:12px;border-radius:10px;text-align:center}
 .hidden{display:none}
+.info{background:#FFF3CD;padding:8px;border-radius:8px;font-size:13px;margin:8px}
 </style></head>
 <body>
-<header>📊 ExcelKu - Beku & 2 Halaman</header>
-
+<header>📊 ExcelKu V4 - Beku 2 Kolom, Geser Bebas</header>
 <div class="tabs">
-<button id="btnH1" class="aktif" onclick="pindah(1)">🏠 Halaman 1 - Contoh & Tombol</button>
+<button id="btnH1" class="aktif" onclick="pindah(1)">🏠 Halaman 1 - Contoh</button>
 <button id="btnH2" onclick="pindah(2)">📋 Halaman 2 - Hasil Ulangan</button>
+<button id="btnH3" onclick="pindah(3)">📄 Halaman 3 - Tabel Baru</button>
 </div>
 
-<!-- HALAMAN 1, Pak. Contoh 3 anak, tidak terhapus, Pak -->
 <div id="hal1">
-<div class="panel"><b>Contoh - Tetap di sini, Pak. Tidak terhapus kalau impor, Pak.</b>
-<p style="font-size:13px;color:#555">Ini contohnya, Pak. Andi, Budi, Siti. Buat latihan rumus, Pak.</p></div>
+<div class="panel"><b>Contoh - Tetap di sini, Pak.</b><p style="font-size:13px;color:#555">Andi, Budi, Siti. Buat latihan rumus, Pak.</p></div>
 <div class="wrap"><table id="tabelContoh">
 <tr><th>Nama</th><th>Ulangan</th><th>Cerdas Cermat</th></tr>
 <tr><td><input value="Andi"></td><td><input type="number" value="80"></td><td><input type="number" value="90"></td></tr>
@@ -48,16 +46,24 @@ select{padding:9px;border-radius:8px;font-weight:bold}
 </table></div>
 </div>
 
-<!-- HALAMAN 2, Pak. Hasil impor, Pak -->
 <div id="hal2" class="hidden">
-<div class="panel"><b>📥 Hasil dari Ulangan, Pak.</b><br><span style="font-size:13px">Nama, Kelas, Waktu dibekukan, Pak. Geser ke kanan, Nama tetap diam, Pak.</span></div>
+<div class="panel"><b>📥 Hasil dari Ulangan</b><br><span style="font-size:13px">Yang beku cuma Nama + Kelas, Pak. Waktu ikut geser, Pak. Geser ke bawah sampai ujung, Pak. Berapa pun siswanya, Pak. 13, 20, 30, semua kelihatan, Pak.</span></div>
 <div class="wrap"><table id="tabel">
 <tr id="headerRow"><th>Nama</th><th>Kelas</th><th>Waktu</th><th>Nilai PG</th><th>Benar PG</th><th>Jumlah PG</th><th>Nilai Essay Oto</th><th>Nilai Essay Fin</th><th>Nilai Akhir</th></tr>
 <tr><td>Belum ada data, Pak.</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
 </table></div>
+<div class="info">💡 <b>Tips, Pak:</b> Geser ke kanan untuk lihat Nilai Akhir, Pak. Geser ke bawah untuk lihat siswa paling bawah, Pak. Sekarang tidak mentok lagi, Pak.</div>
 </div>
 
-<!-- TOMBOL DI BAWAH, PAK -->
+<div id="hal3" class="hidden">
+<div class="panel"><b>📄 Tabel Baru - Bebas, Pak.</b><br><span style="font-size:13px">Maksimal 50 kolom, 500 baris, Pak. Bapak bisa tambah terus, Pak. Geser sampai ujung, Pak.</span></div>
+<div class="wrap"><table id="tabelBaru">
+<tr><th>Nama</th><th>Kelas</th><th>Nilai 1</th></tr>
+<tr><td><input value="Nama Baru"></td><td><input value="Kelas 11"></td><td><input type="number" value="0"></td></tr>
+</table></div>
+<div class="panel"><button class="baru" onclick="tambahBarisBaru()">+ Tambah 10 Baris Sekaligus</button><p style="font-size:12px;color:#555">Kalau kelasnya 30 orang, Pak. Bapak pencet 3x, Pak. Langsung jadi 30 baris, Pak.</p></div>
+</div>
+
 <div class="toolbar">
 <select id="pilihRumus">
 <option value="SUM">SUM - Jumlah</option>
@@ -80,83 +86,17 @@ select{padding:9px;border-radius:8px;font-weight:bold}
 
 <script>
 let halamanAktif=1;
-function pindah(n){
-halamanAktif=n;
-document.getElementById('hal1').classList.toggle('hidden', n!==1);
-document.getElementById('hal2').classList.toggle('hidden', n!==2);
-document.getElementById('btnH1').classList.toggle('aktif', n===1);
-document.getElementById('btnH2').classList.toggle('aktif', n===2);
-}
-function tabelAktif(){ return halamanAktif===1 ? document.getElementById('tabelContoh') : document.getElementById('tabel'); }
-function tambahKolom(){
-let t=tabelAktif(); let header=t.rows[0];
-let nama=prompt("Nama Kolom Baru, Pak. Contoh: Tugas 1","");
-if(!nama) return;
-let th=document.createElement('th'); let inp=document.createElement('input'); inp.value=nama; th.appendChild(inp); header.appendChild(th);
-for(let i=1;i<t.rows.length;i++){ let td=t.rows[i].insertCell(); td.innerHTML='<input type="number" value="0">'; }
-}
-function tambahBaris(){
-let t=tabelAktif(); let cols=t.rows[0].cells.length; let r=t.insertRow();
-for(let i=0;i<cols;i++){ let td=r.insertCell(); if(i==0) td.innerHTML='<input value="Nama Baru">'; else td.innerHTML='<input type="number" value="0">'; }
-}
-function hapusKolom(){
-let t=tabelAktif(); let cols=t.rows[0].cells.length;
-if(cols<=1){ alert('Tidak bisa dihapus lagi, Pak!'); return; }
-for(let r=0;r<t.rows.length;r++){ t.rows[r].deleteCell(cols-1); }
-}
-function buatBaru(){
-let nama=prompt("Nama Tabel Baru, Pak. Contoh: Nilai Kelas 5A","");
-if(!nama) return;
-let t=tabelAktif();
-t.innerHTML='<tr><th>Nama</th><th>Ulangan</th><th>Cerdas Cermat</th></tr>';
-for(let i=0;i<3;i++) tambahBaris();
-alert('Tabel Baru "'+nama+'" dibuat, Pak!');
-}
-function terapkanRumus(){
-let jenis=document.getElementById('pilihRumus').value;
-let t=tabelAktif(); let rows=t.rows;
-let namaKolom={SUM:'Jumlah (SUM)',AVERAGE:'Rata-rata',MAX:'Terbesar (MAX)',MIN:'Terkecil (MIN)',COUNT:'Jumlah Nilai',IF:'Hasil (IF)',RANK:'Ranking'}[jenis];
-let th=document.createElement('th'); th.innerText=namaKolom; rows[0].appendChild(th);
-let semua=[];
-for(let i=1;i<rows.length;i++){
-let inp=rows[i].querySelectorAll('input');
-let angka=[]; for(let k=1;k<inp.length;k++){ let v=parseFloat(inp[k].value); if(!isNaN(v)) angka.push(v); }
-let hasil='-';
-if(jenis=='SUM') hasil=angka.reduce((a,b)=>a+b,0);
-if(jenis=='AVERAGE') hasil=angka.length? (angka.reduce((a,b)=>a+b,0)/angka.length).toFixed(1):'-';
-if(jenis=='MAX') hasil=angka.length? Math.max(...angka):'-';
-if(jenis=='MIN') hasil=angka.length? Math.min(...angka):'-';
-if(jenis=='COUNT') hasil=angka.length;
-if(jenis=='IF'){ let rata=angka.length? angka.reduce((a,b)=>a+b,0)/angka.length:0; hasil=rata>=75?'LULUS':'REMEDIAL'; }
-if(jenis=='RANK'){ let rata=angka.length? angka.reduce((a,b)=>a+b,0)/angka.length:0; semua.push({row:i,rata:rata}); hasil='...'; }
-let td=rows[i].insertCell(); td.className='hasil'; td.innerText=hasil;
-}
-if(jenis=='RANK'){ let urut=[...semua].sort((a,b)=>b.rata-a.rata); urut.forEach((o,idx)=>{ rows[o.row].lastElementChild.innerText='Juara '+(idx+1); }); }
-alert('Rumus '+jenis+' sudah diterapkan, Pak!');
-}
-function download(){
-let t=tabelAktif(); let csv="";
-for(let r=0;r<t.rows.length;r++){
-let vals=[];
-for(let c=0;c<t.rows[r].cells.length;c++){ let inp=t.rows[r].cells[c].querySelector('input'); vals.push(inp? inp.value : t.rows[r].cells[c].innerText); }
-csv+=vals.join(",")+"\n";
-}
-let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='ExcelKu-Halaman'+halamanAktif+'.csv'; a.click();
-}
-document.getElementById('fileUlangan').addEventListener('change', function(e){
-let f=e.target.files[0]; if(!f) return;
-let r=new FileReader();
-r.onload=function(ev){
-let teks=ev.target.result; let baris=teks.split(/\r?\n/).filter(l=>l.trim()!=='');
-function pecahCSV(line){ let out=[],cur='',inQ=false; for(let i=0;i<line.length;i++){ let ch=line[i]; if(ch=='"'){ if(inQ && line[i+1]=='"'){cur+='"'; i++;} else inQ=!inQ; } else if(ch==',' && !inQ){ out.push(cur); cur=''; } else cur+=ch; } out.push(cur); return out; }
-let header=pecahCSV(baris[0]);
-let t=document.getElementById('tabel');
-let h='<tr id="headerRow">'; header.forEach(col=>{ h+='<th><input value="'+col.replace(/"/g,'')+'"></th>'; }); h+='</tr>'; t.innerHTML=h;
-for(let i=1;i<baris.length;i++){ let kolom=pecahCSV(baris[i]); if(!kolom[0]) continue; let row=t.insertRow(); kolom.forEach(v=>{ let td=row.insertCell(); td.innerHTML='<input value="'+v.replace(/"/g,'')+'">'; }); }
-pindah(2);
-alert('Berhasil, Pak! '+ (baris.length-1) +' siswa masuk ke Halaman 2, Pak! Halaman 1 contohnya tetap aman, Pak. Nama, Kelas, Waktu sudah dibekukan, Pak.');
-};
-r.readAsText(f); e.target.value='';
-});
+function pindah(n){ halamanAktif=n;
+[1,2,3].forEach(i=>{ document.getElementById('hal'+i).classList.toggle('hidden', n!==i); document.getElementById('btnH'+i).classList.toggle('aktif', n===i); });
+window.scrollTo({top:0}); }
+function tabelAktif(){ if(halamanAktif===1) return document.getElementById('tabelContoh'); if(halamanAktif===2) return document.getElementById('tabel'); return document.getElementById('tabelBaru'); }
+function tambahKolom(){ let t=tabelAktif(); let nama=prompt("Nama Kolom Baru, Pak. Contoh: Tugas 1",""); if(!nama) return; let th=document.createElement('th'); let inp=document.createElement('input'); inp.value=nama; th.appendChild(inp); t.rows[0].appendChild(th); for(let i=1;i<t.rows.length;i++){ let td=t.rows[i].insertCell(); td.innerHTML='<input type="number" value="0">'; } }
+function tambahBaris(){ let t=tabelAktif(); if(t.rows.length>500){ alert('Sudah 500 baris, Pak. Sudah maksimal, Pak.'); return; } let cols=t.rows[0].cells.length; let r=t.insertRow(); for(let i=0;i<cols;i++){ let td=r.insertCell(); if(i==0) td.innerHTML='<input value="Nama Baru">'; else td.innerHTML='<input type="number" value="0">'; } }
+function tambahBarisBaru(){ for(let i=0;i<10;i++) tambahBaris(); alert('Sudah ditambah 10 baris, Pak!'); }
+function hapusKolom(){ let t=tabelAktif(); let cols=t.rows[0].cells.length; if(cols<=1) return; for(let r=0;r<t.rows.length;r++) t.rows[r].deleteCell(cols-1); }
+function buatBaru(){ pindah(3); let nama=prompt("Nama Tabel Baru, Pak. Contoh: Nilai Kelas 10A",""); let t=document.getElementById('tabelBaru'); t.innerHTML='<tr><th>Nama</th><th>Kelas</th><th>Nilai 1</th></tr>'; for(let i=0;i<5;i++){ let r=t.insertRow(); r.innerHTML='<td><input value="Nama Baru"></td><td><input value="Kelas 11"></td><td><input type="number" value="0"></td>'; } alert('Tabel Baru "'+(nama||'Baru')+'" sudah dibuat di Halaman 3, Pak! Bapak bisa tambah baris sampai 500, Pak. Geser sampai bawah, Pak.'); }
+function terapkanRumus(){ let jenis=document.getElementById('pilihRumus').value; let t=tabelAktif(); let rows=t.rows; let namaKolom={SUM:'Jumlah (SUM)',AVERAGE:'Rata-rata',MAX:'Terbesar (MAX)',MIN:'Terkecil (MIN)',COUNT:'Jumlah Nilai',IF:'Hasil (IF)',RANK:'Ranking'}[jenis]; let th=document.createElement('th'); th.innerText=namaKolom; rows[0].appendChild(th); let semua=[]; for(let i=1;i<rows.length;i++){ let inp=rows[i].querySelectorAll('input'); let angka=[]; for(let k=1;k<inp.length;k++){ let v=parseFloat(inp[k].value); if(!isNaN(v)) angka.push(v); } let hasil='-'; if(jenis=='SUM') hasil=angka.reduce((a,b)=>a+b,0); if(jenis=='AVERAGE') hasil=angka.length? (angka.reduce((a,b)=>a+b,0)/angka.length).toFixed(1):'-'; if(jenis=='MAX') hasil=angka.length? Math.max(...angka):'-'; if(jenis=='MIN') hasil=angka.length? Math.min(...angka):'-'; if(jenis=='COUNT') hasil=angka.length; if(jenis=='IF'){ let rata=angka.length? angka.reduce((a,b)=>a+b,0)/angka.length:0; hasil=rata>=75?'LULUS':'REMEDIAL'; } if(jenis=='RANK'){ let rata=angka.length? angka.reduce((a,b)=>a+b,0)/angka.length:0; semua.push({row:i,rata:rata}); hasil='...'; } let td=rows[i].insertCell(); td.className='hasil'; td.innerText=hasil; } if(jenis=='RANK'){ let urut=[...semua].sort((a,b)=>b.rata-a.rata); urut.forEach((o,idx)=>{ rows[o.row].lastElementChild.innerText='Juara '+(idx+1); }); } alert('Rumus '+jenis+' diterapkan, Pak!'); }
+function download(){ let t=tabelAktif(); let csv=""; for(let r=0;r<t.rows.length;r++){ let vals=[]; for(let c=0;c<t.rows[r].cells.length;c++){ let inp=t.rows[r].cells[c].querySelector('input'); vals.push(inp? inp.value : t.rows[r].cells[c].innerText); } csv+=vals.join(",")+"\n"; } let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='ExcelKu-Halaman'+halamanAktif+'.csv'; a.click(); }
+document.getElementById('fileUlangan').addEventListener('change', function(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(ev){ let teks=ev.target.result; let baris=teks.split(/\r?\n/).filter(l=>l.trim()!==''); function pecahCSV(line){ let out=[],cur='',inQ=false; for(let i=0;i<line.length;i++){ let ch=line[i]; if(ch=='"'){ if(inQ && line[i+1]=='"'){cur+='"'; i++;} else inQ=!inQ; } else if(ch==',' && !inQ){ out.push(cur); cur=''; } else cur+=ch; } out.push(cur); return out; } let header=pecahCSV(baris[0]); let t=document.getElementById('tabel'); let h='<tr id="headerRow">'; header.forEach(col=>{ h+='<th><input value="'+col.replace(/"/g,'')+'"></th>'; }); h+='</tr>'; t.innerHTML=h; for(let i=1;i<baris.length;i++){ let kolom=pecahCSV(baris[i]); if(!kolom[0]) continue; let row=t.insertRow(); kolom.forEach(v=>{ let td=row.insertCell(); td.innerHTML='<input value="'+v.replace(/"/g,'')+'">'; }); } pindah(2); alert('Berhasil, Pak! '+(baris.length-1)+' siswa masuk ke Halaman 2, Pak! Yang beku cuma Nama + Kelas, Pak. Geser ke bawah sampai ujung, Pak.'); }; r.readAsText(f); e.target.value=''; });
 </script>
 </body></html>
