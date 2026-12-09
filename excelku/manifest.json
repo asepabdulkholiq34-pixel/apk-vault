@@ -1,0 +1,11 @@
+{
+  "name": "ExcelKu",
+  "short_name": "ExcelKu",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#107C41",
+  "theme_color": "#107C41",
+  "icons": [
+    { "src": "https://cdn-icons-png.flaticon.com/512/732/732220.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
