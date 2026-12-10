@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BateraiKu - Mi 11 Lite 4G</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#22c55e">
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial}
+body{margin:0;background:#0f172a;color:white;padding:16px}
+.card{background:#1e293b;border-radius:16px;padding:16px;margin-bottom:12px}
+h1{font-size:22px;margin:0}h1 span{color:#22c55e}
+.small{color:#94a3b8;font-size:13px}
+.big{font-size:42px;font-weight:800;margin:6px 0}
+.big small{font-size:16px;color:#94a3b8}
+.bar{height:14px;background:#334155;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:#22c55e}
+input,select,button{width:100%;padding:12px;border-radius:10px;border:0;margin-top:8px;font-size:15px}
+input{background:#0f172a;color:white;border:1px solid #334155}
+button{background:#22c55e;color:#052e16;font-weight:800;cursor:pointer}
+button.sec{background:#334155;color:white}
+table{width:100%;font-size:13px;border-collapse:collapse}
+td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
+.badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.ok{background:#14532d;color:#bbf7d0}.warn{background:#713f12;color:#fef08a}.bad{background:#7f1d1d;color:#fecaca}
+</style>
+</head>
+<body>
+<h1>🔋 BateraiKu <span>Mi 11 Lite 4G</span></h1>
+<p class="small">BP42 • Asli 4250 mAh • 3.87V • Buatan untuk Bapak</p>
+
+<div class="card">
+<div class="small">Kesehatan Baterai Terakhir</div>
+<div class="big"><span id="health">--</span><small>%</small></div>
+<div class="bar"><i id="healthBar" style="width:0%"></i></div>
+<p class="small">Kapasitas sekarang: <b id="capNow">--</b> • Status: <span id="status" class="badge ok">--</span></p>
+<p id="saran" class="small"></p>
+</div>
+
+<div class="card">
+<h3 style="margin:0">1. Cek Otomatis (dari HP)</h3>
+<p class="small">Buka di Chrome HP. Tekan tombol. HP akan baca % sekarang.</p>
+<button onclick="cekOtomatis()">🔍 Cek Baterai Sekarang</button>
+<p id="autoInfo" class="small"></p>
+</div>
+
+<div class="card">
+<h3 style="margin:0">2. Hitung Kesehatan (Manual)</h3>
+<p class="small">Isi hasil ngecas terakhir. Contoh: dari 20% ke 100%, 85 menit.</p>
+<label>Ngecas dari %</label>
+<input id="dari" type="number" value="20">
+<label>Sampai %</label>
+<input id="sampai" type="number" value="100">
+<label>Berapa menit?</label>
+<input id="menit" type="number" value="85">
+<label>Pakai charger berapa Watt? (Bapak 33W)</label>
+<input id="watt" type="number" value="33">
+<button onclick="hitung()">🧮 Hitung Kesehatan</button>
+<p id="hasil" class="small"></p>
+<button class="sec" onclick="simpan()">💾 Simpan Hasil Ini</button>
+</div>
+
+<div class="card">
+<h3 style="margin:0">3. Riwayat</h3>
+<table><thead><tr><th>Tanggal</th><th>Sehat</th><th>Kapasitas</th></tr></thead><tbody id="riwayat"></tbody></table>
+<button class="sec" onclick="hapus()">Hapus Riwayat</button>
+</div>
+
+<div class="card">
+<h3 style="margin:0">4. Biar Awet - Aturan Bapak</h3>
+<p class="small">✅ Cas 20% - 80% aja, jangan 100% tiap hari<br>✅ Jangan cas sambil bikin aplikasi<br>✅ Nyalakan Dark Mode (AMOLED hemat 30%)<br>✅ Refresh 60Hz (Bapak udah bener)<br>✅ Parkir HP jangan di panas<br>✅ Kalau udah di bawah 80%, ganti baterai BP42 Rp 300rb</p>
+</div>
+<p class="small" style="text-align:center">BateraiKu • Data tersimpan di HP Bapak, tidak dikirim kemana-mana</p>
+
+<script>
+const ASLI=4250;
+let data=JSON.parse(localStorage.getItem('bateraiku')||'[]');
+function tampil(){
+ if(!data.length){document.getElementById('health').innerText='--';return}
+ let t=data[data.length-1];
+ document.getElementById('health').innerText=t.health;
+ document.getElementById('healthBar').style.width=t.health+'%';
+ document.getElementById('healthBar').style.background=t.health>=80?'#22c55e':t.health>=70?'#eab308':'#ef4444';
+ document.getElementById('capNow').innerText=Math.round(ASLI*t.health/100)+' mAh';
+ let s=document.getElementById('status');
+ s.innerText=t.health>=80?'SEHAT':t.health>=70?'MULAI DROP':'GANTI';
+ s.className='badge '+(t.health>=80?'ok':t.health>=70?'warn':'bad');
+ document.getElementById('saran').innerText=t.health>=80?'Alhamdulillah, masih sehat, Pak. Pertahankan 20-80%.':t.health>=70?'Udah mulai drop, Pak. Ganti baterai 2-3 bulan lagi, Pak.':'Wajib ganti, Pak. Udah di bawah 70%, Pak. Ke service center, Pak.';
+ document.getElementById('riwayat').innerHTML=data.map(d=>`<tr><td>${d.tgl}</td><td>${d.health}%</td><td>${Math.round(ASLI*d.health/100)} mAh</td></tr>`).join('');
+}
+async function cekOtomatis(){
+ try{
+  let b=await navigator.getBattery();
+  document.getElementById('autoInfo').innerText=`Baterai sekarang: ${Math.round(b.level*100)}% • Lagi ngecas: ${b.charging?'Ya':'Tidak'} • Suhu tidak bisa dibaca web, Pak.`;
+ }catch(e){document.getElementById('autoInfo').innerText='HP Bapak belum izinkan baca baterai otomatis, Pak. Pakai hitung manual aja, Pak.'}
+}
+function hitung(){
+ let dari=+document.getElementById('dari').value;
+ let sampai=+document.getElementById('sampai').value;
+ let menit=+document.getElementById('menit').value;
+ let watt=+document.getElementById('watt').value;
+ let jam=menit/60;
+ let wh=watt*jam*0.85;
+ let mahMasuk=wh/3.87*1000;
+ let persenNaik=sampai-dari;
+ let kapasitasPerkiraan=mahMasuk/(persenNaik/100);
+ let health=Math.min(100,Math.round(kapasitasPerkiraan/ASLI*100));
+ document.getElementById('hasil').innerHTML=`Perkiraan kapasitas: <b>${Math.round(kapasitasPerkiraan)} mAh</b><br>Kesehatan: <b>${health}%</b><br><span style="color:#94a3b8">Rumus: Watt x Jam x 0.85 / 3.87V. Ini perkiraan, Pak.</span>`;
+ window._last=health;
+}
+function simpan(){
+ if(!window._last){alert('Hitung dulu, Pak.');return}
+ let t=new Date().toLocaleDateString('id-ID');
+ data.push({tgl:t,health:window._last});
+ localStorage.setItem('bateraiku',JSON.stringify(data));
+ tampil(); alert('Disimpan, Pak. Alhamdulillah.');
+}
+function hapus(){if(confirm('Hapus semua, Pak?')){data=[];localStorage.removeItem('bateraiku');tampil();location.reload()}}
+tampil();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+</script>
+</body>
+</html>
