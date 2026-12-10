@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BateraiKu - Mi 11 Lite 4G</title>
-<link rel="manifest" href="manifest.json?v=5">
+<link rel="manifest" href="manifest.json?v=7">
 <meta name="theme-color" content="#000000">
 <style>
 *{box-sizing:border-box;font-family:system-ui,Arial}
@@ -16,8 +16,7 @@ h1{font-size:22px;margin:0}h1 span{color:#22c55e}
 .big small{font-size:16px;color:#94a3b8}
 .bar{height:14px;background:#334155;border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:#22c55e}
-input,button{width:100%;padding:12px;border-radius:10px;border:0;margin-top:8px;font-size:15px}
-input{background:#0f172a;color:white;border:1px solid #334155}
+button{width:100%;padding:12px;border-radius:10px;border:0;margin-top:8px;font-size:15px}
 button{background:#22c55e;color:#052e16;font-weight:800;cursor:pointer}
 button.sec{background:#334155;color:white}
 table{width:100%;font-size:13px;border-collapse:collapse}
@@ -25,7 +24,6 @@ td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
 .badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700}
 .ok{background:#14532d;color:#bbf7d0}.warn{background:#713f12;color:#fef08a}.bad{background:#7f1d1d;color:#fecaca}
 .live{border:2px solid #22c55e}
-/* LAYAR REDUP - PAS LAGI NGECAS */
 #redup{position:fixed;inset:0;background:#000;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 #redup h2{font-size:60px;margin:0;color:#22c55e}
 #redup p{color:#666;font-size:14px}
@@ -34,7 +32,7 @@ td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
 </head>
 <body>
 <h1>🔋 BateraiKu <span>Mi 11 Lite 4G</span></h1>
-<p class="small">BP42 • Asli 4250 mAh • v5 - Layar Tetap Nyala Pas Ngecas</p>
+<p class="small">BP42 • Asli 4250 mAh • v7 - Tanpa Manual, Pantau Saja</p>
 
 <div class="card">
 <div class="small">Kesehatan Baterai Terakhir</div>
@@ -45,48 +43,35 @@ td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
 </div>
 
 <div class="card" id="pantauCard">
-<h3 style="margin:0">⚡ 1. Pantau Ngecas Otomatis + Layar Nyala</h3>
-<p class="small">Colok charger, klik Mulai. HP Bapak tidak akan ngunci, Pak. Layar jadi redup hitam, tapi tetap nyala. Sentuh layar untuk terang lagi, Pak.</p>
+<h3 style="margin:0">⚡ 1. Pantau Ngecas Otomatis</h3>
+<p class="small">Colok charger, klik Mulai. Layar redup tapi nyala, tidak ngunci. Berhenti di 80%, klik Simpan. Selesai, Pak.</p>
 <p class="small">Status layar: <b id="wakeStatus">Belum aktif</b><br>Mulai: <b id="pMulai">-</b><br>Baterai awal: <b id="pAwal">-</b><br>Sekarang: <b id="pSkrg">-</b><br>Jalan: <b id="pJalan">-</b><br>Perkiraan Watt: <b id="pWatt">-</b></p>
 <div class="bar"><i id="pBar" style="width:0%"></i></div>
 <button id="btnPantau" onclick="mulaiPantau()">▶️ Mulai Pantau + Jaga Layar Nyala</button>
-<button class="sec" onclick="stopPantau()">⏹️ Berhenti & Hitung</button>
+<button class="sec" onclick="stopPantau()">⏹️ Berhenti & Hitung Otomatis</button>
 <p id="pHasil" class="small"></p>
-<button class="sec" id="btnSimpanAuto" style="display:none" onclick="simpanAuto()">💾 Simpan Hasil Pantauan Ini</button>
+<button class="sec" id="btnSimpan" style="display:none" onclick="simpanHasil()">💾 Simpan Hasil Ini</button>
 </div>
 
 <div class="card">
-<h3 style="margin:0">2. Hitung Manual</h3>
-<p class="small">Patokan: Baru 20-100% = 50 menit.</p>
-<label>Ngecas dari %</label><input id="dari" type="number" value="20">
-<label>Sampai %</label><input id="sampai" type="number" value="100">
-<label>Berapa menit?</label><input id="menit" type="number" value="55">
-<button onclick="hitung()">🧮 Hitung Kesehatan</button>
-<p id="hasil" class="small"></p>
-<button class="sec" onclick="simpan()">💾 Simpan Hasil Ini</button>
-</div>
-
-<div class="card">
-<h3 style="margin:0">3. Riwayat</h3>
-<table><thead><tr><th>Tanggal</th><th>Sehat</th><th>Kapasitas</th></tr></thead><tbody id="riwayat"></tbody></table>
+<h3 style="margin:0">2. Riwayat</h3>
+<table><thead><tr><th>Tanggal</th><th>Dari-Ke</th><th>Sehat</th><th>Kapasitas</th></tr></thead><tbody id="riwayat"></tbody></table>
 <button class="sec" onclick="hapus()">Hapus Riwayat</button>
 </div>
 
 <div class="card">
-<h3 style="margin:0">4. Biar Awet - Aturan Bapak</h3>
-<p class="small">✅ Cas 20-80% aja<br>✅ Jangan cas sambil bikin aplikasi<br>✅ Dark Mode, 60Hz<br>✅ Jangan di panas<br>✅ Di bawah 80% ganti BP42<br>⚠️ Pas pantau, jangan pindah aplikasi. Kalau pindah, layar ngunci lagi, Pak. Itu aturan Google, Pak.</p>
+<h3 style="margin:0">3. Biar Awet - Aturan Bapak</h3>
+<p class="small">✅ Cas 20-80% aja<br>✅ Jangan cas sambil bikin aplikasi<br>✅ Dark Mode, 60Hz<br>✅ Jangan di panas<br>✅ Di bawah 80% ganti BP42</p>
 </div>
 
-<!-- LAYAR REDUP -->
 <div id="redup" onclick="terangLagi()">
   <p>🔋 LAGI NGECAS - JANGAN DIKUNCI</p>
   <h2 id="redupPersen">--%</h2>
-  <p id="redupJalan">Jalan - menit</p>
-  <p id="redupWatt">~ -W</p>
+  <p id="redupJalan">Jalan 0 detik • Dari -%</p>
+  <p id="redupWatt">Menghitung Watt...</p>
   <p class="kecil">Sentuh layar untuk terang lagi<br>HP tetap nyala, tidak ngunci, Pak</p>
 </div>
-
-<p class="small" style="text-align:center">BateraiKu v5 • Data di HP Bapak</p>
+<p class="small" style="text-align:center">BateraiKu v7 • Pantau Saja, Tidak Perlu Manual</p>
 
 <script>
 const ASLI=4250;
@@ -106,20 +91,11 @@ function tampil(){
  s.innerText=t.health>=80?'SEHAT':t.health>=70?'MULAI DROP':'GANTI';
  s.className='badge '+(t.health>=80?'ok':t.health>=70?'warn':'bad');
  document.getElementById('saran').innerText=t.health>=80?'Alhamdulillah, masih sehat, Pak. Pertahankan 20-80%.':t.health>=70?'Udah mulai drop, Pak.':'Wajib ganti, Pak.';
- document.getElementById('riwayat').innerHTML=data.map(d=>`<tr><td>${d.tgl}</td><td>${d.health}%</td><td>${Math.round(ASLI*d.health/100)} mAh</td></tr>`).join('');
+ // Riwayat sekarang ada Dari-Ke, Pak. Biar ketauan, Pak. 56% ke 80% berapa menit, Pak.
+ document.getElementById('riwayat').innerHTML=data.map(d=>`<tr><td>${d.tgl}</td><td>${d.dari||'-'}% → ${d.ke||'-'}%<br><span style="color:#94a3b8;font-size:11px">${d.menit||''} mnt</span></td><td>${d.health}%</td><td>${Math.round(ASLI*d.health/100)} mAh</td></tr>`).join('');
 }
-
-// JAGA LAYAR TETAP NYALA - INI KUNCINYA, PAK
 async function jagaLayar(){
- try{
-  if('wakeLock' in navigator){
-   wakeLock=await navigator.wakeLock.request('screen');
-   document.getElementById('wakeStatus').innerText='✅ Layar dijaga NYALA, tidak ngunci, Pak';
-   wakeLock.addEventListener('release',()=>{document.getElementById('wakeStatus').innerText='Layar dilepas, boleh ngunci lagi, Pak'});
-  }else{
-   document.getElementById('wakeStatus').innerText='HP Bapak tidak dukung Wake Lock, Pak. Pakai cara redup aja, Pak.';
-  }
- }catch(e){document.getElementById('wakeStatus').innerText='Gagal jaga layar, Pak. Bapak sentuh layar tiap 1 menit, Pak.'}
+ try{if('wakeLock' in navigator){wakeLock=await navigator.wakeLock.request('screen');document.getElementById('wakeStatus').innerText='✅ Layar dijaga NYALA, tidak ngunci, Pak';}}catch(e){}
 }
 async function lepasLayar(){
  if(wakeLock){try{await wakeLock.release();}catch(e){}}
@@ -128,113 +104,84 @@ async function lepasLayar(){
  document.getElementById('redup').style.display='none';
  if(redupTimer) clearTimeout(redupTimer);
 }
-// Kalau Bapak pindah aplikasi, terus balik lagi, jaga lagi otomatis
-document.addEventListener('visibilitychange',async()=>{
- if(document.visibilityState==='visible' && pStart && !wakeLock){jagaLayar();}
-});
-
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible' && pStart && !wakeLock){jagaLayar();}});
 function modeRedup(){
- // 10 detik tidak disentuh, layar jadi hitam redup, tapi HP tetap nyala
  if(redupTimer) clearTimeout(redupTimer);
- redupTimer=setTimeout(()=>{
-   if(pStart){
-     document.getElementById('redup').style.display='flex';
-   }
- },10000);
+ redupTimer=setTimeout(()=>{if(pStart){document.getElementById('redup').style.display='flex';}},10000);
 }
-function terangLagi(){
- document.getElementById('redup').style.display='none';
- modeRedup();
-}
+function terangLagi(){document.getElementById('redup').style.display='none';modeRedup();}
 
 async function mulaiPantau(){
  try{
   let b=await navigator.getBattery();
   if(!b.charging){alert('Belum ngecas, Pak. Colok dulu, Pak.');return}
-  pStart=new Date(); pAwal=Math.round(b.level*100);
+  pStart=new Date(); pAwal=Math.round(b.level*100); pTerakhir=pAwal;
   document.getElementById('pMulai').innerText=pStart.toLocaleString('id-ID');
   document.getElementById('pAwal').innerText=pAwal+'%';
   document.getElementById('pantauCard').classList.add('live');
   document.getElementById('btnPantau').innerText='⏳ Lagi Memantau... Layar Nyala, Pak';
   document.getElementById('btnPantau').disabled=true;
-  await jagaLayar();
-  modeRedup();
+  document.getElementById('pHasil').innerHTML='';
+  document.getElementById('btnSimpan').style.display='none';
+  await jagaLayar(); modeRedup();
   if(pantau) clearInterval(pantau);
   pantau=setInterval(async()=>{
     let bb=await navigator.getBattery();
     let skr=Math.round(bb.level*100); pTerakhir=skr;
-    let menit=(new Date()-pStart)/60000;
+    let detik=Math.round((new Date()-pStart)/1000);
+    let menit=detik/60;
     document.getElementById('pSkrg').innerText=skr+'% • '+(bb.charging?'Lagi ngecas':'Tidak ngecas');
-    document.getElementById('pJalan').innerText=Math.floor(menit)+' menit '+Math.round((menit%1)*60)+' detik';
+    document.getElementById('pJalan').innerText=Math.floor(menit)+' menit '+Math.round(detik%60)+' detik';
     document.getElementById('pBar').style.width=skr+'%';
     document.getElementById('redupPersen').innerText=skr+'%';
-    document.getElementById('redupJalan').innerText='Jalan '+Math.floor(menit)+' menit • Dari '+pAwal+'%';
+    document.getElementById('redupJalan').innerText='Jalan '+Math.floor(menit)+' mnt '+Math.round(detik%60)+' dtk • Dari '+pAwal+'%';
     let naik=skr-pAwal;
-    if(naik>2 && menit>1){
+    if(naik>=1 && detik>=30){
       let wh=(naik/100*ASLI/1000*3.87);
       let watt=Math.round(wh/(menit/60));
-      document.getElementById('pWatt').innerText='~'+watt+'W (perkiraan)';
-      document.getElementById('redupWatt').innerText='~ '+watt+'W';
+      watt=Math.max(0,Math.min(33,watt));
+      document.getElementById('pWatt').innerText='~'+watt+'W masuk ke baterai, Pak';
+      document.getElementById('redupWatt').innerText='~ '+watt+'W masuk ke baterai';
     }
     if(skr>=100){stopPantau();}
-  },5000);
- }catch(e){alert('Pakai manual aja, Pak.')}
-}
-function hitungDariPantau(){
-  if(!pStart || pTerakhir==null) return null;
-  let menit=(new Date()-pStart)/60000;
-  let naik=pTerakhir-pAwal;
-  if(naik<10){return {err:'Naiknya cuma '+naik+'%, Pak. Minimal 20%, Pak.'}}
-  let waktu80=menit/(naik/80);
-  let health=Math.min(100,Math.round(waktu80/WAKTU_BARU_20_100*100));
-  let kap=Math.round(ASLI*health/100);
-  return {menit,naik,waktu80,health,kap};
+  },3000);
+ }catch(e){alert('HP Bapak belum izinkan, Pak.')}
 }
 function stopPantau(){
   if(!pStart){alert('Belum mulai, Pak.');return}
   if(pantau) clearInterval(pantau);
   lepasLayar();
-  let h=hitungDariPantau();
+  let menit=(new Date()-pStart)/60000;
+  let naik=pTerakhir-pAwal;
   document.getElementById('btnPantau').disabled=false;
   document.getElementById('btnPantau').innerText='▶️ Mulai Pantau + Jaga Layar Nyala';
   document.getElementById('pantauCard').classList.remove('live');
-  if(h && h.err){document.getElementById('pHasil').innerHTML=h.err;return}
-  if(!h){document.getElementById('pHasil').innerHTML='Belum ada data, Pak.';return}
-  document.getElementById('pHasil').innerHTML=`<b>SELESAI, Pak.</b><br>Mulai: ${pStart.toLocaleString('id-ID')}<br>Dari ${pAwal}% ke ${pTerakhir}% = ${Math.round(h.menit)} menit<br>Perkiraan: <b>${h.kap} mAh</b><br>Kesehatan: <b>${h.health}%</b>`;
-  window._lastAuto=h.health;
-  document.getElementById('btnSimpanAuto').style.display='block';
+  if(naik<10){
+    document.getElementById('pHasil').innerHTML='Naiknya cuma '+naik+'%, Pak. Kurang akurat, Pak. Tunggu naik minimal 10%, Pak. Contoh Bapak: 56% ke 66% atau 80%, Pak.';
+    return;
+  }
+  let waktu80=menit/(naik/80);
+  let health=Math.min(100,Math.round(waktu80/WAKTU_BARU_20_100*100));
+  let kap=Math.round(ASLI*health/100);
+  document.getElementById('pHasil').innerHTML=`<b>SELESAI, Pak.</b><br>Mulai: ${pStart.toLocaleString('id-ID')}<br>Dari ${pAwal}% ke ${pTerakhir}% = ${Math.round(menit)} menit<br>Perkiraan: <b>${kap} mAh</b><br>Kesehatan: <b>${health}%</b>`;
+  // Simpan data sementara untuk tombol Simpan, Pak. Cuma 1 tombol, Pak. Tidak dobel lagi, Pak.
+  window._hasil={tgl:new Date().toLocaleDateString('id-ID'),health,dari:pAwal,ke:pTerakhir,menit:Math.round(menit)};
+  document.getElementById('btnSimpan').style.display='block';
 }
-function simpanAuto(){
-  if(!window._lastAuto){alert('Pantau dulu, Pak.');return}
-  let t=new Date().toLocaleDateString('id-ID');
-  data.push({tgl:t,health:window._lastAuto});
+function simpanHasil(){
+  if(!window._hasil){alert('Pantau dulu, Pak.');return}
+  // Cegah dobel, Pak. Kalau sudah ada yang sama hari ini, jangan simpan lagi, Pak.
+  let sudahAda=data.some(d=>d.tgl===window._hasil.tgl && d.dari===window._hasil.dari && d.ke===window._hasil.ke);
+  if(sudahAda){alert('Sudah tersimpan, Pak. Tidak perlu simpan lagi, Pak.');return}
+  data.push(window._hasil);
   localStorage.setItem('bateraiku',JSON.stringify(data));
-  tampil(); alert('Disimpan, Pak.');
-  document.getElementById('btnSimpanAuto').style.display='none';
-  pStart=null; pAwal=null; pTerakhir=null;
-}
-function hitung(){
- let dari=+document.getElementById('dari').value;
- let sampai=+document.getElementById('sampai').value;
- let menit=+document.getElementById('menit').value;
- if(!menit||sampai<=dari){document.getElementById('hasil').innerHTML='Isi dulu, Pak.';return}
- let persenNaik=sampai-dari;
- let waktu80=menit/(persenNaik/80);
- let health=Math.min(100,Math.round(waktu80/WAKTU_BARU_20_100*100));
- let kap=Math.round(ASLI*health/100);
- document.getElementById('hasil').innerHTML=`Perkiraan: <b>${kap} mAh</b><br>Kesehatan: <b>${health}%</b>`;
- window._last=health;
-}
-function simpan(){
- if(!window._last){alert('Hitung dulu, Pak.');return}
- let t=new Date().toLocaleDateString('id-ID');
- data.push({tgl:t,health:window._last});
- localStorage.setItem('bateraiku',JSON.stringify(data));
- tampil(); alert('Disimpan, Pak.');
+  tampil(); alert('Disimpan, Pak. Alhamdulillah.');
+  document.getElementById('btnSimpan').style.display='none';
+  window._hasil=null; pStart=null; pAwal=null; pTerakhir=null;
 }
 function hapus(){if(confirm('Hapus semua, Pak?')){data=[];localStorage.removeItem('bateraiku');tampil();location.reload()}}
 tampil();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=5')}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=7')}
 </script>
 </body>
 </html>
