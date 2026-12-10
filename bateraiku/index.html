@@ -28,7 +28,7 @@ td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
 </head>
 <body>
 <h1>🔋 BateraiKu <span>Mi 11 Lite 4G</span></h1>
-<p class="small">BP42 • Asli 4250 mAh • 3.87V • Buatan untuk Bapak</p>
+<p class="small">BP42 • Asli 4250 mAh • 3.87V • v2 - Rumus Waktu (Sudah Dibenerin)</p>
 
 <div class="card">
 <div class="small">Kesehatan Baterai Terakhir</div>
@@ -46,14 +46,14 @@ td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
 </div>
 
 <div class="card">
-<h3 style="margin:0">2. Hitung Kesehatan (Manual)</h3>
-<p class="small">Isi hasil ngecas terakhir. Contoh: dari 20% ke 100%, 85 menit.</p>
+<h3 style="margin:0">2. Hitung Kesehatan (Manual) - CARA BARU</h3>
+<p class="small">Isi hasil ngecas terakhir. Patokan: baterai baru 20% ke 100% = 55 menit pakai charger 33W. Makin cepat penuh, makin kecil kapasitasnya, Pak.</p>
 <label>Ngecas dari %</label>
 <input id="dari" type="number" value="20">
 <label>Sampai %</label>
 <input id="sampai" type="number" value="100">
-<label>Berapa menit?</label>
-<input id="menit" type="number" value="85">
+<label>Berapa menit? (Contoh: 40)</label>
+<input id="menit" type="number" value="40">
 <label>Pakai charger berapa Watt? (Bapak 33W)</label>
 <input id="watt" type="number" value="33">
 <button onclick="hitung()">🧮 Hitung Kesehatan</button>
@@ -71,10 +71,11 @@ td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
 <h3 style="margin:0">4. Biar Awet - Aturan Bapak</h3>
 <p class="small">✅ Cas 20% - 80% aja, jangan 100% tiap hari<br>✅ Jangan cas sambil bikin aplikasi<br>✅ Nyalakan Dark Mode (AMOLED hemat 30%)<br>✅ Refresh 60Hz (Bapak udah bener)<br>✅ Parkir HP jangan di panas<br>✅ Kalau udah di bawah 80%, ganti baterai BP42 Rp 300rb</p>
 </div>
-<p class="small" style="text-align:center">BateraiKu • Data tersimpan di HP Bapak, tidak dikirim kemana-mana</p>
+<p class="small" style="text-align:center">BateraiKu v2 • Data tersimpan di HP Bapak, tidak dikirim kemana-mana</p>
 
 <script>
 const ASLI=4250;
+const WAKTU_BARU_20_100 = 55;
 let data=JSON.parse(localStorage.getItem('bateraiku')||'[]');
 function tampil(){
  if(!data.length){document.getElementById('health').innerText='--';return}
@@ -99,14 +100,14 @@ function hitung(){
  let dari=+document.getElementById('dari').value;
  let sampai=+document.getElementById('sampai').value;
  let menit=+document.getElementById('menit').value;
- let watt=+document.getElementById('watt').value;
- let jam=menit/60;
- let wh=watt*jam*0.85;
- let mahMasuk=wh/3.87*1000;
+ if(!menit || sampai<=dari){document.getElementById('hasil').innerHTML='Isi dulu, Pak. Sampai harus lebih gede dari Dari, Pak.';return}
  let persenNaik=sampai-dari;
- let kapasitasPerkiraan=mahMasuk/(persenNaik/100);
- let health=Math.min(100,Math.round(kapasitasPerkiraan/ASLI*100));
- document.getElementById('hasil').innerHTML=`Perkiraan kapasitas: <b>${Math.round(kapasitasPerkiraan)} mAh</b><br>Kesehatan: <b>${health}%</b><br><span style="color:#94a3b8">Rumus: Watt x Jam x 0.85 / 3.87V. Ini perkiraan, Pak.</span>`;
+ // Normalisasi: berapa menit kalau naik 80% (20-100%)
+ let waktu80 = menit / (persenNaik/80);
+ // Baterai baru 55 menit. Kalau Bapak 40 menit, berarti 40/55 = 72%
+ let health = Math.min(100, Math.round(waktu80 / WAKTU_BARU_20_100 * 100));
+ let kapasitasPerkiraan = Math.round(ASLI * health / 100);
+ document.getElementById('hasil').innerHTML=`Perkiraan kapasitas: <b>${kapasitasPerkiraan} mAh</b><br>Kesehatan: <b>${health}%</b><br><span style="color:#94a3b8">Hitungan: Waktu Bapak ${menit} mnt untuk naik ${persenNaik}% = ${Math.round(waktu80)} mnt untuk 80%. Dibanding baru ${WAKTU_BARU_20_100} mnt. ${Math.round(waktu80)}/${WAKTU_BARU_20_100} = ${health}%. Makin cepat penuh, makin drop, Pak.</span>`;
  window._last=health;
 }
 function simpan(){
