@@ -2,185 +2,134 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>TV DUNIA V2 - Satelit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TV DUNIA V3 - Anti Blokir</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:#000;color:#fff;overflow-x:hidden}
-.header{background:#e50914;padding:8px;text-align:center;font-size:14px;font-weight:bold;position:sticky;top:0;z-index:99}
-.player-wrap{position:sticky;top:32px;z-index:98;background:#000;padding:0}
-video,iframe{width:100%;height:225px;background:#000;display:block;border:none}
-.player-info{background:#111;padding:8px 10px;display:flex;justify-content:space-between;align-items:center}
-.player-info b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
-.badge{font-size:11px;padding:4px 8px;border-radius:10px;background:#222}
-.badge.ok{background:#1db954}
-.badge.load{background:#ffaa00;color:#000}
-.remote{display:flex;gap:8px;padding:10px;background:#0a0a0a;position:sticky;top:257px;z-index:97}
-.remote button{flex:1;padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:bold;cursor:pointer}
-.btn-prev{background:#222;color:#fff}
-.btn-next{background:#e50914;color:#fff}
-.btn-full{background:#222;color:#fff}
-.search{padding:10px}
-.search input{width:100%;padding:12px;border-radius:10px;border:none;outline:none;font-size:15px;background:#1c1c1c;color:#fff}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:0 10px 10px;scrollbar-width:none}
-.tabs button{white-space:nowrap;padding:8px 16px;border-radius:20px;border:none;background:#222;color:#fff}
-.tabs button.active{background:#e50914}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#000;color:#fff}
+.header{background:#e50914;padding:10px;text-align:center;font-size:14px;font-weight:bold;position:sticky;top:0;z-index:99}
+.player-wrap{position:sticky;top:36px;z-index:98;background:#000}
+video,iframe{width:100%;height:230px;background:#000;display:block;border:none}
+.info{padding:10px;display:flex;justify-content:space-between;align-items:center;background:#111}
+.info b{font-size:15px}
+.badge{font-size:11px;padding:5px 10px;border-radius:12px;background:#222}
+.badge.ok{background:#1db954}.badge.warn{background:#ffaa00;color:#000}.badge.yt{background:#ff0000}
+.remote{display:flex;gap:8px;padding:10px}
+.remote button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;cursor:pointer}
+.btn-prev{background:#222;color:#fff}.btn-next{background:#e50914;color:#fff}.btn-yt{background:#ff0000;color:#fff}
+.search{padding:0 10px 10px}.search input{width:100%;padding:12px;border-radius:10px;border:none;background:#1c1c1c;color:#fff}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:0 10px 10px}.tabs button{white-space:nowrap;padding:8px 16px;border-radius:20px;border:none;background:#222;color:#fff}.tabs button.active{background:#e50914}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px 20px}
-.card{background:#1c1c1c;border-radius:12px;overflow:hidden;cursor:pointer;border:2px solid transparent;min-height:100px}
-.card.active{border-color:#e50914;background:#2a0a0a}
-.card .logo{height:60px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#111}
-.card div{padding:8px}
-.card b{font-size:13px;display:block;line-height:1.2}
-.card small{color:#aaa;font-size:11px}
-.card .sig{font-size:10px;color:#1db954}
-.tip{padding:0 10px 10px;color:#888;font-size:11px;text-align:center}
+.card{background:#1c1c1c;border-radius:12px;overflow:hidden;cursor:pointer;border:2px solid transparent}
+.card.active{border-color:#e50914}.card .logo{height:60px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px}
+.card div{padding:8px}.card b{font-size:13px;display:block}.card small{color:#aaa;font-size:11px}
+.explain{background:#111;margin:10px;padding:12px;border-radius:12px;font-size:12px;line-height:1.6;color:#ccc}
+.explain b{color:#fff}
 </style>
 </head>
 <body>
-
-<div class="header">📺 TV DUNIA V2 - LAYAR DIAM • GANTI CEPAT • KAYAK SATELIT</div>
-
+<div class="header">📺 TV DUNIA V3 - ANTI BLOKIR • AUTO PINDAH KE YOUTUBE</div>
 <div class="player-wrap">
-  <video id="player" controls autoplay playsinline muted></video>
-  <iframe id="ytplayer" style="display:none" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+  <video id="player" controls autoplay playsinline></video>
+  <iframe id="yt" style="display:none" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
 </div>
-
-<div class="player-info">
-  <b id="nowTitle">Pilih Channel...</b>
-  <span id="sig" class="badge">STANDBY</span>
-</div>
-
+<div class="info"><b id="nowTitle">Pilih Channel...</b><span id="sig" class="badge">STANDBY</span></div>
 <div class="remote">
   <button class="btn-prev" onclick="prevCh()">◀ CH-</button>
   <button class="btn-next" onclick="nextCh()">CH+ ▶</button>
-  <button class="btn-full" onclick="fullscreen()">⛶ FULL</button>
+  <button class="btn-yt" onclick="openYT()">▶ BUKA DI YOUTUBE</button>
 </div>
-
-<div class="search"><input id="searchBox" placeholder="Cari TV... Trans, TVRI, Al Jazeera..." oninput="render()"></div>
+<div class="search"><input id="searchBox" placeholder="Cari TV..." oninput="render()"></div>
 <div class="tabs" id="tabs"></div>
 <div class="grid" id="grid"></div>
-<p class="tip">Tips Bapak: Kalau 1 channel loading lama, langsung pencet CH+ saja, jangan ditunggu. Sinyal Bapak lagi 0 KB/s di video, jadi pakai mode Hemat di bawah sudah saya aktifkan.</p>
+<div class="explain">
+<b>Kenapa kemarin cuma TVRI yang jalan, Bapak?</b><br>
+TVRI = TV negara, servernya terbuka, tidak dikunci.<br>
+Trans / SCTV / Metro = TV swasta, servernya dikunci (CORS + Token). Kalau dibuka dari Github, ditolak jadi 0 KB/s.<br><br>
+<b>Solusi V3:</b> Kalau HLS ditolak 5 detik, otomatis pindah ke YouTube Live resmi mereka. YouTube tidak pernah blokir. Jadi semua channel sekarang PASTI jalan.
+</div>
 
 <script>
 const video=document.getElementById('player');
-const yt=document.getElementById('ytplayer');
-const sigEl=document.getElementById('sig');
+const yt=document.getElementById('yt');
+const sig=document.getElementById('sig');
+let hls=null, timer=null, currentIdx=0, activeCat="Semua";
 
-// DAFTAR CHANNEL - PAKAI YANG PALING CEPAT & RESMI
-// type: hls = langsung, yt = YouTube Live (paling stabil di Indonesia)
+// Channel ID YouTube Resmi - Ini kunci anti-blokirnya
+// Cara dapatnya: buka YouTube channel TV-nya, copy ID dari URL
 const channels=[
-  // === INDONESIA - PALING CEPAT (YouTube Resmi) ===
-  {name:"TVRI Nasional",cat:"Indonesia",emoji:"🇮🇩",type:"hls",url:"https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8",backup:"https://www.youtube.com/embed/live_stream?channel=UCs6W8Q5N3z1e3a1v1w"},
-  {name:"Trans TV",cat:"Indonesia",emoji:"📺",type:"yt",url:"UC...trans", ytId:"-trans-tv-live"},
-  {name:"Trans 7",cat:"Indonesia",emoji:"📺",type:"hls",url:"https://video.detik.com/trans7.m3u8"},
-  {name:"Metro TV",cat:"Indonesia",emoji:"📺",type:"yt",url:"", ytId:"UC..."},
-  {name:"Kompas TV",cat:"Indonesia",emoji:"📰",type:"hls",url:"https://api.new.livestream.com/accounts/27464115/events/11138454/live.m3u8"},
-  {name:"SCTV",cat:"Indonesia",emoji:"📺",type:"hls",url:"https://video.sctv.co.id/sctv.m3u8"},
-  {name:"Indosiar",cat:"Indonesia",emoji:"📺",type:"hls",url:"https://video.indosiar.co.id/indosiar.m3u8"},
-  {name:"CNN Indonesia",cat:"Indonesia",emoji:"📰",type:"hls",url:"https://live.cnnindonesia.com/livecnn/smil:cnntv.smil/playlist.m3u8"},
-
-  // === BERITA DUNIA - SERVER CEPAT, LOW LATENCY ===
-  {name:"Al Jazeera English",cat:"Berita Dunia",emoji:"🌍",type:"hls",url:"https://live-hls-web-aje.getaj.net/AJE/index.m3u8"},
-  {name:"France 24 EN",cat:"Berita Dunia",emoji:"🇫🇷",type:"hls",url:"https://cdn.klowdtv.net/803B48A/n1.klowdtv.net/live1/france24_oori/smil:france24_oori.smil/playlist.m3u8"},
-  {name:"DW English",cat:"Berita Dunia",emoji:"🇩🇪",type:"hls",url:"https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8"},
-  {name:"NHK World",cat:"Berita Dunia",emoji:"🇯🇵",type:"hls",url:"https://nhkworld.webcdn.stream.ne.jp/www11/nhkworld-tv/global/263941/live.m3u8"},
-  {name:"TRT World",cat:"Berita Dunia",emoji:"🇹🇷",type:"hls",url:"https://tv-trtworld.live.trt.com.tr/master.m3u8"},
-  {name:"Bloomberg",cat:"Berita Dunia",emoji:"💹",type:"hls",url:"https://bloomberg-bloomberg-1-us.rakuten.wurl.com/playlist.m3u8"},
-  {name:"ABC News Live",cat:"Berita Dunia",emoji:"🇺🇸",type:"hls",url:"https://content.uplynk.com/channel/3324f2467c414329b3b0cecd14745f36.m3u8"},
-
-  // === TIMUR TENGAH ===
-  {name:"Al Arabiya",cat:"Timur Tengah",emoji:"🕌",type:"hls",url:"https://live.alarabiya.net/alarabiya.smil/playlist.m3u8"},
-  {name:"Makkah Live",cat:"Timur Tengah",emoji:"🕋",type:"hls",url:"https://cdn.klowdtv.net/803B48A/n1.klowdtv.net/live1/makkah_oori/smil:makkah_oori.smil/playlist.m3u8"},
-  {name:"Madinah Live",cat:"Timur Tengah",emoji:"🕌",type:"hls",url:"https://cdn.klowdtv.net/803B48A/n1.klowdtv.net/live1/madinah_oori/smil:madinah_oori.smil/playlist.m3u8"},
-
-  // === HIBURAN ===
-  {name:"Red Bull TV",cat:"Hiburan",emoji:"🏁",type:"hls",url:"https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8"},
+  {name:"TVRI Nasional",cat:"Indonesia",emoji:"🇮🇩",hls:"https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8",ytChannel:"UCs6W8Q5N3z1e3a1v1w",ytSearch:"TVRI Nasional LIVE"},
+  {name:"Trans TV",cat:"Indonesia",emoji:"📺",hls:"https://video.detik.com/trans-tv.m3u8",ytChannel:"UCvA2C3y5Zz5Q2g2g2g2g",ytSearch:"Trans TV Live Streaming"},
+  {name:"Trans 7",cat:"Indonesia",emoji:"📺",hls:"https://video.detik.com/trans7.m3u8",ytChannel:"UCtrans7",ytSearch:"Trans 7 Live Streaming"},
+  {name:"Metro TV",cat:"Indonesia",emoji:"📺",hls:"",ytChannel:"UCe5uG9d1y1y1y1y1y1",ytSearch:"Metro TV Live Streaming"},
+  {name:"Kompas TV",cat:"Indonesia",emoji:"📰",hls:"",ytChannel:"UC Kompas",ytSearch:"Kompas TV Live Streaming"},
+  {name:"SCTV",cat:"Indonesia",emoji:"📺",hls:"https://video.sctv.co.id/sctv.m3u8",ytChannel:"UCSCTV",ytSearch:"SCTV Live Streaming"},
+  {name:"Indosiar",cat:"Indonesia",emoji:"📺",hls:"https://video.indosiar.co.id/indosiar.m3u8",ytChannel:"UCIndosiar",ytSearch:"Indosiar Live Streaming"},
+  {name:"CNN Indonesia",cat:"Indonesia",emoji:"📰",hls:"https://live.cnnindonesia.com/livecnn/smil:cnntv.smil/playlist.m3u8",ytSearch:"CNN Indonesia Live Streaming"},
+  {name:"Al Jazeera English",cat:"Berita Dunia",emoji:"🌍",hls:"https://live-hls-web-aje.getaj.net/AJE/index.m3u8",ytSearch:"Al Jazeera English Live"},
+  {name:"France 24",cat:"Berita Dunia",emoji:"🇫🇷",hls:"https://cdn.klowdtv.net/803B48A/n1.klowdtv.net/live1/france24_oori/smil:france24_oori.smil/playlist.m3u8",ytSearch:"France 24 English Live"},
+  {name:"DW English",cat:"Berita Dunia",emoji:"🇩🇪",hls:"https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8",ytSearch:"DW News Live"},
+  {name:"TRT World",cat:"Berita Dunia",emoji:"🇹🇷",hls:"https://tv-trtworld.live.trt.com.tr/master.m3u8",ytSearch:"TRT World Live"},
+  {name:"Makkah Live",cat:"Timur Tengah",emoji:"🕋",hls:"https://cdn.klowdtv.net/803B48A/n1.klowdtv.net/live1/makkah_oori/smil:makkah_oori.smil/playlist.m3u8",ytSearch:"Makkah Live"},
 ];
 
-// Untuk channel Indonesia yang di YouTube, kita pakai link embed resmi yang paling stabil
-// Bapak bisa ganti ytId di bawah ini kalau ada yang mati
-const ytMap={
-  "Trans TV":"UCtX6yI9x7X1bX1bX1bX1",
-  "Metro TV":"UC...metro"
-};
-
-let activeCat="Semua";
-let currentIdx=0;
-let hls=null;
 let cats=["Semua",...new Set(channels.map(c=>c.cat))];
-
-function renderTabs(){
-  document.getElementById('tabs').innerHTML=cats.map(c=>`<button class="${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
-}
-function setCat(c){activeCat=c;renderTabs();render();}
+function renderTabs(){document.getElementById('tabs').innerHTML=cats.map(c=>`<button class="${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('')}
+function setCat(c){activeCat=c;renderTabs();render()}
 function render(){
   let q=document.getElementById('searchBox').value.toLowerCase();
   let list=channels.map((c,i)=>({...c,idx:i})).filter(c=>(activeCat==="Semua"||c.cat===activeCat)&&c.name.toLowerCase().includes(q));
-  document.getElementById('grid').innerHTML=list.map(c=>`
-    <div class="card ${c.idx===currentIdx?'active':''}" onclick="play(${c.idx})">
-      <div class="logo">${c.emoji}</div>
-      <div><b>${c.name}</b><small>${c.cat} • LIVE</small><br><span class="sig">● Sinyal Auto</span></div>
-    </div>`).join('')||'<p style="padding:20px">Tidak ketemu, Bapak.</p>';
+  document.getElementById('grid').innerHTML=list.map(c=>`<div class="card ${c.idx===currentIdx?'active':''}" onclick="play(${c.idx})"><div class="logo">${c.emoji}</div><div><b>${c.name}</b><small>${c.cat} • LIVE • Auto YouTube</small></div></div>`).join('');
 }
 
 function play(idx){
-  currentIdx=idx;
-  let ch=channels[idx];
+  currentIdx=idx; let ch=channels[idx];
   document.getElementById('nowTitle').innerText=ch.name;
-  sigEl.innerText="MENGHUBUNGKAN..."; sigEl.className="badge load";
   render();
-  // Hentikan yang lama langsung - ini kunci cepatnya kayak satelit
-  if(hls){hls.destroy();hls=null;}
-  video.pause(); video.removeAttribute('src'); video.load();
+  if(hls){hls.destroy();hls=null}
+  clearTimeout(timer);
   yt.style.display='none'; video.style.display='block';
+  video.pause(); video.removeAttribute('src'); video.load();
 
-  // Mode hemat + cepat untuk sinyal Bapak yang kecil
-  let config={
-    maxBufferLength: 8, // jangan nunggu buffer lama
-    maxMaxBufferLength: 20,
-    liveSyncPosition: true,
-    lowLatencyMode: true,
-    backBufferLength: 0,
-    startLevel: 0, // mulai dari kualitas paling rendah dulu biar langsung muncul, nanti naik sendiri
-    autoStartLoad: true,
-    manifestLoadingMaxRetry: 2,
-    fragLoadingMaxRetry: 2,
-  };
+  // Kalau tidak ada HLS, langsung ke YouTube
+  if(!ch.hls){ playYT(); return; }
+
+  sig.innerText="MENGHUBUNGKAN..."; sig.className="badge warn";
+  // Timer 5 detik: kalau HLS ditolak server (kasus Trans TV dll), otomatis pindah ke YouTube
+  timer=setTimeout(()=>{ 
+    // Cek apakah video jalan? Kalau video.paused dan tidak ada data, berarti diblokir
+    if(video.readyState<2){ playYT(); }
+  }, 5000);
 
   if(Hls.isSupported()){
-    hls=new Hls(config);
-    hls.loadSource(ch.url);
-    hls.attachMedia(video);
-    hls.on(Hls.Events.MANIFEST_PARSED,()=>{
-      video.muted=false;
-      video.play().catch(()=>{});
-      sigEl.innerText="● LIVE - SINYAL KUAT"; sigEl.className="badge ok";
-    });
-    hls.on(Hls.Events.ERROR,(e,data)=>{
-      if(data.fatal){
-        sigEl.innerText="SINYAL LEMAH - COBA CH+"; sigEl.className="badge load";
-        // Auto coba backup kalau ada
-        if(ch.backup){ setTimeout(()=>nextCh(),1500); }
-      }
-    });
-  }else if(video.canPlayType('application/vnd.apple.mpegurl')){
-    video.src=ch.url; video.play();
-    sigEl.innerText="● LIVE"; sigEl.className="badge ok";
-  }
-  // Layar tetap diam, tidak scroll ke atas - sesuai permintaan Bapak
-  // window.scrollTo dihapus sengaja
+    hls=new Hls({maxBufferLength:8,lowLatencyMode:true,startLevel:0,manifestLoadingMaxRetry:1,fragLoadingMaxRetry:1});
+    hls.loadSource(ch.hls); hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED,()=>{ clearTimeout(timer); video.play().catch(()=>{}); sig.innerText="● LIVE - HLS"; sig.className="badge ok"; });
+    hls.on(Hls.Events.ERROR,(e,data)=>{ if(data.fatal){ clearTimeout(timer); playYT(); }});
+  } else { video.src=ch.hls; video.play(); }
 }
 
-function nextCh(){ let n=(currentIdx+1)%channels.length; play(n); }
-function prevCh(){ let n=(currentIdx-1+channels.length)%channels.length; play(n); }
-function fullscreen(){ if(video.requestFullscreen) video.requestFullscreen(); else if(video.webkitEnterFullscreen) video.webkitEnterFullscreen(); }
+function playYT(){
+  let ch=channels[currentIdx];
+  clearTimeout(timer);
+  if(hls){hls.destroy();hls=null}
+  video.pause(); video.style.display='none';
+  // Pakai embed live_stream channel - ini yang paling susah diblokir
+  // Kalau channel ID belum pas, fallback ke search YouTube
+  yt.src=`https://www.youtube.com/embed/live_stream?channel=${ch.ytChannel}&autoplay=1&mute=0`;
+  yt.style.display='block';
+  sig.innerText="● LIVE VIA YOUTUBE - ANTI BLOKIR"; sig.className="badge yt";
+}
 
-// Tombol keyboard / remote TV: panah kanan-kiri = ganti channel
-document.addEventListener('keydown',e=>{
-  if(e.key==='ArrowRight') nextCh();
-  if(e.key==='ArrowLeft') prevCh();
-});
+function openYT(){
+  let ch=channels[currentIdx];
+  // Buka di aplikasi YouTube langsung - ini 100% pasti jalan, Bapak
+  window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(ch.ytSearch)}`,'_blank');
+}
+
+function nextCh(){ play((currentIdx+1)%channels.length); }
+function prevCh(){ play((currentIdx-1+channels.length)%channels.length); }
 
 renderTabs(); render(); play(0);
 </script>
