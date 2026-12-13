@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TV Dunia - Bapak</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#0f0f0f;color:white}
+  header{background:#e50914;padding:15px;text-align:center;position:sticky;top:0;z-index:10}
+  header h1{font-size:20px}
+  header p{font-size:12px;opacity:.8}
+  .search{padding:10px}
+  .search input{width:100%;padding:12px;border-radius:10px;border:none;outline:none;font-size:15px}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding:0 10px 10px;scrollbar-width:none}
+  .tabs button{white-space:nowrap;padding:8px 16px;border-radius:20px;border:none;background:#222;color:white;cursor:pointer}
+  .tabs button.active{background:#e50914}
+  video{width:100%;aspect-ratio:16/9;background:black}
+  .now{padding:10px}
+  .now h3{font-size:16px;margin-bottom:2px}
+  .now span{font-size:12px;color:#aaa}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+  .card{background:#1c1c1c;border-radius:12px;overflow:hidden;cursor:pointer;border:2px solid transparent}
+  .card.active{border-color:#e50914}
+  .card img{width:100%;height:70px;object-fit:contain;background:white;padding:8px}
+  .card div{padding:8px}
+  .card b{font-size:13px;display:block}
+  .card small{color:#aaa;font-size:11px}
+  footer{padding:20px;text-align:center;color:#666;font-size:11px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📺 TV DUNIA</h1>
+  <p>Seluruh Dunia - Gratis - Untuk Bapak</p>
+</header>
+
+<video id="player" controls autoplay playsinline poster="https://via.placeholder.com/1280x720?text=Pilih+Channel+Dibawah"></video>
+
+<div class="now">
+  <h3 id="nowTitle">Silahkan Pilih Channel</h3>
+  <span id="nowCat">Klik salah satu channel di bawah</span>
+</div>
+
+<div class="search">
+  <input id="searchBox" placeholder="Cari TV... contoh: Trans, CNN, Al Jazeera..." oninput="render()">
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="grid" id="grid"></div>
+
+<footer>TV Dunia v1.0 - Menggunakan stream publik yang legal / open source.<br>Jika ada channel yang mati, coba channel lain.</footer>
+
+<script>
+const channels = [
+  // INDONESIA
+  {name:"TVRI Nasional", cat:"Indonesia", logo:"https://upload.wikimedia.org/wikipedia/commons/9/92/TVRI_Logo.png", url:"https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8"},
+  {name:"Trans TV", cat:"Indonesia", logo:"https://upload.wikimedia.org/wikipedia/commons/8/8f/Trans_TV_logo.png", url:"https://video.detik.com/trans-tv.m3u8"},
+  {name:"Trans 7", cat:"Indonesia", logo:"https://upload.wikimedia.org/wikipedia/commons/6/6e/Trans7_logo.png", url:"https://video.detik.com/trans7.m3u8"},
+  {name:"CNN Indonesia", cat:"Indonesia", logo:"https://upload.wikimedia.org/wikipedia/commons/4/4e/CNN_Indonesia_logo.png", url:"https://live.cnnindonesia.com/livecnn/smil:cnntv.smil/playlist.m3u8"},
+  {name:"Metro TV", cat:"Indonesia", logo:"https://upload.wikimedia.org/wikipedia/commons/6/68/MetroTV_logo.png", url:"https://cdn.jakarta-stream.com/metrotv.m3u8"},
+  {name:"Kompas TV", cat:"Indonesia", logo:"https://upload.wikimedia.org/wikipedia/commons/3/3f/Kompas_TV_logo.png", url:"https://cdn.jakarta-stream.com/kompastv.m3u8"},
+  {name:"SCTV", cat:"Indonesia", logo:"https://upload.wikimedia.org/wikipedia/commons/5/5f/SCTV_logo.png", url:"https://video.sctv.co.id/sctv.m3u8"},
+  {name:"Indosiar", cat:"Indonesia", logo:"https://upload.wikimedia.org/wikipedia/commons/7/7b/Indosiar_logo.png", url:"https://video.indosiar.co.id/indosiar.m3u8"},
+
+  // BERITA DUNIA
+  {name:"Al Jazeera English", cat:"Berita Dunia", logo:"https://upload.wikimedia.org/wikipedia/commons/9/9d/Al_Jazeera_English_logo.png", url:"https://live-hls-web-aje.getaj.net/AJE/index.m3u8"},
+  {name:"BBC World News", cat:"Berita Dunia", logo:"https://upload.wikimedia.org/wikipedia/commons/5/5d/BBC_World_News_logo.png", url:"https://vs-hls-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_world_news_front/"},
+  {name:"CNN International", cat:"Berita Dunia", logo:"https://upload.wikimedia.org/wikipedia/commons/b/b1/CNN_logo.png", url:"https://cnn-cnninternational-1-eu.rakuten.wurl.com/playlist.m3u8"},
+  {name:"France 24 English", cat:"Berita Dunia", logo:"https://upload.wikimedia.org/wikipedia/commons/0/0d/France_24_logo.png", url:"https://cdn.klowdtv.net/803B48A/n1.klowdtv.net/live1/france24_oori/smil:france24_oori.smil/playlist.m3u8"},
+  {name:"DW English", cat:"Berita Dunia", logo:"https://upload.wikimedia.org/wikipedia/commons/9/9a/DW_logo.png", url:"https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8"},
+  {name:"NHK World Japan", cat:"Berita Dunia", logo:"https://upload.wikimedia.org/wikipedia/commons/6/6e/NHK_World.png", url:"https://nhkworld.webcdn.stream.ne.jp/www11/nhkworld-tv/global/263941/live.m3u8"},
+  {name:"RT News", cat:"Berita Dunia", logo:"https://upload.wikimedia.org/wikipedia/commons/5/5a/RT_logo.png", url:"https://rt-glb.rttv.com/dvr/rtn/11.m3u8"},
+  {name:"TRT World", cat:"Berita Dunia", logo:"https://upload.wikimedia.org/wikipedia/commons/2/22/TRT_World_logo.png", url:"https://tv-trtworld.live.trt.com.tr/master.m3u8"},
+
+  // TIMUR TENGAH / ISLAMI
+  {name:"Al Arabiya", cat:"Timur Tengah", logo:"https://upload.wikimedia.org/wikipedia/commons/7/7a/Al_Arabiya_logo.png", url:"https://live.alarabiya.net/alarabiya.smil/playlist.m3u8"},
+  {name:"Makkah Live", cat:"Timur Tengah", logo:"https://upload.wikimedia.org/wikipedia/commons/5/5a/Kaaba.png", url:"https://win.holanda-central.com:1936/mekkah/mekkah/playlist.m3u8"},
+  {name:"Madinah Live", cat:"Timur Tengah", logo:"https://upload.wikimedia.org/wikipedia/commons/5/5a/Kaaba.png", url:"https://win.holanda-central.com:1936/madinah/madinah/playlist.m3u8"},
+
+  // AMERIKA
+  {name:"Bloomberg TV", cat:"Amerika", logo:"https://upload.wikimedia.org/wikipedia/commons/9/9a/Bloomberg_Television_logo.png", url:"https://bloomberg-bloomberg-1-us.rakuten.wurl.com/playlist.m3u8"},
+  {name:"ABC News Live", cat:"Amerika", logo:"https://upload.wikimedia.org/wikipedia/commons/3/36/ABC_News_logo.png", url:"https://content.uplynk.com/channel/3324f2467c414329b3b0cecd14745f36.m3u8"},
+  {name:"NBC News Now", cat:"Amerika", logo:"https://upload.wikimedia.org/wikipedia/commons/5/5d/NBC_News_logo.png", url:"https://nbc-news-now.linear-streaming.com/playlist.m3u8"},
+
+  // OLAHRAGA & HIBURAN
+  {name:"Red Bull TV", cat:"Hiburan", logo:"https://upload.wikimedia.org/wikipedia/commons/6/6b/Red_Bull_TV_logo.png", url:"https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8"},
+  {name:"Fashion TV", cat:"Hiburan", logo:"https://upload.wikimedia.org/wikipedia/commons/6/6e/FashionTV_logo.png", url:"https://fashiontv-fashiontv-1-us.samsung.wurl.com/playlist.m3u8"},
+
+  // ANAK
+  {name:"Kids - Pluto Toons", cat:"Anak", logo:"https://upload.wikimedia.org/wikipedia/commons/6/6a/Pluto_TV_logo.png", url:"https://service-stitcher.clusters.pluto.tv/v1/stitch/embed/hls/channel/5e4e54a6e2b3d8001c3c8b7f/master.m3u8?appName=web&appVersion=unknown&clientTime=0&deviceDNT=0&deviceId=123&deviceMake=Chrome&deviceModel=web&deviceType=web&deviceVersion=unknown&includeExtendedEvents=false&lat=&lon=&partnerId=web&serverSideAds=false&userId=123"},
+];
+
+let activeCat = "Semua";
+let cats = ["Semua", ...new Set(channels.map(c=>c.cat))];
+let video = document.getElementById('player');
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = cats.map(c=>`<button class="${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+function setCat(c){ activeCat=c; renderTabs(); render(); }
+function render(){
+  let q = document.getElementById('searchBox').value.toLowerCase();
+  let list = channels.filter(c => (activeCat==="Semua" || c.cat===activeCat) && c.name.toLowerCase().includes(q));
+  document.getElementById('grid').innerHTML = list.map((c,i)=>`
+    <div class="card" onclick="play(${channels.indexOf(c)}, this)">
+      <img src="${c.logo}" onerror="this.src='https://via.placeholder.com/300x100?text=TV'">
+      <div><b>${c.name}</b><small>${c.cat} • LIVE</small></div>
+    </div>`).join('') || '<p style="padding:20px">Tidak ditemukan, Bapak.</p>';
+}
+function play(idx, el){
+  document.querySelectorAll('.card').forEach(x=>x.classList.remove('active'));
+  if(el) el.classList.add('active');
+  let ch = channels[idx];
+  document.getElementById('nowTitle').innerText = ch.name;
+  document.getElementById('nowCat').innerText = ch.cat + " • LIVE • " + ch.url;
+  if(Hls.isSupported()){
+    if(window.hls) window.hls.destroy();
+    window.hls = new Hls();
+    window.hls.loadSource(ch.url);
+    window.hls.attachMedia(video);
+    window.hls.on(Hls.Events.MANIFEST_PARSED, ()=> video.play());
+  } else if(video.canPlayType('application/vnd.apple.mpegurl')){
+    video.src = ch.url; video.play();
+  }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+renderTabs(); render();
+</script>
+</body>
+</html>
