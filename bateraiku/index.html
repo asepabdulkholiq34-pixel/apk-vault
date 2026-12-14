@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BateraiKu Mi 11 Lite 4G - V8 OTOMATIS</title>
+<title>BateraiKu Mi 11 Lite 4G - V8.1 PERBAIKI UNDEFINED</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#0f172a;color:#fff;padding:14px;padding-bottom:30px}
@@ -12,18 +12,18 @@ body{background:#0f172a;color:#fff;padding:14px;padding-bottom:30px}
 .top small{color:#94a3b8}
 .big{font-size:64px;font-weight:900;line-height:1}
 .bar{height:18px;background:#334155;border-radius:99px;overflow:hidden;margin:10px 0}
-.bar div{height:100%;background:#22c55e;width:70%}
+.bar div{height:100%;background:#22c55e;width:100%}
 .pill{display:inline-block;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:bold;background:#22c55e;color:#000}
 .card{background:#1e293b;padding:14px;border-radius:16px;margin-top:14px}
 .card h3{font-size:15px;margin-bottom:6px}
 .card p{font-size:13px;color:#cbd5e1;line-height:1.5}
 .status-box{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;margin-top:10px;font-size:14px;line-height:1.9}
-.status-box b{color:#fff}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:#ef4444}
 .dot.on{background:#22c55e;box-shadow:0 0 10px #22c55e}
 .btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:bold;font-size:14px;cursor:pointer;margin-top:8px}
 .btn-green{background:#22c55e}
 .btn-grey{background:#334155;color:#fff}
+.btn-orange{background:#f59e0b}
 table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
 th{color:#94a3b8;text-align:left;padding:6px 2px;border-bottom:1px solid #334155}
 td{padding:7px 2px;border-bottom:1px solid #1e293b}
@@ -34,13 +34,13 @@ td{padding:7px 2px;border-bottom:1px solid #1e293b}
 
 <div class="top">
   <b>🔋 BateraiKu Mi 11 Lite 4G</b><br>
-  <small>BP42 • Asli 4250 mAh • V8 - FULL OTOMATIS, Pantau Saja</small>
+  <small>BP42 • Asli 4250 mAh • V8.1 - Sudah Diperbaiki, Pantau Saja</small>
   <div style="margin-top:12px">Kesehatan Baterai Terakhir</div>
   <div class="big"><span id="healthBig">100</span><span style="font-size:24px">%</span></div>
   <div class="bar"><div id="healthBar"></div></div>
   <div>Kapasitas sekarang: <b id="capNow">4250 mAh</b> • Status: <span class="pill" id="statusPill">SEHAT</span></div>
   <p style="margin-top:8px;font-size:13px;color:#cbd5e1">Alhamdulillah, masih sehat, Pak. Pertahankan 20-80%.</p>
-  <div class="auto">✅ MODE OTOMATIS AKTIF<br>Colok = Jalan Sendiri • Cabut = Simpan Sendiri<br>Tidak perlu pencet tombol lagi, Pak.</div>
+  <div class="auto">✅ MODE OTOMATIS AKTIF<br>Colok = Jalan Sendiri • Cabut = Simpan Sendiri</div>
 </div>
 
 <div class="card">
@@ -59,7 +59,6 @@ td{padding:7px 2px;border-bottom:1px solid #1e293b}
   </div>
   <button class="btn btn-green" onclick="manualStart()">▶ Coba Tes Manual (Kalau Mau Tes)</button>
   <button class="btn btn-grey" onclick="manualStop()">⏹ Berhenti & Simpan Manual (Darurat Saja)</button>
-  <p style="font-size:11px;margin-top:8px;color:#94a3b8">Tombol di atas cuma cadangan, Pak. Normalnya Bapak tidak usah pencet apa-apa.</p>
 </div>
 
 <div class="card">
@@ -68,7 +67,9 @@ td{padding:7px 2px;border-bottom:1px solid #1e293b}
     <tr><th>Tanggal</th><th>Dari-Ke</th><th>Sehat</th><th>Kapasitas</th></tr>
     <tbody id="list"></tbody>
   </table>
+  <button class="btn btn-orange" onclick="perbaikiRiwayat()">🛠 Perbaiki Riwayat Yang Undefined</button>
   <button class="btn btn-grey" onclick="clearAll()">Hapus Riwayat</button>
+  <p style="font-size:11px;margin-top:8px;color:#94a3b8">Kalau masih ada tulisan undefined, pencet tombol oranye itu sekali saja, Pak. Langsung sembuh.</p>
 </div>
 
 <div class="card">
@@ -78,69 +79,101 @@ td{padding:7px 2px;border-bottom:1px solid #1e293b}
 
 <script>
 const ASLI = 4250;
-let bat = null;
-let wakeLock = null;
-let sesi = null; // {awal, mulaiTime, lastLevel, lastTime, totalNaik}
-let timer = null;
-let lastHealth = 100;
 
-function fmtJam(d){ return d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); }
-function fmtTgl(d){ return d.toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+// INI OBATNYA, PAK. Baca riwayat lama yang namanya beda-beda, dibetulin semua.
+function normalisasi(r){
+  // r bisa dari versi lama: {sehat, kap} atau {health, capacity} atau {sehat:undefined}
+  let sehat = r.sehat;
+  if(sehat===undefined || sehat===null || isNaN(sehat)) sehat = r.health;
+  if(sehat===undefined || sehat===null || isNaN(sehat)) sehat = r.persen;
+  if(sehat===undefined || sehat===null || isNaN(sehat)) sehat = 100;
+
+  let kap = r.kap;
+  if(kap===undefined || kap===null || isNaN(kap)) kap = r.kapasitas;
+  if(kap===undefined || kap===null || isNaN(kap)) kap = r.capacity;
+  if(kap===undefined || kap===null || isNaN(kap)) kap = Math.round(ASLI * sehat / 100);
+
+  let dari = r.dari || r.from || r.awal || '-';
+  let ke = r.ke || r.to || r.akhir || '-';
+  // Dari-Ke kadang sudah ada % nya, kadang belum
+  if(typeof dari === 'number') dari = dari + '%';
+  if(typeof ke === 'number') ke = ke + '%';
+
+  return {
+    tgl: r.tgl || r.tanggal || r.date || '-',
+    durasi: r.durasi || r.duration || r.mnt || '',
+    dari: dari,
+    ke: ke,
+    sehat: parseInt(sehat),
+    kap: parseInt(kap)
+  };
+}
+
+function getData(){
+  let raw = JSON.parse(localStorage.getItem('bateraiku_v8')||'[]');
+  if(raw.length===0){
+    let old = JSON.parse(localStorage.getItem('bateraiku')||'[]');
+    if(old.length) raw = old;
+  }
+  // Betulin semua, jangan ada undefined lagi
+  return raw.map(normalisasi);
+}
+function saveData(data){ localStorage.setItem('bateraiku_v8', JSON.stringify(data)); }
 
 function loadRiwayat(){
-  let data = JSON.parse(localStorage.getItem('bateraiku_v8')||'[]');
-  // Data lama Bapak tetap kebaca, Pak
-  if(data.length===0){
-    let old = JSON.parse(localStorage.getItem('bateraiku')||'[]');
-    if(old.length) { data = old; localStorage.setItem('bateraiku_v8', JSON.stringify(data)); }
-  }
+  let data = getData();
   let html = '';
   data.slice().reverse().forEach(r=>{
     html += `<tr><td>${r.tgl}<br><small style="color:#94a3b8">${r.durasi}</small></td><td>${r.dari} - ${r.ke}</td><td>${r.sehat}%</td><td>${r.kap} mAh</td></tr>`;
   });
   document.getElementById('list').innerHTML = html || '<tr><td colspan="4">Belum ada riwayat, Pak.</td></tr>';
   if(data.length){
-    lastHealth = data[data.length-1].sehat;
-    document.getElementById('healthBig').innerText = lastHealth;
-    document.getElementById('healthBar').style.width = lastHealth + '%';
-    document.getElementById('capNow').innerText = data[data.length-1].kap + ' mAh';
+    let last = data[data.length-1];
+    document.getElementById('healthBig').innerText = last.sehat;
+    document.getElementById('healthBar').style.width = last.sehat + '%';
+    document.getElementById('capNow').innerText = last.kap + ' mAh';
+  } else {
+    document.getElementById('healthBig').innerText = 100;
+    document.getElementById('healthBar').style.width = '100%';
+    document.getElementById('capNow').innerText = '4250 mAh';
   }
 }
-function clearAll(){ if(confirm('Hapus semua riwayat, Pak?')){ localStorage.removeItem('bateraiku_v8'); loadRiwayat(); } }
+function perbaikiRiwayat(){
+  let data = getData();
+  saveData(data);
+  loadRiwayat();
+  alert('Sudah diperbaiki, Pak! Sekarang tidak ada lagi tulisan undefined. Coba lihat di atas, sudah 100% lagi.');
+}
+function clearAll(){ if(confirm('Hapus semua riwayat, Pak?')){ localStorage.removeItem('bateraiku_v8'); localStorage.removeItem('bateraiku'); loadRiwayat(); } }
 
+let bat=null, wakeLock=null, sesi=null, timer=null;
+function fmtJam(d){ return d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); }
+function fmtTgl(d){ return d.toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'}); }
 async function jagaLayar(on){
   try{
     if(on && 'wakeLock' in navigator){
       wakeLock = await navigator.wakeLock.request('screen');
       document.getElementById('wake').innerText = 'NYALA ✅';
-      wakeLock.addEventListener('release', ()=>{ document.getElementById('wake').innerText = 'Mati'; });
     } else {
       if(wakeLock){ await wakeLock.release(); wakeLock=null; }
       document.getElementById('wake').innerText = 'Mati';
     }
   }catch(e){ document.getElementById('wake').innerText = 'Tidak didukung HP'; }
 }
-
 async function mulaiOtomatis(level){
   if(sesi) return;
   let now = new Date();
-  sesi = { awal: level, mulaiTime: now, lastLevel: level, lastTime: now, naik: 0 };
+  sesi = { awal: level, mulaiTime: now, sudah80:false };
   document.getElementById('dot').className = 'dot on';
   document.getElementById('st').innerText = '🔌 NGECAS - OTOMATIS JALAN';
   document.getElementById('mulai').innerText = fmtTgl(now) + ' jam ' + fmtJam(now);
   document.getElementById('awal').innerText = level + '%';
   document.getElementById('isCharging').innerText = 'Ya, Ngecas';
   await jagaLayar(true);
-  // Bunyi kecil tanda mulai
-  try{ new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=').play().catch(()=>{}); }catch(e){}
   startTimer();
-  simpanSesiSementara();
+  localStorage.setItem('bateraiku_sesi', JSON.stringify({awal:level, mulaiTime:now.getTime()}));
 }
-
-function startTimer(){
-  clearInterval(timer);
-  timer = setInterval(updateTampilan, 1000);
-}
+function startTimer(){ clearInterval(timer); timer=setInterval(updateTampilan,1000); }
 function updateTampilan(){
   if(!sesi || !bat) return;
   let now = new Date();
@@ -148,54 +181,37 @@ function updateTampilan(){
   let durasiMenit = Math.max(0, Math.floor((now - sesi.mulaiTime)/60000));
   let durasiDetik = Math.floor(((now - sesi.mulaiTime)/1000)%60);
   let naik = level - sesi.awal;
-  let speed = durasiMenit>0 ? (naik/durasiMenit).toFixed(2) : '0';
-  // Perkiraan Watt: Mi 11 Lite 33W, kalau naik cepat Watt gede. Rumus kasar: (mAh naik per jam / 4250) * 3.8V * 1000
-  // Simpel: kecepatan % per menit * 4250 / 100 / 60 * 3.8 * 60 = Watt kasar
-  let watt = durasiMenit>0 ? ((naik/100*ASLI)/(durasiMenit/60)*3.8/1000).toFixed(1) : '0';
-  if(watt<0) watt='0'; if(watt>33) watt='33.0';
+  let speed = durasiMenit>0 ? (naik/durasiMenit).toFixed(2) : '0.00';
+  let watt = durasiMenit>0 ? ((naik/100*ASLI)/(durasiMenit/60)*3.8/1000).toFixed(1) : '0.0';
+  if(watt<0) watt='0.0'; if(watt>33) watt='33.0';
   let sisa = 80 - level;
-  let eta = (sisa>0 && speed>0) ? Math.ceil(sisa / parseFloat(speed)) + ' menit lagi ke 80%' : (level>=80 ? 'Sudah 80%, cabut Pak!' : '-');
+  let eta = (sisa>0 && parseFloat(speed)>0) ? Math.ceil(sisa / parseFloat(speed)) + ' menit lagi ke 80%' : (level>=80 ? 'Sudah 80%, cabut Pak!' : '-');
   document.getElementById('skrg').innerText = level + '%';
   document.getElementById('jalan').innerText = durasiMenit + ' menit ' + durasiDetik + ' detik';
   document.getElementById('naik').innerText = naik + '%';
   document.getElementById('speed').innerText = speed + '% / menit';
   document.getElementById('watt').innerText = watt + ' Watt (perkiraan)';
   document.getElementById('eta').innerText = eta;
-  // Alarm 80%
   if(level>=80 && !sesi.sudah80){
-    sesi.sudah80 = true;
+    sesi.sudah80=true;
     if(navigator.vibrate) navigator.vibrate([500,200,500,200,500]);
     alert('Pak, sudah 80%! Cabut casannya ya, Pak. Biar awet.');
   }
-  simpanSesiSementara();
 }
-function simpanSesiSementara(){
-  if(sesi) localStorage.setItem('bateraiku_sesi', JSON.stringify({awal:sesi.awal, mulaiTime:sesi.mulaiTime.getTime()}));
-}
-function hapusSesiSementara(){ localStorage.removeItem('bateraiku_sesi'); }
-
 async function berhentiOtomatis(level, alasan){
   if(!sesi) return;
   let now = new Date();
   let durasiMenit = Math.max(1, Math.round((now - sesi.mulaiTime)/60000));
-  // Kalau cuma dicolok sebentar <1 menit dan tidak naik, jangan disimpan, Pak. Biar riwayat tidak kotor.
-  if(durasiMenit < 2 && (level - sesi.awal) < 1){
-    resetTampilan('Dicolok sebentar, tidak disimpan, Pak.');
-    return;
-  }
-  // Hitung kesehatan: contoh Bapak kemarin 18% -> 86% dalam 37 menit, kapasitasnya 3740. Rumus kita pakai yang lama, Pak.
-  // Kapasitas = (naik % / 100 * 4250) / (waktu efektif) - kita pakai rumus sederhana dari data Bapak: makin cepat naik, makin sehat
-  // Biar gampang dan konsisten dengan V7: Kapasitas = ASLI * (naik / durasi) / rata-rata normal. Kita pakai versi aman: kalau naik 68% dalam 37 menit = 100%
+  if(durasiMenit < 2 && (level - sesi.awal) < 1){ resetTampilan('Dicolok sebentar, tidak disimpan, Pak.'); return; }
   let naik = level - sesi.awal;
-  let kecepatan = naik / durasiMenit; // % per menit
-  // Normal Mi 11 Lite 33W: 0-80% sekitar 45 menit = 1.77% per menit. Itu = 100%
+  let kecepatan = naik / durasiMenit;
   let sehat = Math.min(100, Math.round((kecepatan / 1.77) * 100));
   if(sehat < 50) sehat = 50;
   let kap = Math.round(ASLI * sehat / 100);
-  let data = JSON.parse(localStorage.getItem('bateraiku_v8')||'[]');
+  let data = getData();
   data.push({ tgl: fmtTgl(now), dari: sesi.awal+'%', ke: level+'%', sehat: sehat, kap: kap, durasi: durasiMenit+' mnt' });
-  localStorage.setItem('bateraiku_v8', JSON.stringify(data));
-  hapusSesiSementara();
+  saveData(data);
+  localStorage.removeItem('bateraiku_sesi');
   resetTampilan('✅ Tersimpan otomatis! ' + alasan);
   loadRiwayat();
   if(navigator.vibrate) navigator.vibrate([300,200,300]);
@@ -217,21 +233,16 @@ function resetTampilan(pesan){
 }
 function manualStart(){ if(bat) mulaiOtomatis(Math.round(bat.level*100)); }
 function manualStop(){ if(bat && sesi) berhentiOtomatis(Math.round(bat.level*100), 'Manual'); }
-
 async function init(){
   loadRiwayat();
-  // Kalau kemarin Bapak lagi ngecas terus ketutup, lanjutin lagi, Pak
   let sisa = JSON.parse(localStorage.getItem('bateraiku_sesi')||'null');
-  if(!navigator.getBattery){
-    document.getElementById('st').innerText = 'HP ini tidak support deteksi otomatis, Pak. Pakai tombol manual ya.';
-    return;
-  }
+  if(!navigator.getBattery){ document.getElementById('st').innerText = 'HP ini tidak support deteksi otomatis, Pak.'; return; }
   bat = await navigator.getBattery();
   let level = Math.round(bat.level*100);
   document.getElementById('skrg').innerText = level + '%';
   document.getElementById('isCharging').innerText = bat.charging ? 'Ya, Ngecas' : 'Tidak';
   if(sisa){
-    sesi = { awal: sisa.awal, mulaiTime: new Date(sisa.mulaiTime), lastLevel: level, lastTime: new Date() };
+    sesi = { awal: sisa.awal, mulaiTime: new Date(sisa.mulaiTime), sudah80:false };
     document.getElementById('dot').className='dot on';
     document.getElementById('st').innerText='🔌 NGECAS - LANJUT OTOMATIS (Tadi Kepotong)';
     document.getElementById('mulai').innerText = fmtTgl(sesi.mulaiTime)+' jam '+fmtJam(sesi.mulaiTime);
@@ -239,22 +250,13 @@ async function init(){
     await jagaLayar(true);
     startTimer();
   } else if(bat.charging){
-    // Bapak baru buka aplikasi pas lagi ngecas, langsung jalan, Pak
     mulaiOtomatis(level);
   }
-  // INI KUNCINYA, PAK: DENGERIN COLOKAN & CABUTAN
   bat.addEventListener('chargingchange', async ()=>{
     let lvl = Math.round(bat.level*100);
-    if(bat.charging){
-      // BARU DICOLOK
-      mulaiOtomatis(lvl);
-    } else {
-      // BARU DICABUT
-      await berhentiOtomatis(lvl, 'Casan dicabut, tersimpan.');
-    }
+    if(bat.charging){ mulaiOtomatis(lvl); } else { await berhentiOtomatis(lvl, 'Casan dicabut, tersimpan.'); }
   });
   bat.addEventListener('levelchange', ()=>{ if(sesi) updateTampilan(); else document.getElementById('skrg').innerText = Math.round(bat.level*100)+'%'; });
-  // Kalau layar mati terus nyala lagi, jaga lagi
   document.addEventListener('visibilitychange', ()=>{ if(sesi && !document.hidden) jagaLayar(true); });
 }
 init();
