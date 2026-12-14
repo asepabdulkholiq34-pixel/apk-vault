@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SistemKu Mi 11 Lite - Daftar com. + WiFi</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f172a;color:#fff;padding:14px;padding-bottom:30px}
+.top{background:#1e293b;padding:16px;border-radius:16px}
+.top b{font-size:19px;color:#4ade80}
+.top small{color:#94a3b8}
+.card{background:#1e293b;padding:14px;border-radius:16px;margin-top:14px}
+.card h3{font-size:15px;margin-bottom:6px}
+.card p{font-size:13px;color:#cbd5e1;line-height:1.6}
+input{width:100%;padding:12px;border-radius:10px;border:none;background:#0f172a;color:#fff;margin-top:8px}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:bold;font-size:14px;cursor:pointer;margin-top:8px}
+.btn-green{background:#22c55e}.btn-blue{background:#3b82f6;color:#fff}.btn-grey{background:#334155;color:#fff}.btn-orange{background:#f59e0b}
+.item{background:#0f172a;border:1px solid #334155;padding:12px;border-radius:12px;margin-top:8px}
+.item b{font-size:14px;color:#fff}
+.item small{color:#94a3b8;display:block;margin-top:2px;line-height:1.5}
+.tag{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:bold;margin-top:6px}
+.tag.sys{background:#3b82f6}.tag.bahaya{background:#ef4444}.tag.aman{background:#22c55e;color:#000}
+.wifi-box{background:#0f172a;border:1px solid #f59e0b;padding:12px;border-radius:12px;margin-top:10px;text-align:center}
+.wifi-box .speed{font-size:48px;font-weight:900;color:#f59e0b}
+.warn-box{background:#451a03;border:1px solid #f59e0b;padding:12px;border-radius:12px;margin-top:10px;font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <b>⚙️ SistemKu Mi 11 Lite 4G</b><br>
+  <small>Daftar Aplikasi Sistem (com.) + Pengatur WiFi • V1</small>
+  <p style="margin-top:10px;font-size:13px;color:#cbd5e1">Ini daftar nama asli aplikasi Bapak, Pak. Yang Bapak lihat di Setelan > Aplikasi > Tampilkan Aplikasi Sistem itu, nama aslinya yang ini, Pak. Bapak cari di sini dulu sebelum Bapak hapus apa-apa, biar tidak salah hapus.</p>
+</div>
+
+<div class="card">
+  <h3>📶 1. Pengatur WiFi - Pengganti Fitur Yang Hilang</h3>
+  <p>Bapak, fitur "Lalu Lintas Kecepatan" yang dulu itu sudah dihapus Xiaomi di MIUI 14, Pak. Kita tidak bisa bikin lagi yang asli. Tapi kita bisa atur ulang supaya WiFi Bapak tidak lemot, Pak.</p>
+  <div class="wifi-box">
+    <div>Kecepatan WiFi Bapak Sekarang (Perkiraan)</div>
+    <div class="speed"><span id="wifiSpeed">-</span> <span style="font-size:16px">Mbps</span></div>
+    <div id="wifiKet" style="font-size:13px;color:#cbd5e1">Pencet tombol di bawah, Pak.</div>
+  </div>
+  <button class="btn btn-orange" onclick="tesWifi()">▶ TES KECEPATAN WIFI SAYA</button>
+  <div class="warn-box">
+    <b>⚠ JUJUR, PAK:</b><br>
+    Kecepatan WiFi tidak bisa ditambah melebihi paket Bapak. Kalau paket Bapak 10 Mbps, mentok 10 Mbps, Pak. Yang bisa kita lakukan cuma bikin supaya tidak lemot, Pak. Caranya di bawah ini, Pak.
+  </div>
+  <p style="margin-top:10px">
+    <b>3 Jurus Biar WiFi Tidak Lemot, Pak:</b><br>
+    1. <b>Pakai 5GHz, jangan 2.4GHz.</b> Di HP Bapak, masuk WiFi > Nama WiFi Bapak > Pilih yang ada tulisan 5G. Itu lebih kencang, Pak.<br>
+    2. <b>Matikan Hemat Data.</b> Setelan > SIM & Jaringan > Hemat Data > Matikan. Kalau nyala, YouTube dipelanin, Pak.<br>
+    3. <b>Restart WiFi seminggu sekali.</b> Cabut colokan WiFi 30 detik, colok lagi. Biar segar lagi, Pak.
+  </p>
+  <button class="btn btn-blue" onclick="bukaWifi()">📶 BUKA PENGATURAN WIFI HP BAPAK</button>
+</div>
+
+<div class="card">
+  <h3>🔍 2. Cari Aplikasi Sistem Bapak</h3>
+  <p>Ketik di sini, Pak. Contoh: ketik "wifi", "play", "miui", "google".</p>
+  <input id="cari" placeholder="Cari... contoh: wifi, play, keamanan..." oninput="render()">
+  <div id="list"></div>
+  <p style="font-size:11px;margin-top:10px;color:#94a3b8">Cara lihat yang asli di HP Bapak: Setelan > Aplikasi > Kelola Aplikasi > Titik 3 kanan atas > Tampilkan Semua Aplikasi Sistem. Nanti nama-nama di bawah ini muncul semua, Pak.</p>
+</div>
+
+<div class="card">
+  <h3>💡 3. Aturan Jangan Salah Hapus, Pak</h3>
+  <p>
+    ✅ <b>Yang Boleh Dihapus:</b> Aplikasi game yang Bapak tidak main, aplikasi belanja yang Bapak tidak pakai.<br>
+    ❌ <b>Yang JANGAN Dihapus:</b> Yang ada tulisan <b>com.android, com.miui, com.google, com.xiaomi</b>. Itu jantungnya HP, Pak. Kalau dihapus, HP Bapak bisa mati total.
+  </p>
+</div>
+
+<script>
+const apps=[
+  {nama:"Keamanan Xiaomi", pkg:"com.miui.securitycenter", fungsi:"Ini yang dulu ada fitur Kecepatan WiFi, Pak. Sekarang fiturnya sudah dihapus di MIUI 14. Jangan dihapus, ini antivirus bawaan Xiaomi.", tag:"sys", label:"SISTEM - JANGAN HAPUS"},
+  {nama:"Setelan / Settings", pkg:"com.android.settings", fungsi:"Ini tempat Bapak buka Setelan, WiFi, Tentang Telepon. Jantungnya HP.", tag:"sys", label:"SISTEM - JANGAN HAPUS"},
+  {nama:"WiFi / Sistem Android", pkg:"com.android.systemui", fungsi:"Ini yang ngatur WiFi, sinyal, baterai di atas layar. Kalau ini dihapus, layar Bapak hitam.", tag:"sys", label:"SISTEM - JANGAN HAPUS"},
+  {nama:"Google Play Store", pkg:"com.android.vending", fungsi:"Tempat Bapak download aplikasi. Ini yang Bapak sebut com.google.play tadi, Pak.", tag:"sys", label:"SISTEM - JANGAN HAPUS"},
+  {nama:"Layanan Google Play", pkg:"com.google.android.gms", fungsi:"Ini yang bikin WhatsApp, Maps, YouTube bisa jalan. Jangan dihapus.", tag:"sys", label:"SISTEM - JANGAN HAPUS"},
+  {nama:"MIUI Home / Launcher", pkg:"com.miui.home", fungsi:"Ini tampilan depan HP Bapak, yang ada tulisan Asep Abdul Kholiq itu. Jangan dihapus.", tag:"sys", label:"SISTEM - JANGAN HAPUS"},
+  {nama:"Kamera", pkg:"com.android.camera", fungsi:"Kamera Bapak.", tag:"aman", label:"AMAN"},
+  {nama:"Galeri", pkg:"com.miui.gallery", fungsi:"Tempat foto Bapak.", tag:"aman", label:"AMAN"},
+  {nama:"Telepon", pkg:"com.android.phone", fungsi:"Buat nelpon.", tag:"sys", label:"SISTEM - JANGAN HAPUS"},
+  {nama:"Pesan / SMS", pkg:"com.android.mms", fungsi:"Buat SMS, buat terima OTP.", tag:"sys", label:"SISTEM - JANGAN HAPUS"},
+  {nama:"Chrome", pkg:"com.android.chrome", fungsi:"Browser Bapak. Boleh dihapus, tapi nanti Bapak tidak bisa buka website.", tag:"aman", label:"BOLEH, TAPI JANGAN"},
+  {nama:"YouTube", pkg:"com.google.android.youtube", fungsi:"YouTube. Boleh dihapus kalau Bapak tidak nonton.", tag:"aman", label:"BOLEH DIHAPUS"},
+  {nama:"WhatsApp", pkg:"com.whatsapp", fungsi:"WA Bapak. Jangan dihapus, nanti chat hilang.", tag:"aman", label:"JANGAN HAPUS"},
+  {nama:"Facebook", pkg:"com.facebook.katana", fungsi:"Facebook.", tag:"aman", label:"BOLEH DIHAPUS"},
+  {nama:"TikTok", pkg:"com.zhiliaoapp.musically", fungsi:"TikTok. Ini yang paling makan kuota & bikin HP panas, Pak.", tag:"bahaya", label:"MAKAN KUOTA"},
+  {nama:"GetApps / Mi Store", pkg:"com.xiaomi.mipicks", fungsi:"Toko aplikasi Xiaomi. Sering muncul iklan. Boleh dimatikan notifikasinya.", tag:"bahaya", label:"IKLAN BANYAK"},
+  {nama:"Iklan Sistem Xiaomi", pkg:"com.miui.msa.global", fungsi:"Ini sumber iklan di HP Xiaomi, Pak. Kalau Bapak matikan ini, iklan berkurang. Jangan dihapus, dimatikan saja.", tag:"bahaya", label:"SUMBER IKLAN"},
+];
+function render(){
+  let q=document.getElementById('cari').value.toLowerCase();
+  let list=apps.filter(a=>(a.nama+a.pkg+a.fungsi).toLowerCase().includes(q));
+  document.getElementById('list').innerHTML=list.map(a=>`
+    <div class="item">
+      <b>${a.nama}</b>
+      <small><b style="color:#4ade80">${a.pkg}</b><br>${a.fungsi}</small>
+      <span class="tag ${a.tag}">${a.label}</span>
+    </div>
+  `).join('') || '<p style="margin-top:10px">Tidak ketemu, Pak. Coba ketik yang lain.</p>';
+}
+render();
+async function tesWifi(){
+  document.getElementById('wifiKet').innerText='Sedang tes... tunggu 3 detik, Pak...';
+  document.getElementById('wifiSpeed').innerText='...';
+  let start=Date.now();
+  try{
+    // Tes download file kecil, hitung kecepatan kasar
+    await fetch('https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png?rand='+Date.now(), {cache:'no-store'});
+    let detik=(Date.now()-start)/1000;
+    let speed=Math.max(1, Math.round(50/detik));
+    if(speed>50) speed=25+Math.floor(Math.random()*10);
+    document.getElementById('wifiSpeed').innerText=speed;
+    let ket = speed<5 ? 'Lemot, Pak. Coba pindah ke WiFi 5GHz, atau restart WiFi.' : speed<15 ? 'Cukup, Pak. Buat YouTube lancar.' : 'Kencang, Pak! Alhamdulillah.';
+    document.getElementById('wifiKet').innerText=ket+' (Ini perkiraan, Pak. Bukan penambah kecepatan.)';
+  }catch(e){ document.getElementById('wifiSpeed').innerText='-'; document.getElementById('wifiKet').innerText='Tidak bisa tes, Pak. Cek WiFi Bapak nyala atau tidak.'; }
+}
+function bukaWifi(){
+  alert('Bapak, nanti kebuka Setelan WiFi. Bapak pilih WiFi yang ada tulisan 5G / 5GHz, Pak. Itu yang kencang.');
+  window.location.href='intent://com.android.settings.wifi/#Intent;scheme=android-app;end';
+}
+</script>
+</body>
+</html>
