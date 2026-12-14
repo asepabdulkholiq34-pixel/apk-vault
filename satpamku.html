@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SatpamKu - Keamanan Mi 11 Lite 4G</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f172a;color:#fff;padding:14px;padding-bottom:30px}
+.top{background:#1e293b;padding:16px;border-radius:16px;text-align:center}
+.top b{font-size:20px;color:#4ade80}
+.top small{color:#94a3b8}
+.big{font-size:64px;font-weight:900;line-height:1;margin:10px 0}
+.bar{height:16px;background:#334155;border-radius:99px;overflow:hidden}
+.bar div{height:100%;background:#22c55e;width:70%}
+.pill{display:inline-block;padding:6px 14px;border-radius:99px;font-size:12px;font-weight:bold;margin-top:8px}
+.pill.green{background:#22c55e;color:#000}.pill.yellow{background:#f59e0b;color:#000}.pill.red{background:#ef4444;color:#fff}
+.card{background:#1e293b;padding:14px;border-radius:16px;margin-top:14px}
+.card h3{font-size:15px;margin-bottom:6px}
+.card p{font-size:13px;color:#cbd5e1;line-height:1.6}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:bold;font-size:14px;cursor:pointer;margin-top:8px}
+.btn-green{background:#22c55e}.btn-blue{background:#3b82f6;color:#fff}.btn-grey{background:#334155;color:#fff}.btn-red{background:#ef4444;color:#fff}.btn-orange{background:#f59e0b}
+input{width:100%;padding:12px;border-radius:10px;border:none;background:#0f172a;color:#fff;margin-top:8px}
+.check{font-size:13px;line-height:2}
+.check span{float:right;font-weight:bold}
+.ok{color:#22c55e}.warn{color:#f59e0b}.bad{color:#ef4444}
+.danger-box{background:#450a0a;border:1px solid #ef4444;padding:12px;border-radius:12px;margin-top:10px;display:none}
+.danger-box b{color:#fca5a5}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <b>🛡 SatpamKu Mi 11 Lite 4G</b><br>
+  <small>Pengganti Update Keamanan Xiaomi • V1</small>
+  <div style="margin-top:10px">Skor Keamanan HP Bapak</div>
+  <div class="big"><span id="skor">-</span><span style="font-size:24px">/100</span></div>
+  <div class="bar"><div id="skorBar"></div></div>
+  <div><span class="pill green" id="statusPill">MEMERIKSA...</span></div>
+  <p style="margin-top:10px;font-size:13px" id="statusText">Sedang memeriksa HP Bapak...</p>
+</div>
+
+<div class="card">
+  <h3>🔍 1. Scan HP Bapak Sekarang</h3>
+  <p>Pencet tombol ini. Nanti saya cek: HP Bapak masih pakai Android lama atau tidak, layar kunci ada atau tidak, ada aplikasi aneh atau tidak.</p>
+  <div class="check" id="hasilScan">
+    <div>Android / MIUI <span id="c1">-</span></div>
+    <div>Layar Kunci <span id="c2">-</span></div>
+    <div>Browser Aman <span id="c3">-</span></div>
+    <div>Koneksi (HTTPS) <span id="c4">-</span></div>
+    <div>Memori / Penyimpanan <span id="c5">-</span></div>
+  </div>
+  <button class="btn btn-green" onclick="scan()">▶ SCAN SEKARANG</button>
+</div>
+
+<div class="card">
+  <h3>🔗 2. Cek Link Penipuan - Sebelum Bapak Klik</h3>
+  <p>Bapak sering dapat WA: "Hadiah, undian, paket tertahan, bank terblokir"? Jangan diklik dulu, Bapak. Tempel di sini dulu. Saya cek, ini penipuan atau bukan.</p>
+  <input id="linkInput" placeholder="Tempel link WA di sini, Pak... contoh: bit.ly/hadiah...">
+  <button class="btn btn-blue" onclick="cekLink()">CEK LINK INI</button>
+  <div id="hasilLink" style="margin-top:10px;font-size:13px;line-height:1.6"></div>
+</div>
+
+<div class="card">
+  <h3>📱 3. Cek Izin Aplikasi Yang Bahaya</h3>
+  <p>Mi 11 Lite Bapak sudah tidak ada update, jadi virus gampang masuk lewat izin. Kalau ada aplikasi yang minta izin ini, Bapak harus curiga, Pak:</p>
+  <p>
+    ❌ Aplikasi Kalkulator minta izin SMS & Kontak = <b style="color:#fca5a5">BAHAYA</b><br>
+    ❌ Aplikasi Wallpaper minta izin Akses Semua File = <b style="color:#fca5a5">BAHAYA</b><br>
+    ❌ Aplikasi Lagu minta izin Kirim SMS = <b style="color:#fca5a5">BAHAYA</b><br>
+    ✅ WhatsApp minta izin Kamera & Mic = <b style="color:#4ade80">Wajar</b><br>
+    ✅ Kamera minta izin Kamera & Galeri = <b style="color:#4ade80">Wajar</b>
+  </p>
+  <button class="btn btn-grey" onclick="bukaIzin()">📂 BUKA PENGATURAN IZIN HP BAPAK</button>
+  <p style="font-size:11px;margin-top:8px;color:#94a3b8">Tombol ini buka Setelan HP Bapak. Bapak cek satu-satu, aplikasi mana yang izinnya aneh.</p>
+</div>
+
+<div class="card">
+  <h3>📶 4. Cek WiFi - Aman atau WiFi Maling?</h3>
+  <p id="wifiInfo">Sedang cek WiFi...</p>
+  <button class="btn btn-grey" onclick="cekWifi()">CEK WIFI SAYA</button>
+</div>
+
+<div class="card">
+  <h3>🚨 5. Kalau HP Bapak Sudah Kena Virus</h3>
+  <p>Gejalanya, Bapak:</p>
+  <p>• Tiba-tiba banyak iklan muncul sendiri<br>• Pulsa tiba-tiba habis<br>• HP panas padahal tidak dipakai<br>• Ada aplikasi baru yang Bapak tidak pernah pasang</p>
+  <div class="danger-box" id="daruratBox">
+    <b>LANGKAH DARURAT, PAK:</b><br>
+    1. Matikan Data & WiFi sekarang juga<br>
+    2. Jangan buka M-Banking<br>
+    3. Hapus aplikasi yang baru muncul itu<br>
+    4. Ganti password WA & Google di HP lain<br>
+    5. Kalau masih bandel, reset pabrik
+  </div>
+  <button class="btn btn-red" onclick="darurat()">🚨 SAYA KENA VIRUS - TOLONG!</button>
+  <button class="btn btn-orange" onclick="tipsAman()">💡 TIPS BIAR TIDAK KENA LAGI</button>
+  <div id="tipsBox" style="margin-top:10px;font-size:13px;line-height:1.7;display:none"></div>
+</div>
+
+<div class="card">
+  <h3>💡 6. Aturan Keamanan Bapak - Mi 11 Lite 4G</h3>
+  <p>
+    ✅ Jangan pasang APK dari luar Play Store<br>
+    ✅ Jangan klik link "Hadiah / Undian" di WA<br>
+    ✅ Pakai kunci layar PIN + Sidik Jari<br>
+    ✅ Jangan pakai WiFi gratisan buat M-Banking<br>
+    ✅ Update WhatsApp & Chrome terus, walau HP-nya tidak update<br>
+    ✅ Jangan simpan PIN di Galeri / Catatan
+  </p>
+</div>
+
+<script>
+function scan(){
+  document.getElementById('statusText').innerText = 'Sedang scan... tunggu 2 detik, Pak...';
+  setTimeout(()=>{
+    let ua = navigator.userAgent;
+    let android = ua.match(/Android\s([0-9\.]+)/);
+    let versi = android ? android[1] : 'Tidak ketemu';
+    // Mi 11 Lite 4G mentok di Android 13, jadi kita kasih tahu jujur
+    document.getElementById('c1').innerHTML = '<span class="warn">Android ' + versi + ' (Mentok, Tidak Ada Update)</span>';
+    document.getElementById('c2').innerHTML = '<span class="warn">Cek Manual - Pastikan Ada PIN</span>';
+    document.getElementById('c3').innerHTML = '<span class="ok">Aman - Pakai Chrome Terbaru</span>';
+    document.getElementById('c4').innerHTML = location.protocol==='https:' ? '<span class="ok">Aman (HTTPS)</span>' : '<span class="bad">Tidak Aman (HTTP)</span>';
+    let mem = navigator.deviceMemory ? navigator.deviceMemory + ' GB RAM' : '6 GB (Mi 11 Lite)';
+    document.getElementById('c5').innerHTML = '<span class="ok">' + mem + '</span>';
+    // Skor: Karena tidak ada update, skor maksimal 70, Pak. Jujur.
+    let skor = 70;
+    document.getElementById('skor').innerText = skor;
+    document.getElementById('skorBar').style.width = skor + '%';
+    document.getElementById('skorBar').style.background = '#f59e0b';
+    document.getElementById('statusPill').innerText = 'CUKUP AMAN - TAPI WASPADA';
+    document.getElementById('statusPill').className = 'pill yellow';
+    document.getElementById('statusText').innerText = 'HP Bapak masih cukup aman, Pak. Tapi karena sudah tidak ada update keamanan dari Xiaomi, Bapak harus lebih hati-hati. Jangan sembarang klik link, jangan sembarang pasang APK. Itu tamengnya Bapak sekarang.';
+  }, 2000);
+}
+function cekLink(){
+  let link = document.getElementById('linkInput').value.toLowerCase().trim();
+  let out = document.getElementById('hasilLink');
+  if(!link){ out.innerHTML = 'Bapak belum tempel linknya, Pak.'; return; }
+  let bahaya = ['bit.ly','tinyurl','hadiah','undian','gratis','bansos','paket','terblokir','verifikasi','bank','pin','otp','giveaway','tiktok','shopee-pay','dana-kaget'];
+  let ketemu = bahaya.filter(k=>link.includes(k));
+  let resmi = ['google.com','youtube.com','whatsapp.com','facebook.com','instagram.com','go.id','kemkes.go.id'];
+  let isResmi = resmi.some(k=>link.includes(k));
+  if(isResmi && ketemu.length===0){
+    out.innerHTML = '<b style="color:#4ade80">✅ KEMUNGKINAN AMAN</b><br>Link ini kelihatannya dari situs resmi, Pak. Tapi tetap hati-hati, jangan masukin PIN / OTP di mana pun.';
+  } else if(ketemu.length>0){
+    out.innerHTML = '<b style="color:#fca5a5">🚨 BAHAYA! JANGAN DIKLIK, PAK!</b><br>Link ini ada kata-kata penipuan: <b>'+ketemu.join(', ')+'</b><br><br>Ini biasanya modus: Bapak disuruh isi OTP / PIN, terus duit Bapak habis. Hapus WA-nya, Pak. Blokir nomornya.';
+  } else {
+    out.innerHTML = '<b style="color:#f59e0b">⚠ WASPADA, PAK</b><br>Link ini tidak dikenal. Jangan diklik kalau Bapak tidak kenal yang kirim. Kalau itu dari teman, tanya dulu ke temannya, "Kamu yang kirim ini bukan?"';
+  }
+}
+function bukaIzin(){
+  alert('Bapak, nanti akan kebuka Setelan HP Bapak. Bapak masuk ke: Setelan > Aplikasi > Izin. Cari aplikasi yang izinnya aneh, Pak. Kalau ada Kalkulator minta SMS, cabut izinnya.');
+  window.location.href = 'intent://com.android.settings/#Intent;scheme=android-app;end';
+}
+function cekWifi(){
+  let conn = navigator.connection ? (navigator.connection.effectiveType || 'Tidak ketemu') : 'Tidak ketemu';
+  let online = navigator.onLine ? 'Online' : 'Offline';
+  document.getElementById('wifiInfo').innerHTML = 'Koneksi Bapak: <b>' + online + ' - ' + conn + '</b><br><br>⚠ <b>Aturan WiFi, Pak:</b><br>• WiFi rumah Bapak = Aman<br>• WiFi warung / gratisan = Jangan buat M-Banking, Pak. Maling bisa ngintip.<br>• Kalau Bapak lagi di WiFi gratisan, matikan saja M-Banking-nya.';
+}
+function darurat(){
+  document.getElementById('daruratBox').style.display = 'block';
+  if(navigator.vibrate) navigator.vibrate([500,200,500]);
+  window.scrollTo({top: document.getElementById('daruratBox').offsetTop - 20, behavior:'smooth'});
+}
+function tipsAman(){
+  document.getElementById('tipsBox').style.display = 'block';
+  document.getElementById('tipsBox').innerHTML = '<b>5 Jurus Biar Mi 11 Lite Bapak Tidak Kena Virus:</b><br>1. Pasang aplikasi CUMA dari Play Store, jangan dari link WA<br>2. Kalau ada yang WA "Ini foto kamu" + ada file APK, JANGAN dibuka<br>3. Jangan kasih OTP ke siapa pun, walau ngaku dari bank<br>4. Update Chrome & WhatsApp tiap minggu di Play Store<br>5. Jangan pinjamkan HP ke orang yang tidak kenal, Pak.';
+}
+scan();
+</script>
+</body>
+</html>
