@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>APK BuilderKu - Gudang Java / Kotlin Bapak</title>
+<title>APK BuilderKu V1.1 - 3 File Tersimpan Semua</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#0f172a;color:#fff;padding:14px;padding-bottom:30px}
@@ -14,152 +14,121 @@ body{background:#0f172a;color:#fff;padding:14px;padding-bottom:30px}
 .card h3{font-size:15px;margin-bottom:6px}
 .card p{font-size:13px;color:#cbd5e1;line-height:1.6}
 input,select,textarea{width:100%;padding:12px;border-radius:10px;border:none;background:#0f172a;color:#fff;margin-top:8px;font-size:13px}
-textarea{height:200px;font-family:monospace;line-height:1.5}
+textarea{height:180px;font-family:monospace;line-height:1.5}
 .btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:bold;font-size:14px;cursor:pointer;margin-top:8px}
 .btn-green{background:#22c55e}.btn-blue{background:#3b82f6;color:#fff}.btn-grey{background:#334155;color:#fff}.btn-orange{background:#f59e0b}
 .item{background:#0f172a;border:1px solid #334155;padding:12px;border-radius:12px;margin-top:8px}
-.item b{font-size:14px}
-.item small{color:#94a3b8;display:block;line-height:1.5}
-.code{background:#000;color:#4ade80;padding:12px;border-radius:10px;font-family:monospace;font-size:11px;white-space:pre-wrap;overflow-x:auto;margin-top:8px;line-height:1.5;max-height:300px;overflow-y:auto}
+.item b{font-size:14px}.item small{color:#94a3b8;display:block;line-height:1.5}
+.code{background:#000;color:#4ade80;padding:12px;border-radius:10px;font-family:monospace;font-size:11px;white-space:pre-wrap;margin-top:8px;line-height:1.5;max-height:300px;overflow-y:auto}
+.fix{background:#14532d;border:1px solid #22c55e;padding:12px;border-radius:12px;font-size:13px;line-height:1.6;margin-top:10px}
 .warn{background:#451a03;border:1px solid #f59e0b;padding:12px;border-radius:12px;font-size:13px;line-height:1.6;margin-top:10px}
-.okbox{background:#14532d;border:1px solid #22c55e;padding:12px;border-radius:12px;font-size:13px;line-height:1.6;margin-top:10px}
-.tab{display:flex;gap:8px;margin-top:10px}
-.tab button{flex:1;padding:10px;border:none;border-radius:10px;background:#334155;color:#fff;cursor:pointer}
-.tab button.active{background:#22c55e;color:#000;font-weight:bold}
+.label{font-size:12px;font-weight:bold;color:#4ade80;margin-top:12px;display:block}
 </style>
 </head>
 <body>
 
 <div class="top">
-  <b>🏗️ APK BuilderKu - Gudang Java / Kotlin</b><br>
-  <small>Buat Bapak • Simpan File Java / Kotlin • Siap Di-Build Jadi APK</small>
-  <div class="okbox">✅ <b>INI YANG BISA, PAK:</b><br>
-  Aplikasi ini tempat nyimpen file Java / Kotlin Bapak. Sama kayak GitHub, tapi di HP Bapak saja. Bapak tulis kodenya di sini, tersimpan, tidak hilang.<br><br>
-  ⚠ <b>INI YANG TIDAK BISA, PAK:</b><br>
-  Aplikasi ini tidak bisa pencet BUILD langsung jadi APK di dalam HP. Karena tukangnya (Gradle + Android SDK) cuma ada di laptop, di Android Studio. Nanti file dari sini Bapak bawa ke laptop, baru di-build di sana.</div>
+  <b>🏗️ APK BuilderKu V1.1 - Sudah Dibetulkan</b><br>
+  <small>Gudang Java / Kotlin Bapak • 3 File Tersimpan Semua</small>
+  <div class="fix">✅ <b>SUDAH DIBETULKAN, PAK:</b><br>
+  Kemarin salah saya, Pak. Bapak simpan cuma 1 file saja, yang terakhir dibuka. Makanya pas Bapak buka LIHAT SEMUA FILE, File 1 Manifest-nya kosong, File 2 sama File 3 isinya sama semua.<br>
+  Sekarang sudah betul, Pak. Bapak isi 3 kotak di bawah, pencet SIMPAN sekali, 3 file langsung tersimpan semua. Tidak hilang lagi.</div>
 </div>
 
 <div class="card">
   <h3>1. Bikin Project Baru Bapak</h3>
-  <p>Isi ini dulu, Pak. Ini yang nanti jadi nama `com.`-nya di Kelola Aplikasi.</p>
-  <input id="appName" placeholder="Nama Aplikasi: Contoh WiFi Dialog Bapak">
-  <input id="pkgName" placeholder="Nama com.: Contoh com.bapak.wifidialog">
-  <select id="bahasa">
-    <option value="kotlin">Bahasa: Kotlin (Yang Baru, Disarankan Google)</option>
-    <option value="java">Bahasa: Java (Yang Lama)</option>
-  </select>
-  <div class="tab">
-    <button id="tabManifest" onclick="gantiTab('manifest')">AndroidManifest.xml</button>
-    <button id="tabMain" class="active" onclick="gantiTab('main')">MainActivity</button>
-    <button id="tabGradle" onclick="gantiTab('gradle')">build.gradle</button>
-  </div>
-  <textarea id="kode" placeholder="Tulis kode di sini, Pak..."></textarea>
-  <button class="btn btn-green" onclick="simpan()">💾 SIMPAN FILE INI</button>
-  <button class="btn btn-blue" onclick="contohWifi()">📶 ISI CONTOH WIFI DIALOG (Biar Bapak Tidak Kosong)</button>
+  <input id="appName" placeholder="Nama Aplikasi: Wifi dialog">
+  <input id="pkgName" placeholder="Nama com.: com.bapak.wifidialog">
+  <select id="bahasa"><option value="kotlin">Bahasa: Kotlin (Disarankan Google)</option><option value="java">Bahasa: Java (Yang Lama)</option></select>
+
+  <span class="label">📄 FILE 1: AndroidManifest.xml - KTP-nya Aplikasi</span>
+  <textarea id="kodeManifest"></textarea>
+
+  <span class="label">📄 FILE 2: MainActivity - Otaknya Aplikasi</span>
+  <textarea id="kodeMain"></textarea>
+
+  <span class="label">📄 FILE 3: build.gradle - Daftar Bahan Bangunannya</span>
+  <textarea id="kodeGradle"></textarea>
+
+  <button class="btn btn-green" onclick="simpan()">💾 SIMPAN 3 FILE SEKALIGUS</button>
+  <button class="btn btn-blue" onclick="contohWifi()">📶 ISI CONTOH WIFI DIALOG (Lengkap 3 File)</button>
   <button class="btn btn-orange" onclick="contohSistem()">⚙️ ISI CONTOH APLIKASI SISTEM</button>
-  <p id="pesanSimpan" style="font-size:13px;margin-top:8px;color:#4ade80"></p>
+  <p id="pesan" style="font-size:13px;margin-top:8px;color:#4ade80"></p>
 </div>
 
 <div class="card">
-  <h3>2. Gudang Project Bapak - Yang Sudah Tersimpan</h3>
-  <p>Bapak punya berapa project, muncul di sini semua, Pak. Tidak hilang walau HP dimatikan.</p>
+  <h3>2. Gudang Project Bapak</h3>
   <div id="list"></div>
 </div>
 
 <div class="card">
-  <h3>3. Cara Build Jadi APK - Baca Ini, Pak</h3>
-  <p>
-    <b>Langkah 1:</b> Bapak buka project di atas, Bapak pencet <b>LIHAT SEMUA FILE</b>. Nanti muncul 3 file lengkap.<br><br>
-    <b>Langkah 2:</b> Bapak salin 3 file itu ke laptop. Bapak buka Android Studio > New Project > Empty Activity.<br><br>
-    <b>Langkah 3:</b> Bapak tempel file-nya ke tempatnya masing-masing di Android Studio.<br><br>
-    <b>Langkah 4:</b> Di Android Studio, Bapak pencet <b>Build > Build App Bundle / APK > Build APK</b>. Tunggu 2-3 menit.<br><br>
-    <b>Langkah 5:</b> Keluar file `app.apk`. Bapak pindah ke HP, Bapak install. Nanti muncul di <b>Kelola Aplikasi</b>, Pak. Ada nama `com.`-nya, ada Penyimpanan, ada Baterai, ada Perizinan. Persis kayak yang Bapak mau.<br><br>
-    <b>Kalau mau jadi Aplikasi Sistem:</b> Itu harus root, Pak. Harus pindah APK ke `/system/app`. Bahaya, Pak. HP bisa mati. Saya tidak sarankan, Pak. Cukup jadi aplikasi biasa saja, Pak. Sudah muncul di Kelola Aplikasi kok.
-  </p>
-  <div class="warn"><b>Kenapa tidak bisa Build di HP saja, Pak?</b><br>
-  Karena Build itu butuh tukang yang gede, Pak. Namanya Gradle + Android SDK, ukurannya 5 GB lebih. Website di Chrome tidak boleh panggil tukang segede itu. Makanya harus di laptop, Pak. Itu aturan Google, bukan salah Bapak.</div>
+  <h3>3. Cara Build Jadi APK</h3>
+  <p>1. Buka project di atas, pencet LIHAT SEMUA FILE.<br>2. Salin 3 file itu ke laptop.<br>3. Buka Android Studio > New Project > Empty Activity.<br>4. Tempel 3 file itu di tempatnya.<br>5. Pencet Build > Build APK. Jadi APK, Pak. Install, muncul di Kelola Aplikasi.</p>
+  <div class="warn">⚠ Ingat, Pak: Aplikasi ini gudangnya saja. Bukan tukangnya. Tukangnya (Gradle + Android SDK) cuma ada di laptop. Jadi Bapak tetap harus ke laptop untuk Build, Pak.</div>
 </div>
 
 <script>
-let tabAktif='main';
-let contoh = {
-manifest: `<?xml version="1.0" encoding="utf-8"?>
-<!-- File: AndroidManifest.xml -->
-<!-- Ini KTP-nya aplikasi, Pak. Ini yang bikin dia muncul di Kelola Aplikasi -->
+const C_MANIFEST = `<?xml version="1.0" encoding="utf-8"?>
+<!-- FILE 1: AndroidManifest.xml - KTP-nya aplikasi -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.bapak.wifidialog">
-
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-
     <application
-        android:label="WiFi Dialog Bapak"
-        android:icon="@mipmap/ic_launcher"
-        android:theme="@style/Theme.AppCompat.Light">
-        <activity android:name=".MainActivity"
-            android:exported="true">
+        android:label="Wifi dialog"
+        android:icon="@mipmap/ic_launcher">
+        <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
     </application>
-</manifest>`,
-main_kotlin: `// File: MainActivity.kt - Bahasa Kotlin
-// Ini otaknya aplikasi WiFi Dialog Bapak
+</manifest>`;
+const C_MAIN_KOTLIN = `// FILE 2: MainActivity.kt - Otaknya Wifi dialog
 package com.bapak.wifidialog
-
 import android.os.Bundle
 import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-
-        // Kalau Bapak pencet tombol, muncul dialog WiFi
         val tombol = findViewById<Button>(R.id.btnWifi)
         tombol.setOnClickListener {
-            Toast.makeText(this, "Halo Pak, ini WiFi Dialog Bapak", Toast.LENGTH_SHORT).show()
-            // Di sini nanti Bapak taruh kode buat buka WiFi
+            Toast.makeText(this, "Halo Pak, ini Wifi dialog Bapak", Toast.LENGTH_SHORT).show()
+            // Buka Setelan WiFi
             // startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
         }
     }
-}`,
-main_java: `// File: MainActivity.java - Bahasa Java
-// Ini otaknya aplikasi WiFi Dialog Bapak
+}`;
+const C_MAIN_JAVA = `// FILE 2: MainActivity.java - Otaknya Wifi dialog
 package com.bapak.wifidialog;
-
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
-
 public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
         Button tombol = findViewById(R.id.btnWifi);
         tombol.setOnClickListener(v -> {
-            Toast.makeText(this, "Halo Pak, ini WiFi Dialog Bapak", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Halo Pak, ini Wifi dialog Bapak", Toast.LENGTH_SHORT).show();
         });
     }
-}`,
-gradle: `// File: build.gradle - Ini daftar bahan bangunannya, Pak
+}`;
+const C_GRADLE = `// FILE 3: build.gradle - Daftar bahan bangunannya
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
 }
-
 android {
     namespace 'com.bapak.wifidialog'
     compileSdk 33
-
     defaultConfig {
         applicationId "com.bapak.wifidialog"
         minSdk 24
@@ -167,86 +136,83 @@ android {
         versionCode 1
         versionName "1.0"
     }
-}`
-};
-function gantiTab(t){
-  tabAktif=t;
-  document.getElementById('tabManifest').className='';
-  document.getElementById('tabMain').className='';
-  document.getElementById('tabGradle').className='';
-  if(t==='manifest'){ document.getElementById('tabManifest').className='active'; document.getElementById('kode').value=contoh.manifest; }
-  if(t==='main'){ document.getElementById('tabMain').className='active'; let b=document.getElementById('bahasa').value; document.getElementById('kode').value = b==='kotlin' ? contoh.main_kotlin : contoh.main_java; }
-  if(t==='gradle'){ document.getElementById('tabGradle').className='active'; document.getElementById('kode').value=contoh.gradle; }
-}
+}`;
+
 function contohWifi(){
-  document.getElementById('appName').value='WiFi Dialog Bapak';
+  document.getElementById('appName').value='Wifi dialog';
   document.getElementById('pkgName').value='com.bapak.wifidialog';
   document.getElementById('bahasa').value='kotlin';
-  gantiTab('main');
-  document.getElementById('pesanSimpan').innerText='Sudah diisi contoh WiFi Dialog, Pak. Tinggal Bapak pencet SIMPAN.';
+  document.getElementById('kodeManifest').value=C_MANIFEST;
+  document.getElementById('kodeMain').value=C_MAIN_KOTLIN;
+  document.getElementById('kodeGradle').value=C_GRADLE;
+  document.getElementById('pesan').innerText='Sudah diisi lengkap 3 file, Pak. Tinggal pencet SIMPAN 3 FILE SEKALIGUS.';
 }
 function contohSistem(){
   document.getElementById('appName').value='Aplikasi Sistem Bapak';
   document.getElementById('pkgName').value='com.bapak.sistem';
   document.getElementById('bahasa').value='kotlin';
-  gantiTab('manifest');
-  document.getElementById('pesanSimpan').innerText='Sudah diisi contoh Aplikasi Sistem, Pak. Tinggal Bapak pencet SIMPAN.';
+  document.getElementById('kodeManifest').value=C_MANIFEST.replaceAll('com.bapak.wifidialog','com.bapak.sistem').replaceAll('Wifi dialog','Aplikasi Sistem Bapak');
+  document.getElementById('kodeMain').value=C_MAIN_KOTLIN.replaceAll('com.bapak.wifidialog','com.bapak.sistem');
+  document.getElementById('kodeGradle').value=C_GRADLE.replaceAll('com.bapak.wifidialog','com.bapak.sistem');
+  document.getElementById('pesan').innerText='Sudah diisi contoh Sistem, Pak.';
 }
-function getData(){ return JSON.parse(localStorage.getItem('builderku')||'[]'); }
-function saveData(d){ localStorage.setItem('builderku', JSON.stringify(d)); }
+function getData(){ return JSON.parse(localStorage.getItem('builderku_v11')||'[]'); }
+function saveData(d){ localStorage.setItem('builderku_v11', JSON.stringify(d)); }
 function simpan(){
   let nama=document.getElementById('appName').value.trim();
   let pkg=document.getElementById('pkgName').value.trim();
   let bahasa=document.getElementById('bahasa').value;
-  let kode=document.getElementById('kode').value;
-  if(!nama || !pkg){ alert('Bapak, isi dulu Nama Aplikasi sama Nama com.-nya, Pak. Contoh: WiFi Dialog Bapak, com.bapak.wifidialog'); return; }
+  let m=document.getElementById('kodeManifest').value;
+  let main=document.getElementById('kodeMain').value;
+  let g=document.getElementById('kodeGradle').value;
+  if(!nama||!pkg){ alert('Isi dulu Nama sama com.-nya, Pak.'); return; }
+  if(!m||!main||!g){ alert('Bapak, 3 kotak di bawah masih ada yang kosong, Pak. Isi dulu semua, biar tidak hilang lagi.'); return; }
   let data=getData();
-  // Kalau sudah ada nama yang sama, timpa saja
   let idx=data.findIndex(d=>d.pkg===pkg);
-  let item={nama, pkg, bahasa, kode, tab:tabAktif, tgl:new Date().toLocaleDateString('id-ID')};
+  let item={nama,pkg,bahasa,manifest:m,main:main,gradle:g,tgl:new Date().toLocaleDateString('id-ID')};
   if(idx>=0) data[idx]=item; else data.push(item);
   saveData(data);
-  document.getElementById('pesanSimpan').innerText='✅ Tersimpan, Pak! Project "'+nama+'" sudah masuk gudang. Tidak hilang walau HP dimatikan.';
+  document.getElementById('pesan').innerText='✅ Tersimpan, Pak! 3 file "'+nama+'" sudah masuk gudang semua. Tidak hilang lagi.';
   renderList();
 }
 function renderList(){
   let data=getData();
-  if(data.length===0){ document.getElementById('list').innerHTML='<p style="margin-top:10px">Belum ada project, Pak. Bapak bikin dulu di atas.</p>'; return; }
+  if(data.length===0){ document.getElementById('list').innerHTML='<p style="margin-top:10px">Belum ada project, Pak. Bapak pencet ISI CONTOH WIFI DIALOG dulu, terus SIMPAN.</p>'; return; }
   document.getElementById('list').innerHTML=data.map((d,i)=>`
-    <div class="item">
-      <b>${d.nama}</b>
-      <small>${d.pkg} • Bahasa: ${d.bahasa} • ${d.tgl}<br>File terakhir: ${d.tab}</small>
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <button class="btn btn-blue" style="flex:1;margin:0" onclick="lihat(${i})">📂 LIHAT SEMUA FILE</button>
-        <button class="btn btn-grey" style="flex:1;margin:0" onclick="hapus(${i})">Hapus</button>
-      </div>
-      <div id="detail${i}" style="display:none"></div>
-    </div>
+    <div class="item"><b>${d.nama}</b><small>${d.pkg} • ${d.bahasa} • ${d.tgl}<br>3 file tersimpan: Manifest, MainActivity, Gradle</small>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-blue" style="flex:1;margin:0" onclick="lihat(${i})">📂 LIHAT SEMUA FILE</button><button class="btn btn-grey" style="flex:1;margin:0" onclick="hapus(${i})">Hapus</button></div>
+    <div id="detail${i}" style="display:none"></div></div>
   `).join('');
 }
 function lihat(i){
-  let data=getData(); let d=data[i];
+  let d=getData()[i];
   let el=document.getElementById('detail'+i);
   if(el.style.display==='block'){ el.style.display='none'; return; }
   el.style.display='block';
-  // Tampilkan semua file lengkap, siap disalin ke Android Studio
   el.innerHTML=`
-    <div class="code">=== FILE 1: AndroidManifest.xml ===\n${contoh.manifest.replaceAll('com.bapak.wifidialog', d.pkg).replaceAll('WiFi Dialog Bapak', d.nama)}</div>
-    <div class="code">=== FILE 2: MainActivity (${d.bahasa}) ===\n${d.kode}</div>
-    <div class="code">=== FILE 3: build.gradle ===\n${contoh.gradle.replaceAll('com.bapak.wifidialog', d.pkg)}</div>
-    <p style="font-size:12px;margin-top:8px">Cara bawa ke laptop, Pak: Bapak salin 3 kotak di atas, Bapak tempel di Android Studio. Terus di Android Studio Bapak pencet Build > Build APK. Jadi APK, Pak.</p>
-    <button class="btn btn-green" onclick="salinProject(${i})">📋 SALIN SEMUA FILE (Buat Tempel di Laptop)</button>
+    <div class="code">=== FILE 1: AndroidManifest.xml ===\n${d.manifest}</div>
+    <div class="code">=== FILE 2: MainActivity (${d.bahasa}) ===\n${d.main}</div>
+    <div class="code">=== FILE 3: build.gradle ===\n${d.gradle}</div>
+    <button class="btn btn-green" onclick="salin(${i})">📋 SALIN SEMUA FILE (Buat Tempel di Laptop)</button>
+    <p style="font-size:12px;margin-top:8px">Sekarang sudah betul, Pak. File 1 isinya Manifest, File 2 isinya MainActivity, File 3 isinya Gradle. Tidak kecampur lagi.</p>
   `;
 }
-function salinProject(i){
-  let data=getData(); let d=data[i];
-  let teks=`PROJECT: ${d.nama}\nPACKAGE: ${d.pkg}\n\n=== AndroidManifest.xml ===\n${contoh.manifest}\n\n=== MainActivity ===\n${d.kode}\n\n=== build.gradle ===\n${contoh.gradle}`;
-  navigator.clipboard.writeText(teks).then(()=>{ alert('Sudah disalin, Pak! Bapak tinggal tempel di Android Studio di laptop.'); }).catch(()=>{ alert('HP Bapak tidak bisa salin otomatis, Pak. Bapak salin manual saja dari kotak di atas.'); });
+function salin(i){
+  let d=getData()[i];
+  let teks=`PROJECT: ${d.nama}\nPACKAGE: ${d.pkg}\n\n=== AndroidManifest.xml ===\n${d.manifest}\n\n=== MainActivity ===\n${d.main}\n\n=== build.gradle ===\n${d.gradle}`;
+  navigator.clipboard.writeText(teks).then(()=>alert('Sudah disalin, Pak! Tinggal tempel di Android Studio di laptop.')).catch(()=>alert('HP Bapak tidak bisa salin otomatis, Pak. Salin manual dari kotak di atas.'));
 }
-function hapus(i){
-  if(confirm('Hapus project ini, Pak?')){ let d=getData(); d.splice(i,1); saveData(d); renderList(); }
-}
-gantiTab('main');
+function hapus(i){ if(confirm('Hapus project ini, Pak?')){ let d=getData(); d.splice(i,1); saveData(d); renderList(); } }
+// Pindah data lama Bapak ke yang baru, biar tidak hilang
+(function(){
+  let lama=JSON.parse(localStorage.getItem('builderku')||'[]');
+  if(lama.length>0 && getData().length===0){
+    // Data lama cuma ada 1 file, kita taruh di Main saja, biar tidak hilang
+    let baru=lama.map(x=>({nama:x.nama,pkg:x.pkg,bahasa:x.bahasa,manifest:C_MANIFEST.replaceAll('com.bapak.wifidialog',x.pkg),main:x.kode,gradle:C_GRADLE.replaceAll('com.bapak.wifidialog',x.pkg),tgl:x.tgl||''}));
+    saveData(baru);
+  }
+})();
+contohWifi();
 renderList();
 </script>
 </body>
