@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser Saya</title>
+<style>
+    * { box-sizing: border-box; font-family: sans-serif; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; }
+
+  /* Layar PIN */
+  #layar-pin {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; background: #202124; color: white;
+  }
+  #layar-pin input {
+    font-size: 28px; text-align: center; width: 180px;
+    padding: 10px; border-radius: 8px; border: none; letter-spacing: 8px;
+  }
+  #layar-pin button {
+    margin-top: 16px; font-size: 18px; padding: 10px 32px;
+    border-radius: 20px; border: none; background: #8ab4f8; cursor: pointer;
+  }
+
+  /* Browser */
+  #browser { display: none; flex: 1; flex-direction: column; }
+  #tab-bar { background: #dee1e6; padding: 8px 8px 0; display: flex; gap: 4px; }
+  .tab {
+    background: white; padding: 8px 16px; border-radius: 10px 10px 0 0;
+    font-size: 14px; max-width: 200px; white-space: nowrap; overflow: hidden;
+  }
+  #toolbar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px; background: white; border-bottom: 1px solid #ddd;
+  }
+  #toolbar button {
+    border: none; background: none; font-size: 18px;
+    width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+  }
+  #toolbar button:hover { background: #eee; }
+  #alamat {
+    flex: 1; padding: 10px 16px; border: none; border-radius: 20px;
+    background: #f1f3f4; font-size: 15px; outline: none;
+  }
+  iframe { flex: 1; border: none; width: 100%; }
+</style>
+</head>
+<body>
+
+<div id="layar-pin">
+  <h2>🔒 Browser Terkunci</h2>
+  <input type="password" id="pin" inputmode="numeric" maxlength="6" placeholder="PIN">
+  <button onclick="cekPin()">Buka</button>
+  <p id="pesan"></p>
+</div>
+
+<div id="browser">
+  <div id="tab-bar">
+    <div class="tab">🌐 Tab Baru</div>
+  </div>
+  <div id="toolbar">
+    <button onclick="kembali()">←</button>
+    <button onclick="maju()">→</button>
+    <button onclick="muatUlang()">↻</button>
+    <input id="alamat" placeholder="Telusuri atau ketik alamat web"
+           onkeydown="if(event.key==='Enter') bukaAlamat()">
+    <button onclick="kunciLagi()" title="Kunci">🔒</button>
+  </div>
+  <iframe id="halaman" src="https://duckduckgo.com"></iframe>
+</div>
+
+<script>
+  const PIN_BENAR = "5814"; // ganti PIN kamu di sini
+  let salah = 0;
+  let terkunciSampai = 0;
+
+  function cekPin() {
+    const pesan = document.getElementById("pesan");
+    if (Date.now() < terkunciSampai) {
+      pesan.textContent = "Terkunci, tunggu sebentar.";
+      return;
+    }
+    if (document.getElementById("pin").value === PIN_BENAR) {
+      document.getElementById("layar-pin").style.display = "none";
+      document.getElementById("browser").style.display = "flex";
+      salah = 0;
+    } else {
+      salah++;
+      pesan.textContent = "PIN salah. Percobaan ke-" + salah + " dari 3.";
+      document.getElementById("pin").value = "";
+      if (salah >= 3) {
+        terkunciSampai = Date.now() + 10000;
+        salah = 0;
+        pesan.textContent = "3 kali salah. Terkunci 10 detik.";
+      }
+    }
+  }
+
+  function bukaAlamat() {
+    let teks = document.getElementById("alamat").value.trim();
+    let url;
+    if (teks.includes(".") && !teks.includes(" ")) {
+      url = teks.startsWith("http") ? teks : "https://" + teks;
+    } else {
+      url = "https://duckduckgo.com/?q=" + encodeURIComponent(teks);
+    }
+    document.getElementById("halaman").src = url;
+  }
+
+  function kembali() { history.back(); }
+  function maju() { history.forward(); }
+  function muatUlang() {
+    const f = document.getElementById("halaman");
+    f.src = f.src;
+  }
+  function kunciLagi() {
+    document.getElementById("browser").style.display = "none";
+    document.getElementById("layar-pin").style.display = "flex";
+    document.getElementById("pin").value = "";
+  }
+</script>
+
+</body>
+</html>
