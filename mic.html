@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mic Karaoke</title>
+<style>
+  body { font-family: sans-serif; text-align: center; background: #111; color: white; padding: 30px 20px; }
+  #tombol {
+    width: 180px; height: 180px; border-radius: 50%; border: none;
+    font-size: 22px; background: #e53935; color: white; cursor: pointer;
+  }
+  #tombol.nyala { background: #43a047; }
+  label { display: block; margin-top: 30px; font-size: 16px; }
+  input[type=range] { width: 80%; height: 30px; }
+  #status { color: #aaa; min-height: 24px; }
+</style>
+</head>
+<body>
+
+<h2>🎤 Mic Karaoke</h2>
+<button id="tombol" onclick="toggleMic()">MULAI</button>
+<p id="status">Sambungkan HP ke speaker Bluetooth dulu, lalu tekan MULAI</p>
+
+<label>🔊 Volume mic</label>
+<input type="range" id="volume" min="0" max="200" value="100">
+
+<label>🎵 Efek gema (echo)</label>
+<input type="range" id="gema" min="0" max="60" value="25">
+
+<script>
+  let ctx, stream, gainNode, echoGain;
+  let nyala = false;
+
+  async function toggleMic() {
+    const tombol = document.getElementById("tombol");
+    const status = document.getElementById("status");
+
+    if (nyala) {
+      stream.getTracks().forEach(t => t.stop());
+      ctx.close();
+      nyala = false;
+      tombol.textContent = "MULAI";
+      tombol.className = "";
+      status.textContent = "Mic mati.";
+      return;
+    }
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        }
+      });
+    } catch (e) {
+      status.textContent = "Izin mikrofon ditolak. Izinkan dulu di pengaturan browser.";
+      return;
+    }
+
+    ctx = new AudioContext({ latencyHint: "interactive" });
+    const sumber = ctx.createMediaStreamSource(stream);
+
+    gainNode = ctx.createGain();
+    gainNode.gain.value = document.getElementById("volume").value / 100;
+
+    // Efek gema: suara diulang setelah 0,18 detik, makin lama makin kecil
+    const delay = ctx.createDelay();
+    delay.delayTime.value = 0.18;
+    echoGain = ctx.createGain();
+    echoGain.gain.value = document.getElementById("gema").value / 100;
+
+    sumber.connect(gainNode);
+    gainNode.connect(ctx.destination);      // suara asli
+    gainNode.connect(delay);                // cabang gema
+    delay.connect(echoGain);
+    echoGain.connect(delay);                // gema berulang
+    echoGain.connect(ctx.destination);
+
+    nyala = true;
+    tombol.textContent = "🎤 NYALA";
+    tombol.className = "nyala";
+    status.textContent = "Mic nyala. Jauhkan HP dari speaker biar tidak berdengung.";
+  }
+
+  document.getElementById("volume").oninput = function() {
+    if (gainNode) gainNode.gain.value = this.value / 100;
+  };
+  document.getElementById("gema").oninput = function() {
+    if (echoGain) echoGain.gain.value = this.value / 100;
+  };
+</script>
+
+</body>
+</html>
