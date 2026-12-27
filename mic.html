@@ -6,31 +6,42 @@
 <title>Mic Karaoke</title>
 <style>
   body { font-family: sans-serif; text-align: center; background: #111; color: white; padding: 30px 20px; }
-  #tombol {
-    width: 180px; height: 180px; border-radius: 50%; border: none;
-    font-size: 22px; background: #e53935; color: white; cursor: pointer;
-  }
+  button { font-size: 18px; padding: 14px 28px; border-radius: 30px; border: none; margin: 8px; cursor: pointer; }
+  #tombol { background: #e53935; color: white; }
   #tombol.nyala { background: #43a047; }
-  label { display: block; margin-top: 30px; font-size: 16px; }
-  input[type=range] { width: 80%; height: 30px; }
-  #status { color: #aaa; min-height: 24px; }
+  #meter-luar { width: 80%; height: 24px; background: #333; margin: 20px auto; border-radius: 12px; overflow: hidden; }
+  #meter { height: 100%; width: 0%; background: #43a047; }
+  #status { color: #aaa; }
 </style>
 </head>
 <body>
 
 <h2>🎤 Mic Karaoke</h2>
-<button id="tombol" onclick="toggleMic()">MULAI</button>
-<p id="status">Sambungkan HP ke speaker Bluetooth dulu, lalu tekan MULAI</p>
+<button onclick="tesSuara()">🔊 TES SUARA</button>
+<button id="tombol" onclick="toggleMic()">MULAI MIC</button>
 
-<label>🔊 Volume mic</label>
-<input type="range" id="volume" min="0" max="200" value="100">
-
-<label>🎵 Efek gema (echo)</label>
-<input type="range" id="gema" min="0" max="60" value="25">
+<div id="meter-luar"><div id="meter"></div></div>
+<p id="status">1. Tekan TES SUARA, dengarkan keluar di speaker atau HP</p>
 
 <script>
-  let ctx, stream, gainNode, echoGain;
-  let nyala = false;
+  let ctx, stream, nyala = false;
+
+  function buatCtx() {
+    if (!ctx) ctx = new AudioContext({ latencyHint: "interactive" });
+    return ctx;
+  }
+
+  function tesSuara() {
+    const c = buatCtx();
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.frequency.value = 440;
+    g.gain.value = 0.3;
+    osc.connect(g); g.connect(c.destination);
+    osc.start(); osc.stop(c.currentTime + 1);
+    document.getElementById("status").textContent =
+      "Bunyi tadi keluar di speaker atau di HP?";
+  }
 
   async function toggleMic() {
     const tombol = document.getElementById("tombol");
@@ -38,58 +49,47 @@
 
     if (nyala) {
       stream.getTracks().forEach(t => t.stop());
-      ctx.close();
       nyala = false;
-      tombol.textContent = "MULAI";
+      tombol.textContent = "MULAI MIC";
       tombol.className = "";
-      status.textContent = "Mic mati.";
+      document.getElementById("meter").style.width = "0%";
       return;
     }
 
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false
-        }
-      });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (e) {
-      status.textContent = "Izin mikrofon ditolak. Izinkan dulu di pengaturan browser.";
+      status.textContent = "Gagal: " + e.name + " - " + e.message;
       return;
     }
 
-    ctx = new AudioContext({ latencyHint: "interactive" });
-    const sumber = ctx.createMediaStreamSource(stream);
+    const c = buatCtx();
+    const sumber = c.createMediaStreamSource(stream);
+    const gain = c.createGain();
+    gain.gain.value = 1.5;
+    sumber.connect(gain);
+    gain.connect(c.destination);
 
-    gainNode = ctx.createGain();
-    gainNode.gain.value = document.getElementById("volume").value / 100;
-
-    // Efek gema: suara diulang setelah 0,18 detik, makin lama makin kecil
-    const delay = ctx.createDelay();
-    delay.delayTime.value = 0.18;
-    echoGain = ctx.createGain();
-    echoGain.gain.value = document.getElementById("gema").value / 100;
-
-    sumber.connect(gainNode);
-    gainNode.connect(ctx.destination);      // suara asli
-    gainNode.connect(delay);                // cabang gema
-    delay.connect(echoGain);
-    echoGain.connect(delay);                // gema berulang
-    echoGain.connect(ctx.destination);
+    // Meteran: membuktikan mic menangkap suara atau tidak
+    const analyser = c.createAnalyser();
+    sumber.connect(analyser);
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    (function gambarMeter() {
+      if (!nyala) return;
+      analyser.getByteTimeDomainData(data);
+      let puncak = 0;
+      for (let i = 0; i < data.length; i++)
+        puncak = Math.max(puncak, Math.abs(data[i] - 128));
+      document.getElementById("meter").style.width =
+        Math.min(100, puncak * 2) + "%";
+      requestAnimationFrame(gambarMeter);
+    })();
 
     nyala = true;
-    tombol.textContent = "🎤 NYALA";
+    tombol.textContent = "🎤 MIC NYALA";
     tombol.className = "nyala";
-    status.textContent = "Mic nyala. Jauhkan HP dari speaker biar tidak berdengung.";
+    status.textContent = "Bicara sekarang. Meteran hijaunya bergerak tidak?";
   }
-
-  document.getElementById("volume").oninput = function() {
-    if (gainNode) gainNode.gain.value = this.value / 100;
-  };
-  document.getElementById("gema").oninput = function() {
-    if (echoGain) echoGain.gain.value = this.value / 100;
-  };
 </script>
 
 </body>
