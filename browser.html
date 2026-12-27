@@ -42,6 +42,7 @@
   td:last-child { text-align:right; font-weight:bold; }
   .tombol-luar { display:block; margin:14px auto; padding:12px 24px; border:none; border-radius:24px; background:#1a73e8; color:white; font-size:15px; }
   .peta-frame { width:100%; height:55dvh; border:none; border-radius:12px; }
+  .catatan { color:#666; font-size:13px; }
   #menu { position:absolute; top:96px; right:8px; background:white; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,.4); padding:8px 0; display:none; z-index:10; min-width:220px; }
   #menu button { display:block; width:100%; text-align:left; background:none; border:none; padding:12px 18px; font-size:15px; }
   #peringatan { display:none; background:#fef7e0; padding:10px 14px; font-size:14px; }
@@ -216,11 +217,45 @@
   function toggleMenu(tutup) { const m = document.getElementById("menu");
     m.style.display = (tutup || m.style.display==="block") ? "none" : "block"; }
 
+  // ===== GPS =====
+  function ambilLokasi() {
+    return new Promise((berhasil, gagalAmbil) => {
+      if (!navigator.geolocation) return gagalAmbil(new Error("tidak ada GPS"));
+      navigator.geolocation.getCurrentPosition(
+        pos => berhasil({ lat: pos.coords.latitude, lon: pos.coords.longitude,
+                          akurasi: Math.round(pos.coords.accuracy) }),
+        err => gagalAmbil(err),
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+      );
+    });
+  }
+  async function namaTempat(lat, lon) {
+    try {
+      const d = await (await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=12&lat=" +
+        lat + "&lon=" + lon)).json();
+      const a = d.address || {};
+      return a.village || a.town || a.city_district || a.city || a.county || "Lokasi Saya";
+    } catch(e) { return "Lokasi Saya"; }
+  }
+  async function cariKoordinat(kota) {
+    kota = kota.replace(/^(kota|kabupaten|kab\.?)\s+/i, "").trim();
+    try {
+      const g = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" +
+        encodeURIComponent(kota) + "&count=1&language=id")).json();
+      if (g.results && g.results.length)
+        return { lat: g.results[0].latitude, lon: g.results[0].longitude, nama: g.results[0].name };
+    } catch(e) {}
+    const d = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+      encodeURIComponent(kota + ", Indonesia"))).json();
+    if (!d.length) throw new Error("tidak ketemu");
+    return { lat: parseFloat(d[0].lat), lon: parseFloat(d[0].lon), nama: kota };
+  }
+
   async function cari(q) {
-    let cocok = q.match(/jadwal (?:sholat|salat)\s+(.+)/i);
-    if (cocok) return sholat(cocok[1].trim());
-    cocok = q.match(/cuaca\s+(.+)/i);
-    if (cocok) return cuaca(cocok[1].trim());
+    let cocok = q.match(/jadwal (?:sholat|salat)(?:\s+(.+))?$/i);
+    if (cocok) return sholat(cocok[1] ? cocok[1].trim() : null);
+    cocok = q.match(/cuaca(?:\s+(.+))?$/i);
+    if (cocok) return cuaca(cocok[1] ? cocok[1].trim() : null);
     cocok = q.match(/gambar\s+(.+)/i);
     if (cocok) return gambar(cocok[1].trim());
     cocok = q.match(/(?:peta|maps|lokasi)\s+(.+)/i);
@@ -259,24 +294,21 @@
     if (tempat) {
       memuat("Peta " + tempat);
       try {
-        const d = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
-          encodeURIComponent(tempat))).json();
-        if (!d.length) return gagal("Peta " + tempat);
-        tampilPeta(parseFloat(d[0].lat), parseFloat(d[0].lon), tempat, d[0].display_name);
+        const k = await cariKoordinat(tempat);
+        tampilPeta(k.lat, k.lon, tempat, "");
       } catch(e) { gagal("Peta " + tempat); }
       return;
     }
     memuat("Lokasi Saya");
-    if (!navigator.geolocation)
-      return tampilPanel("Lokasi Saya", "<h2>📍 Lokasi Saya</h2><p>HP ini tidak mendukung GPS di browser.</p>");
-    navigator.geolocation.getCurrentPosition(
-      pos => tampilPeta(pos.coords.latitude, pos.coords.longitude, "Lokasi Saya",
-        "Ketepatan GPS: sekitar " + Math.round(pos.coords.accuracy) + " meter."),
-      err => tampilPanel("Lokasi Saya",
+    try {
+      const l = await ambilLokasi();
+      const nama = await namaTempat(l.lat, l.lon);
+      tampilPeta(l.lat, l.lon, nama, "Ketepatan GPS: sekitar " + l.akurasi + " meter.");
+    } catch(e) {
+      tampilPanel("Lokasi Saya",
         "<h2>📍 Lokasi Saya</h2><p>Izin lokasi ditolak atau GPS mati. " +
-        "Nyalakan lokasi di HP, lalu izinkan saat Chrome bertanya.</p>"),
-      { enableHighAccuracy: true, timeout: 15000 }
-    );
+        "Nyalakan lokasi di HP, lalu izinkan saat Chrome bertanya.</p>");
+    }
   }
 
   async function berita() {
@@ -330,41 +362,68 @@
   }
 
   async function cuaca(kota) {
-    kota = kota || "Depok";
     catat();
-    memuat("Cuaca " + kota);
+    memuat(kota ? "Cuaca " + kota : "Cuaca di lokasimu");
     try {
-      const g = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" +
-        encodeURIComponent(kota) + "&count=1&language=id")).json();
-      const tempat = g.results[0];
-      const d = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + tempat.latitude +
-        "&longitude=" + tempat.longitude +
+      let lat, lon, nama, sumber;
+      if (kota) {
+        const k = await cariKoordinat(kota);
+        lat = k.lat; lon = k.lon; nama = k.nama; sumber = "Kamu ketik manual.";
+      } else {
+        try {
+          const l = await ambilLokasi();
+          lat = l.lat; lon = l.lon;
+          nama = await namaTempat(lat, lon);
+          sumber = "📍 Dari GPS kamu, ketepatan sekitar " + l.akurasi + " meter.";
+        } catch(e) {
+          lat = -6.40; lon = 106.79; nama = "Depok";
+          sumber = "GPS tidak diizinkan, jadi dipakai Depok. Ketik misalnya: cuaca Bekasi";
+        }
+      }
+      const d = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat +
+        "&longitude=" + lon +
         "&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto")).json();
-      tampilPanel("Cuaca",
-        `<h2>🌤️ Cuaca ${tempat.name}</h2><div class="besar">${Math.round(d.current.temperature_2m)}°C</div>
+      tampilPanel("Cuaca " + nama,
+        `<h2>🌤️ Cuaca ${nama}</h2><div class="besar">${Math.round(d.current.temperature_2m)}°C</div>
          <table><tr><td>Kelembapan</td><td>${d.current.relative_humidity_2m}%</td></tr>
          <tr><td>Angin</td><td>${d.current.wind_speed_10m} km/jam</td></tr>
          <tr><td>Tertinggi hari ini</td><td>${Math.round(d.daily.temperature_2m_max[0])}°C</td></tr>
-         <tr><td>Terendah hari ini</td><td>${Math.round(d.daily.temperature_2m_min[0])}°C</td></tr></table>`,
-        "Cuaca " + tempat.name);
-    } catch(e) { gagal("Cuaca " + kota); }
+         <tr><td>Terendah hari ini</td><td>${Math.round(d.daily.temperature_2m_min[0])}°C</td></tr></table>
+         <p class="catatan">${sumber}</p>`,
+        "Cuaca " + nama);
+    } catch(e) { gagal("Cuaca " + (kota || "")); }
   }
 
   async function sholat(kota) {
-    kota = kota || "Depok";
     catat();
-    memuat("Jadwal Sholat " + kota);
+    memuat(kota ? "Jadwal Sholat " + kota : "Jadwal sholat di lokasimu");
     try {
-      const d = await (await fetch("https://api.aladhan.com/v1/timingsByCity?city=" +
-        encodeURIComponent(kota) + "&country=Indonesia&method=20")).json();
+      let lat, lon, nama, sumber;
+      if (kota) {
+        const k = await cariKoordinat(kota);
+        lat = k.lat; lon = k.lon; nama = k.nama; sumber = "Kamu ketik manual.";
+      } else {
+        try {
+          const l = await ambilLokasi();
+          lat = l.lat; lon = l.lon;
+          nama = await namaTempat(lat, lon);
+          sumber = "📍 Dari GPS kamu, ketepatan sekitar " + l.akurasi + " meter.";
+        } catch(e) {
+          lat = -6.40; lon = 106.79; nama = "Depok";
+          sumber = "GPS tidak diizinkan, jadi dipakai Depok. Ketik misalnya: jadwal sholat Bekasi";
+        }
+      }
+      const d = await (await fetch("https://api.aladhan.com/v1/timings?latitude=" + lat +
+        "&longitude=" + lon + "&method=20")).json();
       const t = d.data.timings;
       const baris = [["Subuh",t.Fajr],["Terbit",t.Sunrise],["Dzuhur",t.Dhuhr],["Ashar",t.Asr],
                      ["Maghrib",t.Maghrib],["Isya",t.Isha]]
         .map(b => `<tr><td>${b[0]}</td><td>${b[1]}</td></tr>`).join("");
-      tampilPanel("Jadwal Sholat",
-        `<h2>🕌 Jadwal Sholat ${kota}</h2><p>${d.data.date.readable}</p><table>${baris}</table>`,
-        "Jadwal sholat " + kota);
-    } catch(e) { gagal("Jadwal Sholat " + kota); }
+      tampilPanel("Jadwal Sholat " + nama,
+        `<h2>🕌 Jadwal Sholat ${nama}</h2><p>${d.data.date.readable}</p><table>${baris}</table>
+         <p class="catatan">${sumber}</p>`,
+        "Jadwal sholat " + nama);
+    } catch(e) { gagal("Jadwal Sholat " + (kota || "")); }
   }
 
   async function kurs() {
