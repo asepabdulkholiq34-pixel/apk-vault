@@ -5,41 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Browser Saya</title>
 <style>
-    * { box-sizing: border-box; font-family: sans-serif; }
+    * { box-sizing:border-box; font-family:sans-serif; }
   body { margin:0; height:100dvh; display:flex; flex-direction:column; background:#202124; }
   button { cursor:pointer; }
-
   #layar-pin { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; }
   #layar-pin input { font-size:28px; text-align:center; width:180px; padding:10px; border-radius:8px; border:none; letter-spacing:8px; }
   #layar-pin button { margin-top:16px; font-size:18px; padding:10px 32px; border-radius:20px; border:none; background:#8ab4f8; }
-
   #browser { display:none; flex:1; flex-direction:column; min-height:0; }
   #tab-bar { background:#35363a; padding:6px 6px 0; display:flex; gap:4px; overflow-x:auto; }
-  .tab { background:#5f6368; color:#ddd; padding:8px 10px; border-radius:10px 10px 0 0; font-size:13px;
-         white-space:nowrap; display:flex; gap:8px; align-items:center; }
+  .tab { background:#5f6368; color:#ddd; padding:8px 10px; border-radius:10px 10px 0 0; font-size:13px; white-space:nowrap; display:flex; gap:8px; }
   .tab.aktif { background:white; color:black; }
-  .tab .tutup { border:none; background:none; font-size:14px; padding:0; }
+  .tab .tutup { border:none; background:none; padding:0; }
   #tab-baru { background:none; border:none; color:white; font-size:20px; padding:4px 10px; }
-
   #toolbar { display:flex; align-items:center; gap:2px; padding:6px; background:white; }
   #toolbar button { border:none; background:none; font-size:17px; width:36px; height:36px; border-radius:50%; flex:none; }
   #alamat { flex:1; min-width:0; padding:10px 14px; border:none; border-radius:20px; background:#f1f3f4; font-size:15px; outline:none; }
-
   #isi { flex:1; position:relative; background:white; min-height:0; }
   iframe.halaman { position:absolute; inset:0; width:100%; height:100%; border:none; display:none; }
   iframe.halaman.aktif { display:block; }
-
   #beranda { position:absolute; inset:0; overflow:auto; background:#202124; color:white; text-align:center; padding:40px 16px; display:none; }
   #beranda.aktif { display:block; }
   #beranda h1 { font-weight:normal; font-size:34px; }
   #cari-beranda { width:92%; max-width:480px; padding:14px 20px; border-radius:24px; border:none; font-size:16px; }
   .pintasan { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; max-width:480px; margin:30px auto; }
   .pintasan button { background:none; border:none; color:white; font-size:13px; }
-  .pintasan .ikon { width:56px; height:56px; margin:0 auto 6px; border-radius:50%; background:#35363a;
-                    display:flex; align-items:center; justify-content:center; font-size:26px; }
-
-  #menu { position:absolute; top:96px; right:8px; background:white; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,.4);
-          padding:8px 0; display:none; z-index:10; min-width:220px; }
+  .pintasan .ikon { width:56px; height:56px; margin:0 auto 6px; border-radius:50%; background:#35363a; display:flex; align-items:center; justify-content:center; font-size:26px; }
+  #panel { position:absolute; inset:0; overflow:auto; background:white; padding:18px; display:none; line-height:1.55; }
+  #panel.aktif { display:block; }
+  #panel h2 { margin-top:0; font-size:20px; }
+  .kartu { border-bottom:1px solid #e0e0e0; padding:14px 0; }
+  .kartu a { color:#1a0dab; font-size:17px; text-decoration:none; }
+  .kartu p { color:#444; margin:6px 0 0; font-size:14px; }
+  .besar { font-size:44px; text-align:center; margin:10px 0; }
+  table { width:100%; border-collapse:collapse; font-size:17px; }
+  td { padding:12px 8px; border-bottom:1px solid #eee; }
+  td:last-child { text-align:right; font-weight:bold; }
+  .tombol-luar { display:block; margin:20px auto; padding:12px 24px; border:none; border-radius:24px; background:#1a73e8; color:white; font-size:15px; }
+  #menu { position:absolute; top:96px; right:8px; background:white; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,.4); padding:8px 0; display:none; z-index:10; min-width:220px; }
   #menu button { display:block; width:100%; text-align:left; background:none; border:none; padding:12px 18px; font-size:15px; }
   #peringatan { display:none; background:#fef7e0; padding:10px 14px; font-size:14px; }
   #peringatan button { margin-left:8px; padding:6px 14px; border-radius:16px; border:none; background:#f9ab00; }
@@ -74,35 +76,36 @@
              onkeydown="if(event.key==='Enter') bukaAlamat(this.value)">
       <div class="pintasan" id="pintasan"></div>
     </div>
+    <div id="panel"></div>
   </div>
 </div>
 
 <div id="menu">
   <button onclick="tabBaru()">➕ Tab baru</button>
   <button onclick="simpanBookmark()">⭐ Simpan bookmark</button>
-  <button onclick="lihatBookmark()">📑 Bookmark saya</button>
-  <button onclick="lihatRiwayat()">🕘 Riwayat</button>
+  <button onclick="lihatDaftar('Bookmark','bookmark')">📑 Bookmark saya</button>
+  <button onclick="lihatDaftar('Riwayat','riwayat')">🕘 Riwayat</button>
   <button onclick="bukaDiChrome()">↗️ Buka di Chrome asli</button>
   <button onclick="kunciLagi()">🔒 Kunci browser</button>
 </div>
 
 <script>
   const PIN_BENAR = "5814";
-  let salah = 0, terkunciSampai = 0;
-  let tabs = [], tabAktif = -1;
+  let salah = 0, terkunciSampai = 0, tabs = [], tabAktif = -1;
+  const MENOLAK = ["google.com","youtube.com","facebook.com","instagram.com","x.com","tiktok.com","duckduckgo.com"];
 
-  const SITUS_MENOLAK = ["google.com","youtube.com","facebook.com","instagram.com",
-                         "twitter.com","x.com","tiktok.com","whatsapp.com"];
   const PINTASAN = [
-    ["📰","Berita","berita hari ini"],
-    ["📚","Wikipedia","id.wikipedia.org"],
-    ["🖼️","Gambar","gambar kucing"],
-    ["🌤️","Cuaca","cuaca hari ini"],
-    ["⚽","Bola","jadwal bola hari ini"],
-    ["🕌","Jadwal Sholat","jadwal sholat hari ini"],
-    ["💱","Kurs","kurs dolar hari ini"],
-    ["🎵","Lagu","lirik lagu"]
+    ["📰","Berita","berita()"],
+    ["📚","Wikipedia","bukaAlamat('id.wikipedia.org')"],
+    ["🖼️","Gambar","gambar()"],
+    ["🌤️","Cuaca","cuaca()"],
+    ["⚽","Bola","cari('sepak bola Indonesia')"],
+    ["🕌","Jadwal Sholat","sholat()"],
+    ["💱","Kurs","kurs()"],
+    ["🎵","Lagu","cari('lagu Indonesia')"]
   ];
+  document.getElementById("pintasan").innerHTML = PINTASAN.map(p =>
+    `<button onclick="${p[2]}"><div class="ikon">${p[0]}</div>${p[1]}</button>`).join("");
 
   function cekPin() {
     const pesan = document.getElementById("pesan");
@@ -110,130 +113,178 @@
     if (document.getElementById("pin").value === PIN_BENAR) {
       document.getElementById("layar-pin").style.display = "none";
       document.getElementById("browser").style.display = "flex";
-      if (tabs.length === 0) tabBaru();
+      if (!tabs.length) tabBaru();
     } else {
-      salah++;
+      salah++; document.getElementById("pin").value = "";
       pesan.textContent = "PIN salah. Percobaan ke-" + salah + " dari 3.";
-      document.getElementById("pin").value = "";
       if (salah >= 3) { terkunciSampai = Date.now() + 10000; salah = 0;
         pesan.textContent = "3 kali salah. Terkunci 10 detik."; }
     }
   }
-  function kunciLagi() {
-    toggleMenu(true);
+  function kunciLagi() { toggleMenu(true);
     document.getElementById("browser").style.display = "none";
     document.getElementById("layar-pin").style.display = "flex";
-    document.getElementById("pin").value = "";
-  }
+    document.getElementById("pin").value = ""; }
 
-  function buatPintasan() {
-    document.getElementById("pintasan").innerHTML = PINTASAN.map(p =>
-      `<button onclick="bukaAlamat('${p[2]}')"><div class="ikon">${p[0]}</div>${p[1]}</button>`).join("");
-  }
-  buatPintasan();
-
-  function tabBaru() {
-    toggleMenu(true);
-    const f = document.createElement("iframe");
-    f.className = "halaman";
+  function tabBaru() { toggleMenu(true);
+    const f = document.createElement("iframe"); f.className = "halaman";
     document.getElementById("isi").appendChild(f);
-    tabs.push({ frame: f, judul: "Tab Baru", url: "" });
-    pilihTab(tabs.length - 1);
-  }
-  function tutupTab(i, e) {
-    e.stopPropagation();
-    tabs[i].frame.remove();
-    tabs.splice(i, 1);
-    if (tabs.length === 0) { tabBaru(); return; }
-    pilihTab(Math.min(i, tabs.length - 1));
-  }
-  function pilihTab(i) {
-    tabAktif = i;
-    tabs.forEach((t, j) => t.frame.classList.toggle("aktif", j === i && t.url !== ""));
-    document.getElementById("beranda").classList.toggle("aktif", tabs[i].url === "");
+    tabs.push({ frame:f, judul:"Tab Baru", url:"" });
+    pilihTab(tabs.length - 1); }
+  function tutupTab(i, e) { e.stopPropagation(); tabs[i].frame.remove(); tabs.splice(i,1);
+    if (!tabs.length) return tabBaru(); pilihTab(Math.min(i, tabs.length-1)); }
+  function pilihTab(i) { tabAktif = i;
+    tabs.forEach((t,j) => t.frame.classList.toggle("aktif", j===i && t.url!=="" && !t.panel));
+    document.getElementById("beranda").classList.toggle("aktif", tabs[i].url==="" && !tabs[i].panel);
+    document.getElementById("panel").classList.toggle("aktif", !!tabs[i].panel);
+    if (tabs[i].panel) document.getElementById("panel").innerHTML = tabs[i].panel;
     document.getElementById("alamat").value = tabs[i].url;
-    gambarTab(); cekPenolakan(tabs[i].url);
-  }
+    gambarTab(); cekPenolakan(tabs[i].url); }
   function gambarTab() {
     document.getElementById("tab-bar").innerHTML =
-      tabs.map((t, i) =>
-        `<div class="tab ${i===tabAktif?'aktif':''}" onclick="pilihTab(${i})">
-           🌐 ${t.judul}
-           <button class="tutup" onclick="tutupTab(${i}, event)">✕</button>
-         </div>`).join("") +
-      `<button id="tab-baru" onclick="tabBaru()">+</button>`;
-  }
+      tabs.map((t,i) => `<div class="tab ${i===tabAktif?'aktif':''}" onclick="pilihTab(${i})">🌐 ${t.judul}
+        <button class="tutup" onclick="tutupTab(${i},event)">✕</button></div>`).join("") +
+      `<button id="tab-baru" onclick="tabBaru()">+</button>`; }
 
-  function jadiUrl(teks) {
-    teks = teks.trim();
-    if (/^https?:\/\//i.test(teks)) return teks;
-    if (!teks.includes(" ") && teks.includes(".")) return "https://" + teks.toLowerCase();
-    return "https://html.duckduckgo.com/html/?q=" + encodeURIComponent(teks);
+  function tampilPanel(judul, html, alamatTampil) {
+    const t = tabs[tabAktif];
+    t.judul = judul.slice(0,18); t.url = alamatTampil || judul; t.panel = html;
+    document.getElementById("panel").innerHTML = html;
+    document.getElementById("panel").classList.add("aktif");
+    document.getElementById("beranda").classList.remove("aktif");
+    t.frame.classList.remove("aktif");
+    document.getElementById("alamat").value = t.url;
+    gambarTab(); cekPenolakan("");
   }
+  function memuat(judul) { tampilPanel(judul, "<h2>" + judul + "</h2><p>Memuat, tunggu sebentar...</p>"); }
+  function gagal(judul) { tampilPanel(judul,
+    "<h2>" + judul + "</h2><p>Gagal mengambil data. Periksa sinyal, lalu coba lagi.</p>"); }
 
   function bukaAlamat(teks) {
-    if (!teks.trim()) return;
-    const url = jadiUrl(teks);
-    const t = tabs[tabAktif];
-    t.url = url;
-    t.judul = teks.trim().slice(0, 18);
-    t.frame.src = url;
-    document.getElementById("alamat").value = url;
-    document.getElementById("beranda").classList.remove("aktif");
-    t.frame.classList.add("aktif");
-    gambarTab(); cekPenolakan(url); simpanRiwayat(teks.trim(), url);
+    teks = teks.trim(); if (!teks) return;
     document.getElementById("alamat").blur();
+    if (/^https?:\/\//i.test(teks) || (!teks.includes(" ") && teks.includes("."))) {
+      const url = /^https?:\/\//i.test(teks) ? teks : "https://" + teks.toLowerCase();
+      const t = tabs[tabAktif];
+      t.url = url; t.judul = teks.slice(0,18); t.panel = null; t.frame.src = url;
+      pilihTab(tabAktif); simpanRiwayat(teks, url);
+    } else cari(teks);
   }
-
   function cekPenolakan(url) {
     const p = document.getElementById("peringatan");
-    const menolak = SITUS_MENOLAK.some(s => url.includes(s));
+    const menolak = MENOLAK.some(s => url.includes(s));
     p.style.display = menolak ? "block" : "none";
-    if (menolak) p.innerHTML =
-      "Situs ini menolak tampil di dalam browser buatan. " +
+    if (menolak) p.innerHTML = "Situs ini menolak tampil di dalam browser buatan. " +
       `<button onclick="window.open('${url}','_blank')">Buka di Chrome</button>`;
   }
-
-  function keBeranda() {
-    const t = tabs[tabAktif];
-    t.url = ""; t.judul = "Tab Baru"; t.frame.src = "about:blank";
-    pilihTab(tabAktif);
-  }
+  function keBeranda() { const t = tabs[tabAktif];
+    t.url=""; t.judul="Tab Baru"; t.panel=null; t.frame.src="about:blank"; pilihTab(tabAktif); }
   function kembali() { history.back(); }
   function maju() { history.forward(); }
-  function muatUlang() { const t = tabs[tabAktif]; if (t.url) t.frame.src = t.url; }
-  function bukaDiChrome() { toggleMenu(true); if (tabs[tabAktif].url) window.open(tabs[tabAktif].url, "_blank"); }
+  function muatUlang() { const t = tabs[tabAktif]; if (t.url && !t.panel) t.frame.src = t.url; }
+  function bukaDiChrome() { toggleMenu(true);
+    const u = tabs[tabAktif].url;
+    window.open(u.startsWith("http") ? u : "https://www.google.com/search?q=" + encodeURIComponent(u), "_blank"); }
+  function toggleMenu(tutup) { const m = document.getElementById("menu");
+    m.style.display = (tutup || m.style.display==="block") ? "none" : "block"; }
 
-  function toggleMenu(tutup) {
-    const m = document.getElementById("menu");
-    m.style.display = (tutup || m.style.display === "block") ? "none" : "block";
+  async function cari(q) {
+    memuat(q); simpanRiwayat(q, q);
+    try {
+      const r = await fetch("https://id.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=10&srsearch=" + encodeURIComponent(q));
+      const d = await r.json();
+      let html = "<h2>Hasil untuk: " + q + "</h2>";
+      if (!d.query.search.length) html += "<p>Tidak ada hasil di Wikipedia.</p>";
+      html += d.query.search.map(h =>
+        `<div class="kartu"><a href="#" onclick="bukaAlamat('id.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g,'_'))}');return false;">${h.title}</a>
+         <p>${h.snippet.replace(/<[^>]*>/g,"")}...</p></div>`).join("");
+      html += `<button class="tombol-luar" onclick="window.open('https://www.google.com/search?q=${encodeURIComponent(q)}','_blank')">Cari lengkap di Google</button>`;
+      tampilPanel(q, html, q);
+    } catch(e) { gagal(q); }
+  }
+
+  async function berita() {
+    memuat("Berita Hari Ini");
+    try {
+      const rss = encodeURIComponent("https://www.antaranews.com/rss/terkini.xml");
+      const d = await (await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + rss)).json();
+      const html = "<h2>📰 Berita Terkini</h2>" + d.items.slice(0,15).map(b =>
+        `<div class="kartu"><a href="#" onclick="bukaAlamat('${b.link}');return false;">${b.title}</a>
+         <p>${b.pubDate}</p></div>`).join("");
+      tampilPanel("Berita", html, "Berita hari ini");
+    } catch(e) { gagal("Berita"); }
+  }
+
+  async function gambar() {
+    memuat("Gambar");
+    try {
+      const d = await (await fetch("https://id.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=kucing&gsrlimit=12&prop=pageimages&piprop=thumbnail&pithumbsize=400&format=json&origin=*")).json();
+      const hal = Object.values(d.query.pages).filter(h => h.thumbnail);
+      const html = "<h2>🖼️ Gambar</h2>" + hal.map(h =>
+        `<div class="kartu"><img src="${h.thumbnail.source}" style="width:100%;border-radius:10px"><p>${h.title}</p></div>`).join("");
+      tampilPanel("Gambar", html, "Gambar");
+    } catch(e) { gagal("Gambar"); }
+  }
+
+  async function cuaca() {
+    memuat("Cuaca");
+    try {
+      const d = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=-6.40&longitude=106.79&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FJakarta")).json();
+      tampilPanel("Cuaca",
+        `<h2>🌤️ Cuaca Depok</h2><div class="besar">${Math.round(d.current.temperature_2m)}°C</div>
+         <table><tr><td>Kelembapan</td><td>${d.current.relative_humidity_2m}%</td></tr>
+         <tr><td>Angin</td><td>${d.current.wind_speed_10m} km/jam</td></tr>
+         <tr><td>Tertinggi hari ini</td><td>${Math.round(d.daily.temperature_2m_max[0])}°C</td></tr>
+         <tr><td>Terendah hari ini</td><td>${Math.round(d.daily.temperature_2m_min[0])}°C</td></tr></table>`,
+        "Cuaca Depok");
+    } catch(e) { gagal("Cuaca"); }
+  }
+
+  async function sholat() {
+    memuat("Jadwal Sholat");
+    try {
+      const d = await (await fetch("https://api.aladhan.com/v1/timingsByCity?city=Depok&country=Indonesia&method=20")).json();
+      const t = d.data.timings;
+      const baris = [["Subuh",t.Fajr],["Terbit",t.Sunrise],["Dzuhur",t.Dhuhr],["Ashar",t.Asr],
+                     ["Maghrib",t.Maghrib],["Isya",t.Isha]]
+        .map(b => `<tr><td>${b[0]}</td><td>${b[1]}</td></tr>`).join("");
+      tampilPanel("Jadwal Sholat",
+        `<h2>🕌 Jadwal Sholat Depok</h2><p>${d.data.date.readable}</p><table>${baris}</table>`,
+        "Jadwal sholat Depok");
+    } catch(e) { gagal("Jadwal Sholat"); }
+  }
+
+  async function kurs() {
+    memuat("Kurs");
+    try {
+      const d = await (await fetch("https://open.er-api.com/v6/latest/USD")).json();
+      const idr = d.rates.IDR;
+      const baris = [["1 Dolar AS", idr],["1 Euro", idr/d.rates.EUR],
+                     ["1 Ringgit", idr/d.rates.MYR],["1 Dolar Singapura", idr/d.rates.SGD],
+                     ["1 Riyal Saudi", idr/d.rates.SAR]]
+        .map(b => `<tr><td>${b[0]}</td><td>Rp ${Math.round(b[1]).toLocaleString("id-ID")}</td></tr>`).join("");
+      tampilPanel("Kurs", `<h2>💱 Kurs Hari Ini</h2><table>${baris}</table>`, "Kurs hari ini");
+    } catch(e) { gagal("Kurs"); }
   }
 
   function simpanRiwayat(judul, url) {
     let r = JSON.parse(localStorage.getItem("riwayat") || "[]");
-    r.unshift({ judul, url });
-    localStorage.setItem("riwayat", JSON.stringify(r.slice(0, 50)));
+    r.unshift({judul, url});
+    localStorage.setItem("riwayat", JSON.stringify(r.slice(0,50)));
   }
-  function simpanBookmark() {
-    toggleMenu(true);
+  function simpanBookmark() { toggleMenu(true);
     const t = tabs[tabAktif];
-    if (!t.url) { alert("Belum ada halaman yang dibuka."); return; }
+    if (!t.url) return alert("Belum ada halaman yang dibuka.");
     let b = JSON.parse(localStorage.getItem("bookmark") || "[]");
-    b.unshift({ judul: t.judul, url: t.url });
+    b.unshift({judul:t.judul, url:t.url});
     localStorage.setItem("bookmark", JSON.stringify(b));
-    alert("Bookmark tersimpan: " + t.judul);
-  }
-  function tampilDaftar(nama, kunci) {
-    toggleMenu(true);
+    alert("Bookmark tersimpan: " + t.judul); }
+  function lihatDaftar(nama, kunci) { toggleMenu(true);
     const daftar = JSON.parse(localStorage.getItem(kunci) || "[]");
-    if (!daftar.length) { alert(nama + " masih kosong."); return; }
-    const pilihan = daftar.map((d, i) => (i + 1) + ". " + d.judul).join("\n");
-    const nomor = prompt(nama + ":\n" + pilihan + "\n\nKetik nomornya:");
+    if (!daftar.length) return alert(nama + " masih kosong.");
+    const nomor = prompt(nama + ":\n" + daftar.map((d,i)=>(i+1)+". "+d.judul).join("\n") + "\n\nKetik nomornya:");
     const i = parseInt(nomor) - 1;
-    if (daftar[i]) bukaAlamat(daftar[i].url);
-  }
-  function lihatBookmark() { tampilDaftar("Bookmark", "bookmark"); }
-  function lihatRiwayat() { tampilDaftar("Riwayat", "riwayat"); }
+    if (daftar[i]) bukaAlamat(daftar[i].url); }
 </script>
 
 </body>
