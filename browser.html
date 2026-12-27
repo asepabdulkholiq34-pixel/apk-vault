@@ -40,7 +40,8 @@
   table { width:100%; border-collapse:collapse; font-size:17px; }
   td { padding:12px 8px; border-bottom:1px solid #eee; }
   td:last-child { text-align:right; font-weight:bold; }
-  .tombol-luar { display:block; margin:20px auto; padding:12px 24px; border:none; border-radius:24px; background:#1a73e8; color:white; font-size:15px; }
+  .tombol-luar { display:block; margin:14px auto; padding:12px 24px; border:none; border-radius:24px; background:#1a73e8; color:white; font-size:15px; }
+  .peta-frame { width:100%; height:55dvh; border:none; border-radius:12px; }
   #menu { position:absolute; top:96px; right:8px; background:white; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,.4); padding:8px 0; display:none; z-index:10; min-width:220px; }
   #menu button { display:block; width:100%; text-align:left; background:none; border:none; padding:12px 18px; font-size:15px; }
   #peringatan { display:none; background:#fef7e0; padding:10px 14px; font-size:14px; }
@@ -52,6 +53,7 @@
 <div id="layar-pin">
   <h2>🔒 Browser Terkunci</h2>
   <input type="password" id="pin" inputmode="numeric" maxlength="6" placeholder="PIN"
+         autocomplete="off" name="pin-browser"
          onkeydown="if(event.key==='Enter') cekPin()">
   <button onclick="cekPin()">Buka</button>
   <p id="pesan"></p>
@@ -91,8 +93,8 @@
 
 <script>
   const PIN_BENAR = "5814";
-  let salah = 0, terkunciSampai = 0, tabs = [], tabAktif = -1;
-  const MENOLAK = ["google.com","youtube.com","facebook.com","instagram.com","x.com","tiktok.com","duckduckgo.com"];
+  let salah = 0, terkunciSampai = 0, tabs = [], tabAktif = -1, daftarBerita = [];
+  const MENOLAK = ["google.com","youtube.com","facebook.com","instagram.com","x.com","tiktok.com","duckduckgo.com","antaranews.com"];
 
   const PINTASAN = [
     ["📰","Berita","berita()"],
@@ -102,7 +104,8 @@
     ["⚽","Bola","cari('sepak bola Indonesia')"],
     ["🕌","Jadwal Sholat","sholat()"],
     ["💱","Kurs","kurs()"],
-    ["🎵","Lagu","cari('lagu Indonesia')"]
+    ["🎵","Lagu","cari('lagu Indonesia')"],
+    ["📍","Peta GPS","peta()"]
   ];
   document.getElementById("pintasan").innerHTML = PINTASAN.map(p =>
     `<button onclick="${p[2]}"><div class="ikon">${p[0]}</div>${p[1]}</button>`).join("");
@@ -129,7 +132,7 @@
   function tabBaru() { toggleMenu(true);
     const f = document.createElement("iframe"); f.className = "halaman";
     document.getElementById("isi").appendChild(f);
-    tabs.push({ frame:f, judul:"Tab Baru", url:"" });
+    tabs.push({ frame:f, judul:"Tab Baru", url:"", panel:null, riwayat:[], majuKe:[] });
     pilihTab(tabs.length - 1); }
   function tutupTab(i, e) { e.stopPropagation(); tabs[i].frame.remove(); tabs.splice(i,1);
     if (!tabs.length) return tabBaru(); pilihTab(Math.min(i, tabs.length-1)); }
@@ -139,18 +142,44 @@
     document.getElementById("panel").classList.toggle("aktif", !!tabs[i].panel);
     if (tabs[i].panel) document.getElementById("panel").innerHTML = tabs[i].panel;
     document.getElementById("alamat").value = tabs[i].url;
-    gambarTab(); cekPenolakan(tabs[i].url); }
+    gambarTab(); cekPenolakan(tabs[i].panel ? "" : tabs[i].url); }
   function gambarTab() {
     document.getElementById("tab-bar").innerHTML =
       tabs.map((t,i) => `<div class="tab ${i===tabAktif?'aktif':''}" onclick="pilihTab(${i})">🌐 ${t.judul}
         <button class="tutup" onclick="tutupTab(${i},event)">✕</button></div>`).join("") +
       `<button id="tab-baru" onclick="tabBaru()">+</button>`; }
 
+  function catat() {
+    const t = tabs[tabAktif];
+    if (t.url || t.panel)
+      t.riwayat.push({ judul:t.judul, url:t.url, panel:t.panel });
+    t.majuKe = [];
+  }
+  function pulihkan(s) {
+    const t = tabs[tabAktif];
+    t.judul = s.judul; t.url = s.url; t.panel = s.panel;
+    if (!s.panel && s.url) t.frame.src = s.url;
+    pilihTab(tabAktif);
+  }
+  function kembali() {
+    const t = tabs[tabAktif];
+    if (!t.riwayat.length) return keBeranda();
+    t.majuKe.push({ judul:t.judul, url:t.url, panel:t.panel });
+    pulihkan(t.riwayat.pop());
+  }
+  function maju() {
+    const t = tabs[tabAktif];
+    if (!t.majuKe.length) return;
+    t.riwayat.push({ judul:t.judul, url:t.url, panel:t.panel });
+    pulihkan(t.majuKe.pop());
+  }
+
   function tampilPanel(judul, html, alamatTampil) {
     const t = tabs[tabAktif];
     t.judul = judul.slice(0,18); t.url = alamatTampil || judul; t.panel = html;
     document.getElementById("panel").innerHTML = html;
     document.getElementById("panel").classList.add("aktif");
+    document.getElementById("panel").scrollTop = 0;
     document.getElementById("beranda").classList.remove("aktif");
     t.frame.classList.remove("aktif");
     document.getElementById("alamat").value = t.url;
@@ -164,6 +193,7 @@
     teks = teks.trim(); if (!teks) return;
     document.getElementById("alamat").blur();
     if (/^https?:\/\//i.test(teks) || (!teks.includes(" ") && teks.includes("."))) {
+      catat();
       const url = /^https?:\/\//i.test(teks) ? teks : "https://" + teks.toLowerCase();
       const t = tabs[tabAktif];
       t.url = url; t.judul = teks.slice(0,18); t.panel = null; t.frame.src = url;
@@ -179,8 +209,6 @@
   }
   function keBeranda() { const t = tabs[tabAktif];
     t.url=""; t.judul="Tab Baru"; t.panel=null; t.frame.src="about:blank"; pilihTab(tabAktif); }
-  function kembali() { history.back(); }
-  function maju() { history.forward(); }
   function muatUlang() { const t = tabs[tabAktif]; if (t.url && !t.panel) t.frame.src = t.url; }
   function bukaDiChrome() { toggleMenu(true);
     const u = tabs[tabAktif].url;
@@ -189,6 +217,15 @@
     m.style.display = (tutup || m.style.display==="block") ? "none" : "block"; }
 
   async function cari(q) {
+    let cocok = q.match(/jadwal (?:sholat|salat)\s+(.+)/i);
+    if (cocok) return sholat(cocok[1].trim());
+    cocok = q.match(/cuaca\s+(.+)/i);
+    if (cocok) return cuaca(cocok[1].trim());
+    cocok = q.match(/gambar\s+(.+)/i);
+    if (cocok) return gambar(cocok[1].trim());
+    cocok = q.match(/(?:peta|maps|lokasi)\s+(.+)/i);
+    if (cocok) return peta(cocok[1].trim());
+    catat();
     memuat(q); simpanRiwayat(q, q);
     try {
       const r = await fetch("https://id.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=10&srsearch=" + encodeURIComponent(q));
@@ -203,58 +240,135 @@
     } catch(e) { gagal(q); }
   }
 
+  function tampilPeta(lat, lon, nama, tambahan) {
+    const bbox = (lon-0.01) + "," + (lat-0.01) + "," + (lon+0.01) + "," + (lat+0.01);
+    const src = "https://www.openstreetmap.org/export/embed.html?bbox=" + bbox +
+                "&layer=mapnik&marker=" + lat + "," + lon;
+    tampilPanel(nama,
+      `<h2>📍 ${nama}</h2>
+       <iframe class="peta-frame" src="${src}"></iframe>
+       <p>${tambahan || ""}</p>
+       <p>Koordinat: ${lat.toFixed(6)}, ${lon.toFixed(6)}</p>
+       <button class="tombol-luar" onclick="window.open('https://www.google.com/maps?q=${lat},${lon}','_blank')">Buka di Google Maps</button>
+       <button class="tombol-luar" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}','_blank')">Petunjuk arah ke sini</button>`,
+      "Peta " + nama);
+  }
+
+  async function peta(tempat) {
+    catat();
+    if (tempat) {
+      memuat("Peta " + tempat);
+      try {
+        const d = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+          encodeURIComponent(tempat))).json();
+        if (!d.length) return gagal("Peta " + tempat);
+        tampilPeta(parseFloat(d[0].lat), parseFloat(d[0].lon), tempat, d[0].display_name);
+      } catch(e) { gagal("Peta " + tempat); }
+      return;
+    }
+    memuat("Lokasi Saya");
+    if (!navigator.geolocation)
+      return tampilPanel("Lokasi Saya", "<h2>📍 Lokasi Saya</h2><p>HP ini tidak mendukung GPS di browser.</p>");
+    navigator.geolocation.getCurrentPosition(
+      pos => tampilPeta(pos.coords.latitude, pos.coords.longitude, "Lokasi Saya",
+        "Ketepatan GPS: sekitar " + Math.round(pos.coords.accuracy) + " meter."),
+      err => tampilPanel("Lokasi Saya",
+        "<h2>📍 Lokasi Saya</h2><p>Izin lokasi ditolak atau GPS mati. " +
+        "Nyalakan lokasi di HP, lalu izinkan saat Chrome bertanya.</p>"),
+      { enableHighAccuracy: true, timeout: 15000 }
+    );
+  }
+
   async function berita() {
+    catat();
     memuat("Berita Hari Ini");
     try {
       const rss = encodeURIComponent("https://www.antaranews.com/rss/terkini.xml");
       const d = await (await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + rss)).json();
-      const html = "<h2>📰 Berita Terkini</h2>" + d.items.slice(0,15).map(b =>
-        `<div class="kartu"><a href="#" onclick="bukaAlamat('${b.link}');return false;">${b.title}</a>
+      daftarBerita = d.items;
+      const html = "<h2>📰 Berita Terkini</h2>" + d.items.slice(0,15).map((b,i) =>
+        `<div class="kartu"><a href="#" onclick="bukaBerita(${i});return false;">${b.title}</a>
          <p>${b.pubDate}</p></div>`).join("");
       tampilPanel("Berita", html, "Berita hari ini");
     } catch(e) { gagal("Berita"); }
   }
-
-  async function gambar() {
-    memuat("Gambar");
-    try {
-      const d = await (await fetch("https://id.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=kucing&gsrlimit=12&prop=pageimages&piprop=thumbnail&pithumbsize=400&format=json&origin=*")).json();
-      const hal = Object.values(d.query.pages).filter(h => h.thumbnail);
-      const html = "<h2>🖼️ Gambar</h2>" + hal.map(h =>
-        `<div class="kartu"><img src="${h.thumbnail.source}" style="width:100%;border-radius:10px"><p>${h.title}</p></div>`).join("");
-      tampilPanel("Gambar", html, "Gambar");
-    } catch(e) { gagal("Gambar"); }
+  function bukaBerita(i) {
+    catat();
+    const b = daftarBerita[i];
+    const isi = (b.description || "").replace(/<[^>]*>/g, "");
+    const foto = b.thumbnail ? `<img src="${b.thumbnail}" style="width:100%;border-radius:10px">` : "";
+    tampilPanel(b.title,
+      `<h2>${b.title}</h2><p>${b.pubDate}</p>${foto}<p>${isi}</p>
+       <button class="tombol-luar" onclick="window.open('${b.link}','_blank')">Baca lengkap di Antara</button>`,
+      b.title);
   }
 
-  async function cuaca() {
-    memuat("Cuaca");
+  async function gambar(kata) {
+    kata = kata || prompt("Cari gambar apa?", "kucing");
+    if (!kata) return;
+    catat();
+    memuat("Gambar " + kata);
     try {
-      const d = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=-6.40&longitude=106.79&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FJakarta")).json();
+      const d = await (await fetch("https://id.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
+        encodeURIComponent(kata) +
+        "&gsrlimit=12&prop=pageimages&piprop=thumbnail&pithumbsize=600&format=json&origin=*")).json();
+      const hal = Object.values(d.query.pages).filter(h => h.thumbnail);
+      const html = "<h2>🖼️ Gambar: " + kata + "</h2>" + hal.map(h =>
+        `<div class="kartu">
+           <img src="${h.thumbnail.source}" style="width:100%;border-radius:10px"
+                onclick="gambarBesar('${h.thumbnail.source}','${h.title.replace(/'/g,"")}')">
+           <p>${h.title}</p></div>`).join("");
+      tampilPanel("Gambar", html, "Gambar " + kata);
+    } catch(e) { gagal("Gambar"); }
+  }
+  function gambarBesar(src, judul) {
+    catat();
+    tampilPanel(judul,
+      `<h2>${judul}</h2><img src="${src}" style="width:100%">
+       <button class="tombol-luar" onclick="window.open('${src}','_blank')">Buka ukuran penuh</button>`,
+      judul);
+  }
+
+  async function cuaca(kota) {
+    kota = kota || "Depok";
+    catat();
+    memuat("Cuaca " + kota);
+    try {
+      const g = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" +
+        encodeURIComponent(kota) + "&count=1&language=id")).json();
+      const tempat = g.results[0];
+      const d = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + tempat.latitude +
+        "&longitude=" + tempat.longitude +
+        "&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto")).json();
       tampilPanel("Cuaca",
-        `<h2>🌤️ Cuaca Depok</h2><div class="besar">${Math.round(d.current.temperature_2m)}°C</div>
+        `<h2>🌤️ Cuaca ${tempat.name}</h2><div class="besar">${Math.round(d.current.temperature_2m)}°C</div>
          <table><tr><td>Kelembapan</td><td>${d.current.relative_humidity_2m}%</td></tr>
          <tr><td>Angin</td><td>${d.current.wind_speed_10m} km/jam</td></tr>
          <tr><td>Tertinggi hari ini</td><td>${Math.round(d.daily.temperature_2m_max[0])}°C</td></tr>
          <tr><td>Terendah hari ini</td><td>${Math.round(d.daily.temperature_2m_min[0])}°C</td></tr></table>`,
-        "Cuaca Depok");
-    } catch(e) { gagal("Cuaca"); }
+        "Cuaca " + tempat.name);
+    } catch(e) { gagal("Cuaca " + kota); }
   }
 
-  async function sholat() {
-    memuat("Jadwal Sholat");
+  async function sholat(kota) {
+    kota = kota || "Depok";
+    catat();
+    memuat("Jadwal Sholat " + kota);
     try {
-      const d = await (await fetch("https://api.aladhan.com/v1/timingsByCity?city=Depok&country=Indonesia&method=20")).json();
+      const d = await (await fetch("https://api.aladhan.com/v1/timingsByCity?city=" +
+        encodeURIComponent(kota) + "&country=Indonesia&method=20")).json();
       const t = d.data.timings;
       const baris = [["Subuh",t.Fajr],["Terbit",t.Sunrise],["Dzuhur",t.Dhuhr],["Ashar",t.Asr],
                      ["Maghrib",t.Maghrib],["Isya",t.Isha]]
         .map(b => `<tr><td>${b[0]}</td><td>${b[1]}</td></tr>`).join("");
       tampilPanel("Jadwal Sholat",
-        `<h2>🕌 Jadwal Sholat Depok</h2><p>${d.data.date.readable}</p><table>${baris}</table>`,
-        "Jadwal sholat Depok");
-    } catch(e) { gagal("Jadwal Sholat"); }
+        `<h2>🕌 Jadwal Sholat ${kota}</h2><p>${d.data.date.readable}</p><table>${baris}</table>`,
+        "Jadwal sholat " + kota);
+    } catch(e) { gagal("Jadwal Sholat " + kota); }
   }
 
   async function kurs() {
+    catat();
     memuat("Kurs");
     try {
       const d = await (await fetch("https://open.er-api.com/v6/latest/USD")).json();
