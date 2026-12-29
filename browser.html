@@ -255,9 +255,11 @@
   function bukaAlamat(teks) {
     teks = teks.trim(); if (!teks) return;
     document.getElementById("alamat").blur();
+    document.getElementById("cari-beranda").blur();
+    document.getElementById("cari-beranda").value = "";
     if (/^https?:\/\//i.test(teks) || (!teks.includes(" ") && teks.includes("."))) {
       catat();
-      const url = /^https?:\/\//i.test(teks) ? teks : "https://" + teks.toLowerCase();
+      const url = /^https?:\/\//i.test(teks) ? teks : "https://" + teks;
       const t = tabs[tabAktif];
       t.url = url; t.judul = teks.slice(0,18); t.panel = null; t.frame.src = url;
       pilihTab(tabAktif); simpanRiwayat(teks, url);
@@ -271,6 +273,7 @@
       `<button onclick="window.open('${url}','_blank')">Buka di Chrome</button>`;
   }
   function keBeranda() { const t = tabs[tabAktif];
+    document.getElementById("cari-beranda").value = "";
     t.url=""; t.judul="Tab Baru"; t.panel=null; t.frame.src="about:blank"; pilihTab(tabAktif); }
   function muatUlang() { const t = tabs[tabAktif]; if (t.url && !t.panel) t.frame.src = t.url; }
   function bukaDiChrome() { toggleMenu(true);
