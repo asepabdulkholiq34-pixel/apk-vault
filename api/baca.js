@@ -17,7 +17,20 @@ const SAMPAH = [
   /halaman selanjutnya/i,
   /^(sumber|penulis|editor)\s*:/i,
   /dapatkan (berita|update|informasi) .{0,40}(whatsapp|telegram|aplikasi)/i,
-  /jangan lewatkan .{0,60}(download|aplikasi|whatsapp)/i
+  /jangan lewatkan .{0,60}(download|aplikasi|whatsapp)/i,
+  /single data premium/i,
+  /konten premium/i,
+  /silakan berlangganan/i,
+  /beli artikel ini/i,
+  /hubungi (kic|kami) untuk/i,
+  /video top \d/i,
+  /static banner/i,
+  /anda menyukai artikel/i,
+  /bagikan url/i,
+  /disalin memuat/i,
+  /^makro komoditas/i,
+  /^stories /i,
+  /langsung baca artikel/i
 ];
 
 function bersihkan(teks) {
@@ -124,6 +137,7 @@ export default async function handler(req, res) {
       if (/^(pewarta|editor:|copyright|dilarang keras|©)/i.test(teks)) break;
       if (teks.length < 60) continue;
       if (SAMPAH.some(p => p.test(teks))) continue;
+      if ((teks.match(/\/IDR/g) || []).length >= 4) continue;
       const kunci = teks.slice(0, 80).toLowerCase();
       if (terlihat.has(kunci)) continue;
       terlihat.add(kunci);
