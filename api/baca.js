@@ -1,0 +1,91 @@
+const HEADER = {
+  "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36",
+  "Accept-Language": "id-ID,id;q=0.9"
+};
+
+function bersihkan(teks) {
+  return (teks || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'").replace(/&apos;/g, "'")
+    .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&hellip;/g, "...").replace(/&mdash;/g, "-").replace(/&ndash;/g, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function meta(html, nama) {
+  const pola = new RegExp(
+    "<meta[^>]+(?:property|name)=[\"']" + nama + "[\"'][^>]*>", "i");
+  const tag = html.match(pola);
+  if (!tag) return "";
+  const isi = tag[0].match(/content=["']([^"']*)["']/i);
+  return isi ? bersihkan(isi[1]) : "";
+}
+
+export default async function handler(req, res) {
+  const url = (req.query.url || "").trim();
+  if (!/^https?:\/\//i.test(url))
+    return res.status(400).json({ pesan: "Alamat tidak valid" });
+
+  let alamat;
+  try { alamat = new URL(url); } catch (e) {
+    return res.status(400).json({ pesan: "Alamat tidak valid" });
+  }
+  if (/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(alamat.hostname))
+    return res.status(400).json({ pesan: "Alamat tidak diizinkan" });
+
+  try {
+    const r = await fetch(url, { headers: HEADER, redirect: "follow" });
+    const alamatAkhir = r.url;
+    let html = await r.text();
+
+    const judul = meta(html, "og:title") ||
+      bersihkan((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]);
+    const gambar = meta(html, "og:image");
+    const ringkasan = meta(html, "og:description") || meta(html, "description");
+    let domain = "";
+    try { domain = new URL(alamatAkhir).hostname.replace(/^www\./, ""); } catch (e) {}
+
+    html = html
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+      .replace(/<header[\s\S]*?<\/header>/gi, " ")
+      .replace(/<footer[\s\S]*?<\/footer>/gi, " ")
+      .replace(/<nav[\s\S]*?<\/nav>/gi, " ")
+      .replace(/<aside[\s\S]*?<\/aside>/gi, " ")
+      .replace(/<!--[\s\S]*?-->/g, " ");
+
+    const artikel = html.match(/<article[\s\S]*?<\/article>/i);
+    const utama = html.match(/<main[\s\S]*?<\/main>/i);
+    const badan = artikel ? artikel[0] : (utama ? utama[0] : html);
+
+    const terlihat = new Set();
+    const paragraf = [];
+    const pola = /<p[^>]*>([\s\S]*?)<\/p>/gi;
+    let m;
+    while ((m = pola.exec(badan)) !== null) {
+      const teks = bersihkan(m[1]);
+      if (teks.length < 60) continue;
+      if (/^(baca juga|simak juga|klik di sini|advertisement|iklan)/i.test(teks)) continue;
+      const kunci = teks.slice(0, 80).toLowerCase();
+      if (terlihat.has(kunci)) continue;
+      terlihat.add(kunci);
+      paragraf.push(teks);
+      if (paragraf.length >= 40) break;
+    }
+
+    res.setHeader("Cache-Control", "s-maxage=1800");
+    res.status(200).json({
+      judul: judul,
+      domain: domain,
+      gambar: gambar,
+      ringkasan: ringkasan,
+      paragraf: paragraf,
+      link: alamatAkhir
+    });
+  } catch (e) {
+    res.status(500).json({ pesan: "Gagal mengambil isi halaman" });
+  }
+}
