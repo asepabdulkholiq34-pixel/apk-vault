@@ -23,22 +23,31 @@ function domainDari(link) {
   try { return new URL(link).hostname.replace(/^www\./, ""); } catch (e) { return ""; }
 }
 
+async function sekaliGoogleNews(q) {
+  const url = "https://news.google.com/rss/search?q=" + encodeURIComponent(q) +
+    "&hl=id&gl=ID&ceid=ID:id";
+  const xml = await (await fetch(url, { headers: HEADER })).text();
+  const item = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
+  return item.slice(0, 15).map(i => {
+    let judul = ambil(i, "title");
+    const sumber = ambil(i, "source");
+    if (sumber && judul.endsWith(" - " + sumber))
+      judul = judul.slice(0, -(sumber.length + 3));
+    return { title: judul, link: ambil(i, "link"),
+      domain: sumber || "Google News", description: "",
+      pubDate: ambil(i, "pubDate") };
+  });
+}
+
 async function dariGoogleNews(q) {
-  try {
-    const url = "https://news.google.com/rss/search?q=" + encodeURIComponent(q) +
-      "&hl=id&gl=ID&ceid=ID:id";
-    const xml = await (await fetch(url, { headers: HEADER })).text();
-    const item = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
-    return item.slice(0, 15).map(i => {
-      let judul = ambil(i, "title");
-      const sumber = ambil(i, "source");
-      if (sumber && judul.endsWith(" - " + sumber))
-        judul = judul.slice(0, -(sumber.length + 3));
-      return { title: judul, link: ambil(i, "link"),
-        domain: sumber || "Google News", description: "",
-        pubDate: ambil(i, "pubDate") };
-    });
-  } catch (e) { return []; }
+  for (let coba = 0; coba < 3; coba++) {
+    try {
+      const hasil = await sekaliGoogleNews(q);
+      if (hasil.length) return hasil;
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, 600));
+  }
+  return [];
 }
 
 async function dariDuckDuckGo(q) {
@@ -98,7 +107,8 @@ export default async function handler(req, res) {
     return true;
   }).slice(0, 30);
 
-  res.setHeader("Cache-Control", "s-maxage=600");
+  if (items.length)
+    res.setHeader("Cache-Control", "s-maxage=600");
   res.status(200).json({
     q: q,
     jumlah: { duckduckgo: ddg.length, bing: bing.length, googleNews: google.length },
