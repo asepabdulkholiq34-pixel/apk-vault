@@ -36,6 +36,7 @@
   .kartu { border-bottom:1px solid #e0e0e0; padding:14px 0; }
   .kartu a { color:#1a0dab; font-size:17px; text-decoration:none; }
   .kartu p { color:#444; margin:6px 0 0; font-size:14px; }
+  .sumber { display:inline-block; background:#e8f0fe; color:#1a56db; font-size:12px; font-weight:bold; padding:2px 10px; border-radius:12px; margin-bottom:6px; }
   .besar { font-size:44px; text-align:center; margin:10px 0; }
   table { width:100%; border-collapse:collapse; font-size:17px; }
   td { padding:12px 8px; border-bottom:1px solid #eee; }
@@ -217,7 +218,6 @@
   function toggleMenu(tutup) { const m = document.getElementById("menu");
     m.style.display = (tutup || m.style.display==="block") ? "none" : "block"; }
 
-  // ===== GPS =====
   function ambilLokasi() {
     return new Promise((berhasil, gagalAmbil) => {
       if (!navigator.geolocation) return gagalAmbil(new Error("tidak ada GPS"));
@@ -311,16 +311,26 @@
     }
   }
 
+  function formatWaktu(tanggal) {
+    const d = new Date(tanggal);
+    if (isNaN(d)) return tanggal || "";
+    return d.toLocaleString("id-ID", { day:"numeric", month:"short",
+      hour:"2-digit", minute:"2-digit" });
+  }
+
   async function berita() {
     catat();
     memuat("Berita Hari Ini");
     try {
-      const rss = encodeURIComponent("https://www.antaranews.com/rss/terkini.xml");
-      const d = await (await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + rss)).json();
+      const d = await (await fetch("/api/berita")).json();
       daftarBerita = d.items;
-      const html = "<h2>📰 Berita Terkini</h2>" + d.items.slice(0,15).map((b,i) =>
-        `<div class="kartu"><a href="#" onclick="bukaBerita(${i});return false;">${b.title}</a>
-         <p>${b.pubDate}</p></div>`).join("");
+      if (!daftarBerita.length) return gagal("Berita");
+      const html = "<h2>📰 Berita Terkini</h2>" +
+        "<p class='catatan'>Dari server kamu sendiri, enam media sekaligus.</p>" +
+        daftarBerita.map((b,i) =>
+        `<div class="kartu"><span class="sumber">${b.sumber}</span><br>
+         <a href="#" onclick="bukaBerita(${i});return false;">${b.title}</a>
+         <p>${formatWaktu(b.pubDate)}</p></div>`).join("");
       tampilPanel("Berita", html, "Berita hari ini");
     } catch(e) { gagal("Berita"); }
   }
@@ -330,8 +340,9 @@
     const isi = (b.description || "").replace(/<[^>]*>/g, "");
     const foto = b.thumbnail ? `<img src="${b.thumbnail}" style="width:100%;border-radius:10px">` : "";
     tampilPanel(b.title,
-      `<h2>${b.title}</h2><p>${b.pubDate}</p>${foto}<p>${isi}</p>
-       <button class="tombol-luar" onclick="window.open('${b.link}','_blank')">Baca lengkap di Antara</button>`,
+      `<span class="sumber">${b.sumber}</span>
+       <h2>${b.title}</h2><p>${formatWaktu(b.pubDate)}</p>${foto}<p>${isi}</p>
+       <button class="tombol-luar" onclick="window.open('${b.link}','_blank')">Baca lengkap di ${b.sumber}</button>`,
       b.title);
   }
 
