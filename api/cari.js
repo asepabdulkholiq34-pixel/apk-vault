@@ -34,13 +34,9 @@ async function dariGoogleNews(q) {
       const sumber = ambil(i, "source");
       if (sumber && judul.endsWith(" - " + sumber))
         judul = judul.slice(0, -(sumber.length + 3));
-      return {
-        title: judul,
-        link: ambil(i, "link"),
-        domain: sumber || "Google News",
-        description: ambil(i, "description").slice(0, 200),
-        pubDate: ambil(i, "pubDate")
-      };
+      return { title: judul, link: ambil(i, "link"),
+        domain: sumber || "Google News", description: "",
+        pubDate: ambil(i, "pubDate") };
     });
   } catch (e) { return []; }
 }
@@ -57,13 +53,8 @@ async function dariDuckDuckGo(q) {
       const uddg = link.match(/[?&]uddg=([^&]+)/);
       if (uddg) link = decodeURIComponent(uddg[1]);
       if (link.startsWith("//")) link = "https:" + link;
-      hasil.push({
-        title: bersihkan(m[2]),
-        link: link,
-        domain: domainDari(link),
-        description: "",
-        pubDate: ""
-      });
+      hasil.push({ title: bersihkan(m[2]), link: link,
+        domain: domainDari(link), description: "", pubDate: "" });
     }
     return hasil;
   } catch (e) { return []; }
@@ -77,13 +68,8 @@ async function dariBing(q) {
     const item = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
     return item.map(i => {
       const link = ambil(i, "link");
-      return {
-        title: ambil(i, "title"),
-        link: link,
-        domain: domainDari(link),
-        description: ambil(i, "description"),
-        pubDate: ""
-      };
+      return { title: ambil(i, "title"), link: link,
+        domain: domainDari(link), description: ambil(i, "description"), pubDate: "" };
     });
   } catch (e) { return []; }
 }
@@ -96,9 +82,16 @@ export default async function handler(req, res) {
     dariGoogleNews(q), dariDuckDuckGo(q), dariBing(q)
   ]);
 
+  const kataKunci = q.toLowerCase().split(/\s+/).filter(k => k.length > 2);
+  const relevan = b => {
+    if (!kataKunci.length) return true;
+    const teks = (b.title + " " + (b.description || "")).toLowerCase();
+    return kataKunci.some(k => teks.includes(k));
+  };
+
   const terlihat = new Set();
-  const items = [...ddg, ...bing, ...google].filter(b => {
-    if (!b.title || !b.link) return false;
+  const items = [...google, ...ddg, ...bing].filter(b => {
+    if (!b.title || !b.link || !relevan(b)) return false;
     const kunci = b.title.toLowerCase().slice(0, 60);
     if (terlihat.has(kunci)) return false;
     terlihat.add(kunci);
