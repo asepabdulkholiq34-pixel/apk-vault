@@ -33,6 +33,7 @@
   #panel { position:absolute; inset:0; overflow:auto; background:white; padding:18px; display:none; line-height:1.55; }
   #panel.aktif { display:block; }
   #panel h2 { margin-top:0; font-size:20px; }
+  #panel .isi-artikel p { font-size:17px; line-height:1.7; margin:0 0 16px; }
   .kartu { border-bottom:1px solid #e0e0e0; padding:14px 0; }
   .kartu a { color:#1a0dab; font-size:17px; text-decoration:none; }
   .kartu p { color:#444; margin:6px 0 0; font-size:14px; }
@@ -95,7 +96,8 @@
 
 <script>
   const PIN_BENAR = "5814";
-  let salah = 0, terkunciSampai = 0, tabs = [], tabAktif = -1, daftarBerita = [];
+  let salah = 0, terkunciSampai = 0, tabs = [], tabAktif = -1;
+  let daftarBerita = [], daftarHasil = [];
   const MENOLAK = ["google.com","youtube.com","facebook.com","instagram.com","x.com","tiktok.com","duckduckgo.com","antaranews.com"];
 
   const PINTASAN = [
@@ -251,6 +253,36 @@
     return { lat: parseFloat(d[0].lat), lon: parseFloat(d[0].lon), nama: kota };
   }
 
+  async function bacaTautan(link, judulCadangan) {
+    catat();
+    memuat(judulCadangan || "Membuka artikel");
+    try {
+      const d = await (await fetch("/api/baca?url=" + encodeURIComponent(link))).json();
+      const judul = d.judul || judulCadangan || "Artikel";
+      const foto = d.gambar ? `<img src="${d.gambar}" style="width:100%;border-radius:10px;margin-bottom:14px">` : "";
+      let isi;
+      if (d.paragraf && d.paragraf.length >= 2) {
+        isi = "<div class='isi-artikel'>" +
+          d.paragraf.map(p => "<p>" + p + "</p>").join("") + "</div>";
+      } else {
+        isi = "<p>" + (d.ringkasan || "Isi artikel ini tidak bisa diambil otomatis. Situsnya menolak atau isinya dimuat dengan cara lain.") + "</p>";
+      }
+      tampilPanel(judul,
+        `<span class="sumber">${d.domain || "Mode Baca"}</span>
+         <h2>${judul}</h2>${foto}${isi}
+         <button class="tombol-luar" onclick="window.open('${d.link || link}','_blank')">Buka aslinya di Chrome</button>`,
+        judul);
+    } catch(e) {
+      tampilPanel(judulCadangan || "Artikel",
+        `<h2>${judulCadangan || "Artikel"}</h2>
+         <p>Gagal mengambil isi artikel.</p>
+         <button class="tombol-luar" onclick="window.open('${link}','_blank')">Buka di Chrome</button>`,
+        judulCadangan);
+    }
+  }
+  function bacaHasil(i) { bacaTautan(daftarHasil[i].link, daftarHasil[i].title); }
+  function bacaBeritaPenuh(i) { bacaTautan(daftarBerita[i].link, daftarBerita[i].title); }
+
   async function cari(q) {
     let cocok = q.match(/jadwal (?:sholat|salat)(?:\s+(.+))?$/i);
     if (cocok) return sholat(cocok[1] ? cocok[1].trim() : null);
@@ -268,12 +300,12 @@
 
     try {
       const d = await (await fetch("/api/cari?q=" + encodeURIComponent(q))).json();
-      if (d.items && d.items.length) {
+      daftarHasil = d.items || [];
+      if (daftarHasil.length) {
         adaHasil = true;
-        html += d.items.map(h =>
+        html += daftarHasil.map((h,i) =>
           `<div class="kartu"><span class="sumber">${h.domain}</span><br>
-           <a href="${h.link}" target="_blank" rel="noopener">${h.title}</a>
-           ${h.description && h.description.length > 20 ? "<p>" + h.description + "</p>" : ""}
+           <a href="#" onclick="bacaHasil(${i});return false;">${h.title}</a>
            ${h.pubDate ? "<p>" + formatWaktu(h.pubDate) + "</p>" : ""}</div>`).join("");
       }
     } catch(e) {}
@@ -362,7 +394,8 @@
     tampilPanel(b.title,
       `<span class="sumber">${b.sumber}</span>
        <h2>${b.title}</h2><p>${formatWaktu(b.pubDate)}</p>${foto}<p>${isi}</p>
-       <button class="tombol-luar" onclick="window.open('${b.link}','_blank')">Baca lengkap di ${b.sumber}</button>`,
+       <button class="tombol-luar" onclick="bacaBeritaPenuh(${i})">📖 Baca lengkap tanpa iklan</button>
+       <button class="tombol-luar" onclick="window.open('${b.link}','_blank')">Buka aslinya di ${b.sumber}</button>`,
       b.title);
   }
 
