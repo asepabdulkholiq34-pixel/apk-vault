@@ -23,8 +23,42 @@ function meta(html, nama) {
   return isi ? bersihkan(isi[1]) : "";
 }
 
+async function pecahkanGoogleNews(url) {
+  try {
+    const html = await (await fetch(url, { headers: HEADER })).text();
+    const id = (html.match(/data-n-a-id="([^"]+)"/) || [])[1];
+    const ts = (html.match(/data-n-a-ts="([^"]+)"/) || [])[1];
+    const sg = (html.match(/data-n-a-sg="([^"]+)"/) || [])[1];
+    if (!id || !ts || !sg) return url;
+
+    const muatan = JSON.stringify([
+      "Fbv4je",
+      JSON.stringify([
+        "garturlreq",
+        [["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],
+         "X","X",1,[1,1,1],1,1,null,0,0,null,0],
+        id, Number(ts), sg
+      ])
+    ]);
+    const badan = "f.req=" + encodeURIComponent(JSON.stringify([[JSON.parse(muatan)]]));
+
+    const r = await fetch(
+      "https://news.google.com/_/DotsSplashUi/data/batchexecute",
+      { method: "POST",
+        headers: { ...HEADER, "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: badan });
+    const teks = await r.text();
+    const cocok = teks.match(/https?:\\?\/\\?\/[^"\\ ]+/g) || [];
+    for (const c of cocok) {
+      const bersih = c.replace(/\\\//g, "/");
+      if (!bersih.includes("news.google.com") && !bersih.includes("google.com/")) return bersih;
+    }
+    return url;
+  } catch (e) { return url; }
+}
+
 export default async function handler(req, res) {
-  const url = (req.query.url || "").trim();
+  let url = (req.query.url || "").trim();
   if (!/^https?:\/\//i.test(url))
     return res.status(400).json({ pesan: "Alamat tidak valid" });
 
@@ -34,6 +68,9 @@ export default async function handler(req, res) {
   }
   if (/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(alamat.hostname))
     return res.status(400).json({ pesan: "Alamat tidak diizinkan" });
+
+  if (alamat.hostname.includes("news.google.com"))
+    url = await pecahkanGoogleNews(url);
 
   try {
     const r = await fetch(url, { headers: HEADER, redirect: "follow" });
@@ -67,6 +104,7 @@ export default async function handler(req, res) {
     let m;
     while ((m = pola.exec(badan)) !== null) {
       const teks = bersihkan(m[1]);
+      if (/^(pewarta|editor:|copyright|dilarang keras|©)/i.test(teks)) break;
       if (teks.length < 60) continue;
       if (/^(baca juga|simak juga|klik di sini|advertisement|iklan)/i.test(teks)) continue;
       const kunci = teks.slice(0, 80).toLowerCase();
@@ -78,12 +116,8 @@ export default async function handler(req, res) {
 
     res.setHeader("Cache-Control", "s-maxage=1800");
     res.status(200).json({
-      judul: judul,
-      domain: domain,
-      gambar: gambar,
-      ringkasan: ringkasan,
-      paragraf: paragraf,
-      link: alamatAkhir
+      judul: judul, domain: domain, gambar: gambar,
+      ringkasan: ringkasan, paragraf: paragraf, link: alamatAkhir
     });
   } catch (e) {
     res.status(500).json({ pesan: "Gagal mengambil isi halaman" });
