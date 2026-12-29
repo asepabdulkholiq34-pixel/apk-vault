@@ -3,6 +3,23 @@ const HEADER = {
   "Accept-Language": "id-ID,id;q=0.9"
 };
 
+const SAMPAH = [
+  /^(baca juga|simak juga|klik di sini|advertisement|iklan|lihat juga|tonton juga)/i,
+  /download .{0,30}(apps|aplikasi)/i,
+  /gabung ke (channel|grup) whatsapp/i,
+  /ikuti (kami|channel|akun) .{0,40}(whatsapp|instagram|telegram|google news)/i,
+  /add us on google/i,
+  /this section summary/i,
+  /ai-assisted/i,
+  /take a deeper read/i,
+  /read article/i,
+  /scroll (ke bawah|untuk melanjutkan)/i,
+  /halaman selanjutnya/i,
+  /^(sumber|penulis|editor)\s*:/i,
+  /dapatkan (berita|update|informasi) .{0,40}(whatsapp|telegram|aplikasi)/i,
+  /jangan lewatkan .{0,60}(download|aplikasi|whatsapp)/i
+];
+
 function bersihkan(teks) {
   return (teks || "")
     .replace(/<[^>]*>/g, " ")
@@ -106,7 +123,7 @@ export default async function handler(req, res) {
       const teks = bersihkan(m[1]);
       if (/^(pewarta|editor:|copyright|dilarang keras|©)/i.test(teks)) break;
       if (teks.length < 60) continue;
-      if (/^(baca juga|simak juga|klik di sini|advertisement|iklan)/i.test(teks)) continue;
+      if (SAMPAH.some(p => p.test(teks))) continue;
       const kunci = teks.slice(0, 80).toLowerCase();
       if (terlihat.has(kunci)) continue;
       terlihat.add(kunci);
