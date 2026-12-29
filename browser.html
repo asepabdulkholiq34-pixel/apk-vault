@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Browser Saya</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg">
+<meta name="theme-color" content="#202124">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
     * { box-sizing:border-box; font-family:sans-serif; }
   body { margin:0; height:100dvh; display:flex; flex-direction:column; background:#202124; }
@@ -18,7 +22,7 @@
   .tab .tutup { border:none; background:none; padding:0; }
   #tab-baru { background:none; border:none; color:white; font-size:20px; padding:4px 10px; }
   #toolbar { display:flex; align-items:center; gap:2px; padding:6px; background:white; }
-  #toolbar button { border:none; background:none; font-size:17px; width:36px; height:36px; border-radius:50%; flex:none; }
+  #toolbar button { border:none; background:none; font-size:17px; width:36px; height:36px; border-radius:50%; flex:none; color:inherit; }
   #alamat { flex:1; min-width:0; padding:10px 14px; border:none; border-radius:20px; background:#f1f3f4; font-size:15px; outline:none; }
   #isi { flex:1; position:relative; background:white; min-height:0; }
   iframe.halaman { position:absolute; inset:0; width:100%; height:100%; border:none; display:none; }
@@ -30,14 +34,17 @@
   .pintasan { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; max-width:480px; margin:30px auto; }
   .pintasan button { background:none; border:none; color:white; font-size:13px; }
   .pintasan .ikon { width:56px; height:56px; margin:0 auto 6px; border-radius:50%; background:#35363a; display:flex; align-items:center; justify-content:center; font-size:26px; }
-  #panel { position:absolute; inset:0; overflow:auto; background:white; padding:18px; display:none; line-height:1.55; }
+  #panel { position:absolute; inset:0; overflow:auto; background:white; color:#111; padding:18px; display:none; line-height:1.55; }
   #panel.aktif { display:block; }
   #panel h2 { margin-top:0; font-size:20px; }
-  #panel .isi-artikel p { font-size:17px; line-height:1.7; margin:0 0 16px; }
+  #panel .isi-artikel p { font-size:var(--huruf,17px); line-height:1.7; margin:0 0 16px; }
   .kartu { border-bottom:1px solid #e0e0e0; padding:14px 0; }
   .kartu a { color:#1a0dab; font-size:17px; text-decoration:none; }
   .kartu p { color:#444; margin:6px 0 0; font-size:14px; }
   .sumber { display:inline-block; background:#e8f0fe; color:#1a56db; font-size:12px; font-weight:bold; padding:2px 10px; border-radius:12px; margin-bottom:6px; }
+  .kategori { display:flex; gap:8px; overflow-x:auto; padding:4px 0 12px; }
+  .kategori button { flex:none; border:none; padding:9px 16px; border-radius:20px; background:#e8f0fe; color:#1a56db; font-size:14px; font-weight:bold; }
+  .kategori button.aktif { background:#1a73e8; color:white; }
   .besar { font-size:44px; text-align:center; margin:10px 0; }
   table { width:100%; border-collapse:collapse; font-size:17px; }
   td { padding:12px 8px; border-bottom:1px solid #eee; }
@@ -45,10 +52,25 @@
   .tombol-luar { display:block; margin:14px auto; padding:12px 24px; border:none; border-radius:24px; background:#1a73e8; color:white; font-size:15px; }
   .peta-frame { width:100%; height:55dvh; border:none; border-radius:12px; }
   .catatan { color:#666; font-size:13px; }
-  #menu { position:absolute; top:96px; right:8px; background:white; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,.4); padding:8px 0; display:none; z-index:10; min-width:220px; }
-  #menu button { display:block; width:100%; text-align:left; background:none; border:none; padding:12px 18px; font-size:15px; }
+  #menu { position:absolute; top:96px; right:8px; background:white; color:#111; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,.4); padding:8px 0; display:none; z-index:10; min-width:230px; }
+  #menu button { display:block; width:100%; text-align:left; background:none; border:none; padding:12px 18px; font-size:15px; color:inherit; }
   #peringatan { display:none; background:#fef7e0; padding:10px 14px; font-size:14px; }
   #peringatan button { margin-left:8px; padding:6px 14px; border-radius:16px; border:none; background:#f9ab00; }
+
+  body.gelap #toolbar { background:#202124; color:white; }
+  body.gelap #alamat { background:#35363a; color:white; }
+  body.gelap #isi { background:#202124; }
+  body.gelap #panel { background:#202124; color:#e8eaed; }
+  body.gelap .tab.aktif { background:#202124; color:white; }
+  body.gelap .kartu { border-bottom-color:#3c4043; }
+  body.gelap .kartu a { color:#8ab4f8; }
+  body.gelap .kartu p { color:#bdc1c6; }
+  body.gelap .sumber { background:#303a4d; color:#8ab4f8; }
+  body.gelap .kategori button { background:#303a4d; color:#8ab4f8; }
+  body.gelap .kategori button.aktif { background:#8ab4f8; color:#202124; }
+  body.gelap td { border-bottom-color:#3c4043; }
+  body.gelap .catatan { color:#9aa0a6; }
+  body.gelap #menu { background:#35363a; color:white; }
 </style>
 </head>
 <body>
@@ -87,6 +109,9 @@
 
 <div id="menu">
   <button onclick="tabBaru()">➕ Tab baru</button>
+  <button onclick="gantiGelap()" id="menu-gelap">🌙 Mode gelap</button>
+  <button onclick="ubahHuruf(1)">🔠 Huruf lebih besar</button>
+  <button onclick="ubahHuruf(-1)">🔡 Huruf lebih kecil</button>
   <button onclick="simpanBookmark()">⭐ Simpan bookmark</button>
   <button onclick="lihatDaftar('Bookmark','bookmark')">📑 Bookmark saya</button>
   <button onclick="lihatDaftar('Riwayat','riwayat')">🕘 Riwayat</button>
@@ -100,12 +125,30 @@
   let daftarBerita = [], daftarHasil = [];
   const MENOLAK = ["google.com","youtube.com","facebook.com","instagram.com","x.com","tiktok.com","duckduckgo.com","antaranews.com"];
 
+  let ukuranHuruf = parseInt(localStorage.getItem("ukuranHuruf") || "17");
+  document.documentElement.style.setProperty("--huruf", ukuranHuruf + "px");
+  if (localStorage.getItem("gelap") === "1") document.body.classList.add("gelap");
+
+  function gantiGelap() {
+    const gelap = document.body.classList.toggle("gelap");
+    localStorage.setItem("gelap", gelap ? "1" : "0");
+    document.getElementById("menu-gelap").textContent =
+      gelap ? "☀️ Mode terang" : "🌙 Mode gelap";
+  }
+  function ubahHuruf(arah) {
+    ukuranHuruf = Math.min(26, Math.max(13, ukuranHuruf + arah * 2));
+    localStorage.setItem("ukuranHuruf", ukuranHuruf);
+    document.documentElement.style.setProperty("--huruf", ukuranHuruf + "px");
+  }
+  if (document.body.classList.contains("gelap"))
+    document.getElementById("menu-gelap").textContent = "☀️ Mode terang";
+
   const PINTASAN = [
     ["📰","Berita","berita()"],
     ["📚","Wikipedia","bukaAlamat('id.wikipedia.org')"],
     ["🖼️","Gambar","gambar()"],
     ["🌤️","Cuaca","cuaca()"],
-    ["⚽","Bola","cari('sepak bola Indonesia')"],
+    ["⚽","Bola","beritaKategori('Bola')"],
     ["🕌","Jadwal Sholat","sholat()"],
     ["💱","Kurs","kurs()"],
     ["🎵","Lagu","cari('lagu Indonesia')"],
@@ -113,6 +156,22 @@
   ];
   document.getElementById("pintasan").innerHTML = PINTASAN.map(p =>
     `<button onclick="${p[2]}"><div class="ikon">${p[0]}</div>${p[1]}</button>`).join("");
+
+  const KATEGORI = {
+    "Terkini": null,
+    "Politik": "politik Indonesia",
+    "Ekonomi": "ekonomi Indonesia",
+    "Bola": "sepak bola Indonesia",
+    "Depok": "Depok",
+    "Teknologi": "teknologi Indonesia",
+    "Hiburan": "hiburan Indonesia",
+    "Kesehatan": "kesehatan Indonesia"
+  };
+  function tombolKategori(aktif) {
+    return "<div class='kategori'>" + Object.keys(KATEGORI).map(k =>
+      `<button class="${k===aktif?'aktif':''}" onclick="beritaKategori('${k}')">${k}</button>`
+    ).join("") + "</div>";
+  }
 
   function cekPin() {
     const pesan = document.getElementById("pesan");
@@ -370,22 +429,36 @@
       hour:"2-digit", minute:"2-digit" });
   }
 
-  async function berita() {
+  async function berita() { beritaKategori("Terkini"); }
+
+  async function beritaKategori(nama) {
     catat();
-    memuat("Berita Hari Ini");
+    memuat("Berita " + nama);
     try {
-      const d = await (await fetch("/api/berita")).json();
-      daftarBerita = d.items;
-      if (!daftarBerita.length) return gagal("Berita");
-      const html = "<h2>📰 Berita Terkini</h2>" +
-        "<p class='catatan'>Dari server kamu sendiri, enam media sekaligus.</p>" +
-        daftarBerita.map((b,i) =>
-        `<div class="kartu"><span class="sumber">${b.sumber}</span><br>
-         <a href="#" onclick="bukaBerita(${i});return false;">${b.title}</a>
-         <p>${formatWaktu(b.pubDate)}</p></div>`).join("");
-      tampilPanel("Berita", html, "Berita hari ini");
-    } catch(e) { gagal("Berita"); }
+      let html = "<h2>📰 Berita " + nama + "</h2>" + tombolKategori(nama);
+      if (nama === "Terkini") {
+        const d = await (await fetch("/api/berita")).json();
+        daftarBerita = d.items;
+        if (!daftarBerita.length) return gagal("Berita");
+        html += "<p class='catatan'>Dari server kamu sendiri, enam media sekaligus.</p>" +
+          daftarBerita.map((b,i) =>
+          `<div class="kartu"><span class="sumber">${b.sumber}</span><br>
+           <a href="#" onclick="bukaBerita(${i});return false;">${b.title}</a>
+           <p>${formatWaktu(b.pubDate)}</p></div>`).join("");
+      } else {
+        const d = await (await fetch("/api/cari?q=" +
+          encodeURIComponent(KATEGORI[nama]))).json();
+        daftarHasil = d.items || [];
+        if (!daftarHasil.length) return gagal("Berita " + nama);
+        html += daftarHasil.map((h,i) =>
+          `<div class="kartu"><span class="sumber">${h.domain}</span><br>
+           <a href="#" onclick="bacaHasil(${i});return false;">${h.title}</a>
+           ${h.pubDate ? "<p>" + formatWaktu(h.pubDate) + "</p>" : ""}</div>`).join("");
+      }
+      tampilPanel("Berita " + nama, html, "Berita " + nama);
+    } catch(e) { gagal("Berita " + nama); }
   }
+
   function bukaBerita(i) {
     catat();
     const b = daftarBerita[i];
